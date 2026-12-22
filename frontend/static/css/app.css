@@ -61,3 +61,13 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .tag { display: inline-block; padding: 0 .5rem; border-radius: .3rem; background: #fdeccd; color: #6b3f00; font-size: .875rem; }
 .row-actions { display: flex; gap: .9rem; }
 .filters label:has(+ input[type=checkbox]) { display: inline; }
+.search { display: grid; grid-template-columns: 1fr auto; gap: .25rem .5rem; }
+.search label { grid-column: 1 / -1; }
+.matches { display: grid; gap: .5rem; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+.matches button { text-align: left; }
+input.quantity:not([type=checkbox]) { width: 7rem; }
+.summary { width: min(22rem, 100%); margin: 1rem 0 0 auto; }
+.summary > div { margin-bottom: 1rem; }
+.summary button { width: 100%; }
+.totals dd { text-align: right; font-variant-numeric: tabular-nums; }
+.below { margin-top: 1rem; }

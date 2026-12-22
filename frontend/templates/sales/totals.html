@@ -1,0 +1,6 @@
+{% load money %}<dl class="totals">
+  <dt>Subtotal</dt><dd>{{ amounts.subtotal|money }}</dd>
+  <dt>Descuento</dt><dd>{{ amounts.discount|money }}</dd>
+  <dt>Impuesto</dt><dd>{{ amounts.tax|money }}</dd>
+  <dt><strong>Total</strong></dt><dd><strong>{{ amounts.total|money }}</strong></dd>
+</dl>

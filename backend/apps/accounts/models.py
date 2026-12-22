@@ -1,9 +1,10 @@
 import uuid
+from decimal import Decimal
 from functools import cached_property
 
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.sessions.base_session import AbstractBaseSession
-from django.core.validators import RegexValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models.functions import Lower
 
@@ -13,9 +14,23 @@ from . import permissions
 class Role(models.Model):
     code = models.CharField(primary_key=True, max_length=20)
     name = models.CharField("nombre", max_length=50, unique=True)
+    max_discount = models.DecimalField(
+        "descuento máximo (%)",
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal(0),
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text="Se aplica a cada venta que registren las personas con este rol.",
+    )
 
     class Meta:
         ordering = ["name"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(max_discount__gte=0, max_discount__lte=100),
+                name="role_max_discount_valid",
+            )
+        ]
 
     def __str__(self):
         return self.name

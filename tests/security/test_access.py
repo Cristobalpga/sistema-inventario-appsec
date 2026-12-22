@@ -50,13 +50,14 @@ def routes(patterns=None):
             yield from routes(entry.url_patterns)
 
 
-def url_of(entry, account, product, adjustment):
+def url_of(entry, account, product, adjustment, sale):
     values = {
         "user_id": account.pk,
         "code": "cajero",
         "product_id": product.pk,
         "category_id": product.category_id,
         "adjustment_id": adjustment.pk,
+        "sale_id": sale.public_id,
     }
     names = entry.pattern.converters
     return reverse(entry.name, kwargs={name: values[name] for name in names})
@@ -79,11 +80,13 @@ def test_every_route_declares_its_access():
 
 @pytest.mark.parametrize("role", [None, *ROLES])
 @pytest.mark.parametrize("method", ["get", "post"])
-def test_role_by_route(make_user, make_product, make_adjustment, sign_in, role, method):
+def test_role_by_route(make_user, make_product, make_adjustment, make_sale, sign_in, role, method):
     product = make_product(quantity=5)
     adjustment = make_adjustment(product)
     target = make_user("cajero")
     user = make_user(role) if role else None
+    # El cajero recorre una venta suya; las ajenas se prueban en SEC-09.
+    sale = make_sale(product, cashier=user if role == "cajero" else target)
     client = sign_in(user) if user else Client()
     allowed = Role.objects.get(pk=role).codenames if role else frozenset()
     for entry in routes():
@@ -91,7 +94,7 @@ def test_role_by_route(make_user, make_product, make_adjustment, sign_in, role, 
         # La salida invalidaría la sesión con la que se recorren las demás rutas.
         if required == access.PUBLIC or entry.name == "logout":
             continue
-        response = getattr(client, method)(url_of(entry, target, product, adjustment))
+        response = getattr(client, method)(url_of(entry, target, product, adjustment, sale))
         if user is None:
             assert response.status_code == 302, entry.name
             assert response.url.startswith("/entrar/"), entry.name

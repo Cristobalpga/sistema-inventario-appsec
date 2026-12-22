@@ -102,6 +102,8 @@ class StockMovement(models.Model):
         ENTRY = "entry", "Entrada"
         EXIT = "exit", "Salida"
         ADJUSTMENT = "adjustment", "Ajuste"
+        SALE = "sale", "Venta"
+        VOID = "void", "Anulación"
 
     class Reason(models.TextChoices):
         INITIAL = "initial", "Existencia inicial"
@@ -112,6 +114,8 @@ class StockMovement(models.Model):
         INTERNAL_USE = "internal_use", "Uso interno"
         SUPPLIER_RETURN = "supplier_return", "Devolución a proveedor"
         COUNT = "count", "Conteo físico"
+        SALE = "sale", "Venta"
+        VOID = "void", "Anulación de venta"
         OTHER = "other", "Otro"
 
     product = models.ForeignKey(
@@ -130,15 +134,22 @@ class StockMovement(models.Model):
     adjustment = models.OneToOneField(
         AdjustmentRequest, null=True, on_delete=models.PROTECT, related_name="movement"
     )
+    sale = models.ForeignKey(
+        "sales.Sale", null=True, on_delete=models.PROTECT, related_name="movements"
+    )
 
     class Meta:
         ordering = ["-id"]
         constraints = [
             models.UniqueConstraint(fields=["actor", "request_key"], name="movement_request_once"),
+            # Cada venta descuenta una vez y se repone, como mucho, una vez.
+            models.UniqueConstraint(fields=["sale", "product", "kind"], name="movement_sale_once"),
             models.CheckConstraint(
                 condition=Q(kind="entry", delta__gt=0)
                 | Q(kind="exit", delta__lt=0)
-                | (Q(kind="adjustment", adjustment__isnull=False) & ~Q(delta=0)),
+                | (Q(kind="adjustment", adjustment__isnull=False) & ~Q(delta=0))
+                | Q(kind="sale", sale__isnull=False, delta__lt=0)
+                | Q(kind="void", sale__isnull=False, delta__gt=0),
                 name="movement_sign_valid",
             ),
         ]

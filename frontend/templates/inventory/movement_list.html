@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load access %}
 {% block title %}Movimientos{% endblock %}
 {% block content %}
 <h1>Movimientos</h1>
@@ -16,7 +17,7 @@
       <td class="number">{% if movement.delta > 0 %}+{% endif %}{{ movement.delta }}</td>
       <td class="number">{{ movement.balance }}</td>
       <td>{% if movement.adjustment_id %}<a href="{% url 'adjustment-detail' movement.adjustment_id %}">{{ movement.get_reason_display }}</a>{% else %}{{ movement.get_reason_display }}{% endif %}</td>
-      <td>{{ movement.reference }}{% if movement.reference and movement.note %}<br>{% endif %}{{ movement.note }}</td>
+      <td>{% if movement.sale %}{% if request.user|can:"sales.view_all" %}<a href="{% url 'sale-detail' movement.sale.public_id %}">{{ movement.sale }}</a>{% else %}{{ movement.sale }}{% endif %}{% endif %}{{ movement.reference }}{% if movement.reference and movement.note %}<br>{% endif %}{{ movement.note }}</td>
       <td>{{ movement.actor }}</td>
     </tr>
   {% endfor %}

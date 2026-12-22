@@ -2,6 +2,30 @@
 
 Solo se registran ejecuciones reales. Una prueba sin ejecutar figura como pendiente.
 
+## Fase 4d — 2026-12-22
+
+**Entorno:** el mismo de las fases anteriores.
+
+| Comprobación | Resultado |
+|---|---|
+| `pytest -n 4 --cov` | 269 aprobadas, 0 fallidas; cobertura de 95 % |
+| Ruff, Bandit, pip-audit y Gitleaks | Sin hallazgos nuevos |
+| Compose y `smoke.py` | Servicios sanos; 7 de 7 |
+| SEC-04 | Se rechazan totales alterados y descuentos por encima del límite; los precios e importes añadidos a la solicitud se ignoran |
+| SEC-09 | El cajero recibe 404 en una venta ajena, igual que en una inexistente, y no puede localizarla con los filtros |
+| INT-01 | 12 ventas simultáneas sobre 5 unidades: 5 registradas y saldo final 0. Ventas con los mismos productos en orden inverso no se bloquean entre sí |
+| INT-02 | La misma venta enviada 8 veces a la vez se registró una vez |
+| Actualización de una base de la fase 4c | Correcta, también en los contenedores; las migraciones se revierten y se vuelven a aplicar |
+| Recorrido en Chromium contra los contenedores | Venta con descuento, doble clic en «Registrar venta» (una sola venta), anulación por el supervisor y ficha de rol; consola sin errores |
+
+**Fallos encontrados y corregidos:**
+
+| Fallo | Detectado por | Regresión |
+|---|---|---|
+| Las líneas guardadas no conservaban el orden en que se añadieron | Captura de pantalla | `test_lines_keep_the_order_of_the_form` |
+
+**Limitaciones:** siguen vigentes las de la fase 3.
+
 ## Fase 4c — 2026-12-22
 
 **Entorno:** el mismo de las fases anteriores.
@@ -116,7 +140,8 @@ La cobertura no contabiliza `prod.py`, porque sus pruebas lo cargan en procesos 
 | SEC-01, 02, 03, 07, 11, 13 y 14 | Aprobadas en la fase 4a, para los módulos existentes |
 | SEC-06 | Aprobada en la fase 4b, para usuarios y catálogo. En la 4c se añadió la prueba de escape del inventario, sin repetirla en navegador |
 | SEC-08 | Aprobada en la fase 4c |
-| SEC-04, 05, 09, 10 y 12 | Pendientes. Los filtros del catálogo ya tienen pruebas de inyección |
-| INT-01, INT-02, OPS-01, OPS-02 | Pendientes |
+| SEC-04, SEC-09, INT-01 e INT-02 | Aprobadas en la fase 4d |
+| SEC-05, 10 y 12 | Pendientes. Los filtros del catálogo ya tienen pruebas de inyección |
+| OPS-01, OPS-02 | Pendientes |
 
 SEC-03, 07, 11 y 14 se ampliarán con cada módulo nuevo.

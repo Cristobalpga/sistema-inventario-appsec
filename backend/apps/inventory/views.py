@@ -115,7 +115,7 @@ def adjustment_create(request, product_id):
 @requires("movements.view")
 @require_safe
 def movement_list(request):
-    movements = StockMovement.objects.select_related("product", "actor")
+    movements = StockMovement.objects.select_related("product", "actor", "sale")
     filters = MovementFilterForm(request.GET)
     if filters.is_valid():
         data = filters.cleaned_data

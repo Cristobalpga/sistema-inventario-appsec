@@ -38,7 +38,7 @@ Los identificadores de flujo y proceso corresponden a [`dfd.mmd`](../diagrams/df
 | A03 | Comprobar el origen de la solicitud | Token CSRF, SameSite y cambios solo por POST | SEC-03: POST sin token recibe 403 |
 | A04 | No confiar en importes del cliente | Precio y total calculados en servidor; límite de descuento por rol | SEC-04: enviar importes alterados |
 | A05 | Serializar cambios de saldo | `SELECT FOR UPDATE` y `CHECK (quantity >= 0)` | INT-01: ventas paralelas en PostgreSQL |
-| A06 | Hacer idempotente el registro | UUID único por usuario y huella del contenido | INT-02: repetir la misma solicitud en paralelo |
+| A06 | Hacer idempotente el registro | UUID único por usuario y comparación del contenido | INT-02: repetir la misma solicitud en paralelo |
 | A07 | Separar datos y consultas | ORM y lista cerrada de filtros y columnas | SEC-05: cargas de inyección en cada filtro |
 | A08 | Escapar la salida | Autoescape y CSP sin scripts en línea | SEC-06: guardar un script y comprobar que no se ejecuta |
 | A09 | Impedir cambios en los registros | Cuenta de la aplicación sin UPDATE ni DELETE sobre auditoría | SEC-07: intentar modificarla con esa cuenta |

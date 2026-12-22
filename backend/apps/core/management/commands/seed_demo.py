@@ -11,6 +11,8 @@ from apps.catalog.models import Category, Product
 from apps.catalog.services import create_category, create_product
 from apps.inventory.models import StockMovement
 from apps.inventory.services import register_movement, set_minimum
+from apps.sales.pricing import quote
+from apps.sales.services import register_sale
 
 DEMO_USERS = {
     "demo.admin": ("Demostración Administrador", "admin"),
@@ -45,6 +47,7 @@ class Command(BaseCommand):
         self._products(
             User.objects.get(username="demo.admin"), User.objects.get(username="demo.inventario")
         )
+        self._sale(User.objects.get(username="demo.cajero"))
 
     def _products(self, actor, stock_keeper):
         for sku, name, category_name, price, tax_rate, quantity in DEMO_PRODUCTS:
@@ -72,3 +75,18 @@ class Command(BaseCommand):
             )
             set_minimum(actor, product, 10)
             self.stdout.write(f"{sku}: creado con {quantity} unidades")
+
+    def _sale(self, cashier):
+        if cashier.sales.exists():
+            return
+        products = list(Product.objects.filter(sku__startswith="DEMO-", is_active=True)[:2])
+        quantities = {product.pk: 2 for product in products}
+        discount_rate = Decimal(5)
+        sale = register_sale(
+            cashier,
+            quantities,
+            discount_rate=discount_rate,
+            expected_total=quote(products, quantities, discount_rate).total,
+            request_key=uuid.uuid4(),
+        )
+        self.stdout.write(f"{sale}: creada")

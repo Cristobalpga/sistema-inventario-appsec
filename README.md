@@ -2,7 +2,7 @@
 
 Aplicación web para que una pequeña empresa administre usuarios, productos, existencias, ventas, reportes y auditoría.
 
-> **Estado: fase 4c.** Funcionan el acceso, los usuarios, los roles, el registro de auditoría, el catálogo y el inventario con sus movimientos, ajustes y alertas. Todavía no hay ventas. Consulta el [plan](docs/plan.md).
+> **Estado: fase 4d.** Funcionan el acceso, los usuarios, los roles, el registro de auditoría, el catálogo, el inventario y las ventas. Todavía no hay reportes ni pantalla de auditoría. Consulta el [plan](docs/plan.md).
 
 ## Tecnologías
 

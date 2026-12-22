@@ -35,8 +35,17 @@ def _lock_stock(product: Product) -> Stock:
     return Stock.objects.select_for_update().get(product=product)
 
 
-def _apply(stock: Stock, delta: int, **fields) -> StockMovement:
-    """Cambia un saldo ya bloqueado y deja constancia. Es la única vía para modificarlo."""
+def lock_stocks(product_ids) -> list[Stock]:
+    """Bloquea varios saldos, siempre en el mismo orden."""
+    stocks = Stock.objects.select_for_update().filter(product__in=list(product_ids))
+    return list(stocks.order_by("product_id"))
+
+
+def apply_change(stock: Stock, delta: int, **fields) -> StockMovement:
+    """Cambia un saldo ya bloqueado y deja constancia. Es la única vía para modificarlo.
+
+    No comprueba permisos: lo hace la operación que la llama.
+    """
     balance = stock.quantity + delta
     if balance < 0:
         raise ValidationError(f"No hay existencias suficientes: quedan {stock.quantity}.")
@@ -72,7 +81,7 @@ def register_movement(
         raise ValidationError(REUSED_KEY)
     if kind == Kind.ENTRY and not Product.objects.get(pk=product.pk).is_active:
         raise ValidationError("El producto está desactivado: solo admite salidas y ajustes.")
-    movement = _apply(stock, delta, actor=actor, request_key=request_key, **values)
+    movement = apply_change(stock, delta, actor=actor, request_key=request_key, **values)
     record(
         "inventory.movement",
         actor=actor,
@@ -148,7 +157,7 @@ def approve_adjustment(actor, request, *, note="") -> StockMovement:
     request, stock = _decide(actor, request, Status.APPROVED, note)
     # Se aplica la diferencia, no el total contado: así se respetan los movimientos
     # registrados entre el conteo y la aprobación.
-    movement = _apply(
+    movement = apply_change(
         stock,
         request.delta,
         kind=Kind.ADJUSTMENT,

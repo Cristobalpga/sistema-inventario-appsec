@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load l10n money %}
+{% block title %}Nueva venta{% endblock %}
+{% block content %}
+<h1>Nueva venta</h1>
+{% for problem in problems %}<p class="notice error" role="alert">{{ problem }}</p>{% endfor %}
+{{ form.request_key.errors }}{{ form.search.errors }}{{ form.expected_total.errors }}
+<form method="post">{% csrf_token %}
+  <input type="hidden" name="request_key" value="{{ form.request_key.value }}">
+  <input type="hidden" name="expected_total" value="{{ quote.total|unlocalize }}">
+  <div class="search">
+    <label for="search">SKU o nombre del producto</label>
+    <input id="search" name="search" maxlength="150" autocomplete="off" autofocus>
+    {# Es el primer botón: pulsar Intro nunca registra la venta. #}
+    <button>Añadir y recalcular</button>
+  </div>
+  {% if matches %}
+  <fieldset class="matches">
+    <legend>Elige un producto</legend>
+    {% for product in matches %}
+    <button class="secondary" name="pick" value="{{ product.pk }}">{{ product.name }} ({{ product.sku }}) · {{ product.price|money }}</button>
+    {% endfor %}
+    {% if more_matches %}<p>Hay más resultados. Escribe algo más preciso.</p>{% endif %}
+  </fieldset>
+  {% endif %}
+  {% if quote.lines %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Producto</th><th class="number">Precio</th><th class="number">Impuesto</th><th class="number">Disponibles</th><th>Cantidad (0 para quitar)</th><th class="number">Subtotal</th></tr></thead>
+    <tbody>
+    {% for line in quote.lines %}
+      <tr>
+        <td>{{ line.product.name }}<br><small>{{ line.product.sku }}</small></td>
+        <td class="number">{{ line.product.price|money }}</td>
+        <td class="number">{{ line.product.tax_rate }} %</td>
+        <td class="number">{{ line.product.stock.quantity }}{% if line.quantity > line.product.stock.quantity %} <span class="tag">Insuficiente</span>{% endif %}</td>
+        <td><input class="quantity" type="number" min="0" name="quantity-{{ line.product.pk }}" value="{{ line.quantity|unlocalize }}" aria-label="Cantidad de {{ line.product.name }}"></td>
+        <td class="number">{{ line.gross|money }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="summary card">
+    {% if max_discount %}<div>{{ form.discount_rate.as_field_group }}</div>{% endif %}
+    {% include "sales/totals.html" with amounts=quote %}
+    <button name="register" value="1">Registrar venta</button>
+  </div>
+  {% else %}
+  <p>Todavía no hay productos en la venta.</p>
+  {% endif %}
+</form>
+{% endblock %}

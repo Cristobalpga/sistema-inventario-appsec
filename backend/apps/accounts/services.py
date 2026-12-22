@@ -208,3 +208,24 @@ def set_role_permissions(actor, role: Role, codenames: set[str]) -> None:
         added=sorted(added),
         removed=sorted(removed),
     )
+
+
+@transaction.atomic
+def set_role_discount(actor, role: Role, max_discount) -> None:
+    authorize(actor, "roles.update")
+    if role.pk == permissions.ADMIN:
+        raise PermissionDenied
+    role = Role.objects.select_for_update().get(pk=role.pk)
+    before = role.max_discount
+    if before == max_discount:
+        return
+    role.max_discount = max_discount
+    role.full_clean()
+    role.save(update_fields=["max_discount"])
+    record(
+        "roles.discount_changed",
+        actor=actor,
+        resource=role,
+        before=str(before),
+        after=str(max_discount),
+    )

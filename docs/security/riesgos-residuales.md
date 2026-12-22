@@ -9,3 +9,5 @@
 - El bloqueo por usuario e IP no frena un ataque lento repartido entre muchas direcciones. Lo mitigan las contraseñas de 12 caracteres y el registro de fallos; MFA lo reduciría más.
 - django-axes guarda temporalmente el texto escrito como usuario en los intentos fallidos. Si alguien escribe ahí su contraseña, quedará en esa tabla hasta que una actividad posterior de acceso limpie los intentos caducados.
 - Un Administrador puede generar un código para otro y tomar su cuenta. Queda auditado y cierra las sesiones de la persona afectada.
+- Un Supervisor puede anular por sí solo la venta de otra persona y quedarse con el cobro. Lo mitigan el motivo obligatorio y la auditoría; conviene revisar las anulaciones con regularidad.
+- La prohibición de anular la propia venta depende de la aplicación, no de una restricción de la base de datos.

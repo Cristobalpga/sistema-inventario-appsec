@@ -95,6 +95,12 @@ class UserFilterForm(forms.Form):
     )
 
 
+class RoleDiscountForm(forms.ModelForm):
+    class Meta:
+        model = Role
+        fields = ["max_discount"]
+
+
 class RolePermissionsForm(forms.Form):
     codenames = forms.MultipleChoiceField(
         label="Permisos",

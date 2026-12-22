@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load access money %}
+{% block title %}{{ sale }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>{{ sale }}{% if sale.void %} <span class="tag">Anulada</span>{% endif %}</h1>
+  {% if request.user|can:"sales.create" %}<a class="button" href="{% url 'sale-create' %}">Nueva venta</a>{% endif %}
+</div>
+<p>{{ sale.created_at|date:"SHORT_DATETIME_FORMAT" }} · {{ sale.cashier }}</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Producto</th><th class="number">Precio</th><th class="number">Cantidad</th><th class="number">Descuento</th><th class="number">Impuesto</th><th class="number">Total</th></tr></thead>
+  <tbody>
+  {% for line in lines %}
+    <tr>
+      <td>{{ line.name }}<br><small>{{ line.sku }}</small></td>
+      <td class="number">{{ line.unit_price|money }}</td>
+      <td class="number">{{ line.quantity }}</td>
+      <td class="number">{{ line.discount|money }}</td>
+      <td class="number">{{ line.tax|money }}<br><small>{{ line.tax_rate }} %</small></td>
+      <td class="number">{{ line.total|money }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="grid below">
+  <section class="card">
+    <h2>Importes</h2>
+    {% include "sales/totals.html" with amounts=sale %}
+    <p>Descuento aplicado: {{ sale.discount_rate }} %</p>
+    <p><a href="{% url 'sale-list' %}">Volver a ventas</a></p>
+  </section>
+  {% if sale.void %}
+  <section class="card">
+    <h2>Anulación</h2>
+    <dl>
+      <dt>Fecha</dt><dd>{{ sale.void.created_at|date:"SHORT_DATETIME_FORMAT" }}</dd>
+      <dt>Autoriza</dt><dd>{{ sale.void.voided_by }}</dd>
+      <dt>Motivo</dt><dd>{{ sale.void.reason }}</dd>
+    </dl>
+  </section>
+  {% elif request.user|can:"sales.void" %}
+  <section class="card">
+    <h2>Anular venta</h2>
+    {% if is_own %}
+    <p>Es una venta tuya: debe anularla otra persona autorizada.</p>
+    {% else %}
+    <p>Se anulará completa y sus productos volverán a las existencias. No se puede deshacer.</p>
+    <form method="post" action="{% url 'sale-void' sale.public_id %}">{% csrf_token %}
+      <div><label for="reason">Motivo</label><input id="reason" name="reason" maxlength="500" required></div>
+      <button class="danger">Anular venta</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

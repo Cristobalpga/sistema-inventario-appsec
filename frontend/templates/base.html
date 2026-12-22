@@ -12,6 +12,7 @@
   <header>
     <nav aria-label="Principal">
       <a class="brand" href="{% url 'home' %}">Inventario y ventas</a>
+      {% if request.user|can:"sales.view_own" %}<a href="{% url 'sale-list' %}">Ventas</a>{% endif %}
       {% if request.user|can:"catalog.view" %}<a href="{% url 'product-list' %}">Productos</a>
       <a href="{% url 'category-list' %}">Categorías</a>{% endif %}
       {% if request.user|can:"stock.view" %}<a href="{% url 'stock-list' %}">Existencias</a>{% endif %}

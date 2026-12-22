@@ -23,6 +23,7 @@ from .forms import (
     LoginForm,
     ProfileForm,
     RedeemCodeForm,
+    RoleDiscountForm,
     RoleForm,
     RolePermissionsForm,
     UserFilterForm,
@@ -262,5 +263,25 @@ def role_detail(request, code):
             messages.success(request, "Permisos guardados.")
             return redirect("role-list")
     granted = [label for name, label in permissions.ALL.items() if name in role.codenames]
-    context = {"role": role, "form": form, "editable": editable, "granted": granted}
+    context = {
+        "role": role,
+        "form": form,
+        "discount_form": RoleDiscountForm(instance=role),
+        "editable": editable,
+        "granted": granted,
+    }
     return render(request, "accounts/role_detail.html", context, status=form_status(form))
+
+
+@requires("roles.update")
+@require_POST
+def role_discount(request, code):
+    role = get_object_or_404(Role, pk=code)
+    form = RoleDiscountForm(request.POST)
+
+    def action():
+        if not form.is_valid():
+            raise ValidationError("Indica un porcentaje entre 0 y 100, con dos decimales.")
+        services.set_role_discount(request.user, role, form.cleaned_data["max_discount"])
+
+    return run_action(request, action, "Descuento máximo guardado.", "role-detail", code)

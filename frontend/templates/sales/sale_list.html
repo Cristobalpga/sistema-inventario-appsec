@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load access money %}
+{% block title %}Ventas{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>{% if sees_all %}Ventas{% else %}Mis ventas{% endif %}</h1>
+  {% if request.user|can:"sales.create" %}<a class="button" href="{% url 'sale-create' %}">Nueva venta</a>{% endif %}
+</div>
+<form method="get" class="filters">{{ filters.as_div }}<button>Filtrar</button></form>
+{% if page.object_list %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Venta</th><th>Fecha</th>{% if sees_all %}<th>Persona</th>{% endif %}<th>Estado</th><th class="number">Total</th></tr></thead>
+  <tbody>
+  {% for sale in page %}
+    <tr>
+      <td><a href="{% url 'sale-detail' sale.public_id %}">{{ sale }}</a></td>
+      <td class="code">{{ sale.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+      {% if sees_all %}<td>{{ sale.cashier }}</td>{% endif %}
+      <td>{% if sale.void %}<span class="tag">Anulada</span>{% else %}Vigente{% endif %}</td>
+      <td class="number">{{ sale.total|money }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "includes/pages.html" %}
+{% else %}
+<p>Ninguna venta coincide con los filtros.</p>
+{% endif %}
+{% endblock %}

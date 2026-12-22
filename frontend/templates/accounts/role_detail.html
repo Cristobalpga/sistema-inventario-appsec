@@ -5,6 +5,8 @@
   <h1>{{ role }}</h1>
   {% if editable %}
   <p>Los cambios se aplican de inmediato a todas las personas con este rol.</p>
+  <form method="post" action="{% url 'role-discount' role.pk %}">{% csrf_token %}{{ discount_form.as_div }}<button>Guardar descuento</button></form>
+  <hr>
   <form method="post" class="checks">{% csrf_token %}{{ form.as_div }}<button>Guardar permisos</button></form>
   {% else %}
   <p>Los permisos de este rol son fijos, para que nadie pueda quedarse sin administración.</p>

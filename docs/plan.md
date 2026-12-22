@@ -15,4 +15,4 @@
 
 La interfaz por rol se construye dentro de cada subfase. `USO_DE_IA.md` se actualiza desde la fase 3 solo con hechos reales. **La revisión humana debes hacerla y describirla tú.**
 
-**Estado:** fases 1 a 3 y 4a a 4c completadas; siguiente, fase 4d.
+**Estado:** fases 1 a 3 y 4a a 4d completadas; siguiente, fase 4e.

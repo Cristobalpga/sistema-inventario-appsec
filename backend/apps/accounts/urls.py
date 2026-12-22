@@ -16,4 +16,5 @@ urlpatterns = [
     path("usuarios/<uuid:user_id>/desbloqueo/", views.user_unlock, name="user-unlock"),
     path("roles/", views.role_list, name="role-list"),
     path("roles/<slug:code>/", views.role_detail, name="role-detail"),
+    path("roles/<slug:code>/descuento/", views.role_discount, name="role-discount"),
 ]

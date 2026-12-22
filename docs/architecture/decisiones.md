@@ -69,3 +69,17 @@ No incluyo Redis, Celery, JWT, SPA ni microservicios: ningún requisito los just
 | Un producto inactivo admite salidas y ajustes, pero no entradas | Permite agotar o corregir lo que quedaba |
 | El mínimo se cambia con `catalog.update` | Es un dato del producto, no un movimiento |
 | El cajero ve las existencias, pero no los mínimos ni las alertas | Es lo que necesita para vender |
+
+## Decisiones de la fase 4d
+
+| Decisión | Motivo |
+|---|---|
+| Descuento, impuesto y redondeo se calculan por línea, y el total es su suma | Lo que se ve en cada línea siempre cuadra con el total. El impuesto se aplica después del descuento y la mitad se redondea hacia arriba |
+| El formulario devuelve el total que vio quien cobra | Solo se compara: si un precio cambió entretanto, la venta se detiene y muestra el nuevo importe. Nunca se guarda |
+| La venta se prepara sin JavaScript; el servidor recalcula en cada envío | Una sola versión del cálculo y ninguna excepción en la CSP |
+| Pulsar Intro añade o recalcula, pero nunca registra | Los lectores de códigos suelen enviar Intro |
+| El reenvío se reconoce comparando líneas y descuento | Es más simple que guardar una huella e igual de estricto |
+| Ventas, líneas y anulaciones son de solo inserción | Anular añade un registro; la venta original no cambia |
+| El descuento máximo se guarda en cada rol y lo edita el Administrador | Es configurable sin desplegar y el cambio queda auditado |
+| Los números de venta pueden tener saltos | Los asigna una secuencia: evitar los saltos obligaría a registrar las ventas de una en una. No son números de factura |
+| Hypothesis, solo en desarrollo | Prueba el cálculo con miles de combinaciones; estaba previsto en la estrategia |

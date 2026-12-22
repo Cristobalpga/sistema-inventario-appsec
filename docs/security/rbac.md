@@ -35,3 +35,5 @@ En una empresa muy pequeña, estas reglas exigen al menos **dos personas** con f
 - Los permisos del Administrador son fijos. Los de los demás roles se editan en **Roles**.
 - Los permisos sobre usuarios, roles, configuración y auditoría no se pueden conceder a otros roles, ni siquiera insertándolos en la base de datos.
 - `tests/security/test_access.py` contiene una copia independiente de esta matriz y falla si los valores iniciales cambian.
+- El descuento máximo de cada rol se edita en su ficha: 5 % para Cajero y 20 % para Supervisor.
+- `sales.view_all` amplía `sales.view_own`: para abrir la sección de ventas hacen falta ambos.

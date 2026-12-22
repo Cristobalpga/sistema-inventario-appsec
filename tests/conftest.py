@@ -1,4 +1,5 @@
 import re
+import uuid
 from decimal import Decimal
 from itertools import count
 
@@ -10,6 +11,8 @@ from apps.accounts.models import Role, User
 from apps.catalog.models import Category, Product
 from apps.inventory import services as inventory
 from apps.inventory.models import Stock
+from apps.sales.pricing import quote
+from apps.sales.services import register_sale
 
 # Ficticia: solo existe en bases de datos de prueba.
 PASSWORD = "Caballo-Azul-Lento-42"  # gitleaks:allow
@@ -77,6 +80,26 @@ def make_adjustment(make_user):
         counted = expected + delta
         return inventory.request_adjustment(
             actor, product, expected=expected, counted=counted, reason="Conteo mensual"
+        )
+
+    return create
+
+
+def expected_total(quantities, discount_rate=Decimal(0)):
+    products = Product.objects.filter(pk__in=quantities)
+    return quote(products, quantities, discount_rate).total
+
+
+@pytest.fixture
+def make_sale(make_user):
+    def create(product, quantity=1, cashier=None, discount_rate=Decimal(0)):
+        quantities = {product.pk: quantity}
+        return register_sale(
+            cashier or make_user("cajero"),
+            quantities,
+            discount_rate=discount_rate,
+            expected_total=expected_total(quantities, discount_rate),
+            request_key=uuid.uuid4(),
         )
 
     return create
