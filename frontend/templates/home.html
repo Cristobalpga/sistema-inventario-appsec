@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Hola, {{ request.user.display_name }}</h1>
-<p>Tu rol es {{ request.user.role }}. Los módulos de inventario y ventas se incorporarán en las próximas fases.</p>
+<p>Tu rol es {{ request.user.role }}. El módulo de ventas se incorporará en la próxima fase.</p>
+{% if low_stock %}<p class="notice warning"><a href="{% url 'stock-list' %}?low=on">{{ low_stock }} producto{{ low_stock|pluralize }} con inventario bajo</a></p>{% endif %}
+{% if pending_adjustments %}<p class="notice"><a href="{% url 'adjustment-list' %}?status=pending">{{ pending_adjustments }} ajuste{{ pending_adjustments|pluralize }} por resolver</a></p>{% endif %}
 {% endblock %}

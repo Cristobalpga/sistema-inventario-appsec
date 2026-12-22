@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load access %}
+{% block title %}Existencias{% endblock %}
+{% block content %}
+<h1>Existencias</h1>
+<form method="get" class="filters">{{ filters.as_div }}<button>Filtrar</button></form>
+{% if page.object_list %}
+<div class="scroll">
+<table>
+  <thead><tr><th>SKU</th><th>Producto</th><th>Categoría</th><th class="number">Existencias</th>{% if sees_alerts %}<th class="number">Mínimo</th><th>Aviso</th>{% endif %}{% if request.user|can:"movements.create" %}<th>Registrar</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for stock in page %}
+    <tr>
+      <td class="code">{{ stock.product.sku }}</td>
+      <td><a href="{% url 'product-detail' stock.product_id %}">{{ stock.product.name }}</a>{% if not stock.product.is_active %} (inactivo){% endif %}</td>
+      <td>{{ stock.product.category }}</td>
+      <td class="number">{{ stock.quantity }}</td>
+      {% if sees_alerts %}
+      <td class="number">{% if request.user|can:"catalog.update" %}<a href="{% url 'stock-minimum' stock.product_id %}">{{ stock.minimum }}</a>{% else %}{{ stock.minimum }}{% endif %}</td>
+      <td>{% if stock.is_low %}<span class="tag">{% if stock.quantity %}Bajo{% else %}Agotado{% endif %}</span>{% endif %}</td>
+      {% endif %}
+      {% if request.user|can:"movements.create" %}
+      <td><div class="row-actions">
+        {% if stock.product.is_active %}<a href="{% url 'stock-entry' stock.product_id %}">Entrada</a>{% endif %}
+        <a href="{% url 'stock-exit' stock.product_id %}">Salida</a>
+        {% if request.user|can:"adjustments.create" %}<a href="{% url 'adjustment-create' stock.product_id %}">Ajuste</a>{% endif %}
+      </div></td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "includes/pages.html" %}
+{% else %}
+<p>Ningún producto coincide con los filtros.</p>
+{% endif %}
+{% endblock %}

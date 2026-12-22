@@ -1,5 +1,7 @@
 """Carreras reales: varias conexiones a PostgreSQL a la vez."""
 
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from threading import Barrier
@@ -12,6 +14,8 @@ from apps.accounts import services
 from apps.accounts.models import Role, User
 from apps.catalog import services as catalog
 from apps.catalog.models import Category, Product
+from apps.inventory import services as inventory
+from apps.inventory.models import AdjustmentRequest, Stock, StockMovement
 
 pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
 
@@ -85,3 +89,88 @@ def test_category_cannot_close_while_a_product_opens(make_user, make_product):
     )
     assert results == [False, True]
     assert not Product.objects.filter(is_active=True, category__is_active=False).exists()
+
+
+def movement(actor, product, kind, quantity, key=None):
+    reason = "purchase" if kind == "entry" else "damaged"
+    return lambda: inventory.register_movement(
+        actor, product, kind=kind, quantity=quantity, reason=reason, request_key=key or uuid.uuid4()
+    )
+
+
+def test_simultaneous_exits_never_oversell(make_user, make_product):
+    actor, product = make_user("inventario"), make_product(quantity=5)
+    results = race(*[movement(actor, product, "exit", 1) for _ in range(12)])
+    assert results.count(True) == 5
+    assert Stock.objects.get(product=product).quantity == 0
+    balances = StockMovement.objects.order_by("id").values_list("balance", flat=True)
+    assert list(balances) == [4, 3, 2, 1, 0]
+
+
+def test_simultaneous_entries_and_exits_lose_nothing(make_user, make_product):
+    actor, product = make_user("inventario"), make_product(quantity=100)
+    exits = [movement(actor, product, "exit", 3) for _ in range(6)]
+    entries = [movement(actor, product, "entry", 5) for _ in range(6)]
+    assert all(race(*exits, *entries))
+    assert Stock.objects.get(product=product).quantity == 100 - 18 + 30
+
+
+def test_a_repeated_form_moves_stock_once(make_user, make_product):
+    actor, product, key = make_user("inventario"), make_product(), uuid.uuid4()
+    assert all(race(*[movement(actor, product, "entry", 7, key)] * 6))
+    assert StockMovement.objects.count() == 1
+    assert Stock.objects.get(product=product).quantity == 7
+
+
+def test_an_adjustment_is_applied_once(make_user, make_product, make_adjustment):
+    product = make_product(quantity=10)
+    adjustment = make_adjustment(product, delta=-4)
+    approvers = [make_user("supervisor"), make_user("admin"), make_user("supervisor")]
+    results = race(
+        *[lambda a=a: inventory.approve_adjustment(a, adjustment) for a in approvers],
+        lambda: inventory.reject_adjustment(approvers[0], adjustment, note="No"),
+    )
+    assert results.count(True) == 1
+    adjustment.refresh_from_db()
+    applied = adjustment.status == AdjustmentRequest.Status.APPROVED
+    assert Stock.objects.get(product=product).quantity == (6 if applied else 10)
+    assert StockMovement.objects.count() == int(applied)
+
+
+def test_only_one_pending_adjustment_per_product(make_user, make_product):
+    product = make_product(quantity=10)
+    actors = [make_user("inventario") for _ in range(3)]
+    results = race(
+        *[
+            lambda a=a: inventory.request_adjustment(
+                a, product, expected=10, counted=9, reason="Conteo"
+            )
+            for a in actors
+        ]
+    )
+    assert results == [False, False, True]
+
+
+def test_requesting_while_approving_does_not_deadlock(make_user, make_product, monkeypatch):
+    """Regresión: ambas operaciones deben bloquear primero el saldo."""
+    keeper, supervisor = make_user("inventario"), make_user("supervisor")
+    product = make_product(quantity=10)
+    values = {"expected": 10, "counted": 9, "reason": "Conteo"}
+    pending = inventory.request_adjustment(keeper, product, **values)
+    original = inventory._lock_stock
+
+    def slow_lock(product):
+        stock = original(product)
+        time.sleep(0.4)
+        return stock
+
+    def approve():
+        time.sleep(0.2)
+        return inventory.approve_adjustment(supervisor, pending)
+
+    monkeypatch.setattr(inventory, "_lock_stock", slow_lock)
+    assert race(lambda: inventory.request_adjustment(keeper, product, **values), approve) == [
+        False,
+        True,
+    ]
+    assert Stock.objects.get(product=product).quantity == 9

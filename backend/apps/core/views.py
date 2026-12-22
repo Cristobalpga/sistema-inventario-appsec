@@ -6,6 +6,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
 from apps.accounts.access import authenticated, public
+from apps.inventory.models import AdjustmentRequest, Stock
 
 logger = logging.getLogger(__name__)
 
@@ -13,7 +14,14 @@ logger = logging.getLogger(__name__)
 @authenticated
 @require_safe
 def home(request):
-    return render(request, "home.html")
+    context = {}
+    if request.user.can("movements.view"):
+        context["low_stock"] = Stock.objects.low().count()
+    if request.user.can("adjustments.approve"):
+        pending = AdjustmentRequest.objects.filter(status=AdjustmentRequest.Status.PENDING)
+        # Las propias no cuentan: tiene que resolverlas otra persona.
+        context["pending_adjustments"] = pending.exclude(requested_by=request.user).count()
+    return render(request, "home.html", context)
 
 
 @public

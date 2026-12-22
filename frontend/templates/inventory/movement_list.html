@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Movimientos{% endblock %}
+{% block content %}
+<h1>Movimientos</h1>
+<form method="get" class="filters">{{ filters.as_div }}<button>Filtrar</button></form>
+{% if page.object_list %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th class="number">Cantidad</th><th class="number">Saldo</th><th>Motivo</th><th>Referencia y nota</th><th>Persona</th></tr></thead>
+  <tbody>
+  {% for movement in page %}
+    <tr>
+      <td class="code">{{ movement.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+      <td>{{ movement.product.name }}<br><small>{{ movement.product.sku }}</small></td>
+      <td>{{ movement.get_kind_display }}</td>
+      <td class="number">{% if movement.delta > 0 %}+{% endif %}{{ movement.delta }}</td>
+      <td class="number">{{ movement.balance }}</td>
+      <td>{% if movement.adjustment_id %}<a href="{% url 'adjustment-detail' movement.adjustment_id %}">{{ movement.get_reason_display }}</a>{% else %}{{ movement.get_reason_display }}{% endif %}</td>
+      <td>{{ movement.reference }}{% if movement.reference and movement.note %}<br>{% endif %}{{ movement.note }}</td>
+      <td>{{ movement.actor }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "includes/pages.html" %}
+{% else %}
+<p>Ningún movimiento coincide con los filtros.</p>
+{% endif %}
+{% endblock %}

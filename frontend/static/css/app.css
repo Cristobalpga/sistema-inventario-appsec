@@ -57,3 +57,7 @@ dt { color: var(--muted); }
 dd { margin: 0; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .code { white-space: nowrap; }
+.notice.warning { border-color: #b26a00; }
+.tag { display: inline-block; padding: 0 .5rem; border-radius: .3rem; background: #fdeccd; color: #6b3f00; font-size: .875rem; }
+.row-actions { display: flex; gap: .9rem; }
+.filters label:has(+ input[type=checkbox]) { display: inline; }

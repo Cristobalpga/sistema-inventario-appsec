@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Ajuste de {{ adjustment.product.name }}{% endblock %}
+{% block content %}
+<h1>Ajuste de {{ adjustment.product.name }}</h1>
+<div class="grid">
+  <section class="card">
+    <h2>{{ adjustment.get_status_display }}</h2>
+    <dl>
+      <dt>SKU</dt><dd>{{ adjustment.product.sku }}</dd>
+      <dt>Registrado al contar</dt><dd>{{ adjustment.expected }}</dd>
+      <dt>Contado</dt><dd>{{ adjustment.counted }}</dd>
+      <dt>Diferencia</dt><dd>{% if adjustment.delta > 0 %}+{% endif %}{{ adjustment.delta }}</dd>
+      <dt>Existencias ahora</dt><dd>{{ adjustment.product.stock.quantity }}</dd>
+      <dt>Explicación</dt><dd>{{ adjustment.reason|linebreaksbr }}</dd>
+      <dt>Solicita</dt><dd>{{ adjustment.requested_by }}, {{ adjustment.requested_at|date:"SHORT_DATETIME_FORMAT" }}</dd>
+      {% if adjustment.decided_by %}<dt>Resuelve</dt><dd>{{ adjustment.decided_by }}, {{ adjustment.decided_at|date:"SHORT_DATETIME_FORMAT" }}</dd>{% endif %}
+      {% if adjustment.decision_note %}<dt>Comentario</dt><dd>{{ adjustment.decision_note }}</dd>{% endif %}
+    </dl>
+    <p><a href="{% url 'adjustment-list' %}">Volver a ajustes</a></p>
+  </section>
+  {% if can_decide %}
+  <section class="card">
+    <h2>Resolver</h2>
+    <p>Al aprobar se aplicará la diferencia a las existencias actuales.</p>
+    <form method="post" action="{% url 'adjustment-approve' adjustment.pk %}">{% csrf_token %}
+      <div><label for="approve-note">Comentario (opcional)</label><input id="approve-note" name="note" maxlength="500"></div>
+      <button>Aprobar ajuste</button>
+    </form>
+    <hr>
+    <form method="post" action="{% url 'adjustment-reject' adjustment.pk %}">{% csrf_token %}
+      <div><label for="reject-note">Motivo del rechazo</label><input id="reject-note" name="note" maxlength="500" required></div>
+      <button class="danger">Rechazar ajuste</button>
+    </form>
+  </section>
+  {% elif pending %}
+  <section class="card"><h2>Pendiente</h2><p>Debe resolverlo otra persona con permiso de aprobación.</p></section>
+  {% endif %}
+</div>
+{% endblock %}

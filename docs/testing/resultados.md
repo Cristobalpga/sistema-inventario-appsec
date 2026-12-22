@@ -2,6 +2,29 @@
 
 Solo se registran ejecuciones reales. Una prueba sin ejecutar figura como pendiente.
 
+## Fase 4c — 2026-12-22
+
+**Entorno:** el mismo de las fases anteriores.
+
+| Comprobación | Resultado |
+|---|---|
+| `pytest -n 4 --cov` | 207 aprobadas, 0 fallidas; cobertura de 94 % |
+| Ruff, Bandit, pip-audit y Gitleaks | Sin hallazgos nuevos |
+| Compose y `smoke.py` | Servicios sanos; 7 de 7 |
+| SEC-08 | Nadie resuelve su propio ajuste, aunque su rol pueda solicitar y aprobar; la base de datos también lo rechaza |
+| Concurrencia | 12 salidas simultáneas sobre 5 unidades: 5 aceptadas y saldo final 0. Un formulario enviado 6 veces a la vez generó un movimiento |
+| Actualización de una base con un producto previo | Recibe saldo 0; las migraciones se revierten y se vuelven a aplicar |
+| Recorrido en Chromium contra los contenedores | Entrada, solicitud de ajuste, aprobación por el supervisor y consulta del cajero correctas; consola sin errores |
+
+**Fallos encontrados y corregidos:**
+
+| Fallo | Detectado por | Regresión |
+|---|---|---|
+| Solicitar y aprobar un ajuste del mismo producto a la vez podía causar un interbloqueo y un error 500 | Revisión del código; reproducido antes de corregirlo | `test_requesting_while_approving_does_not_deadlock` |
+| No se podía solicitar ningún ajuste: dos campos opcionales figuraban como obligatorios | Primera ejecución de las pruebas | `test_adjustment_respects_later_movements` |
+
+**Limitaciones:** siguen vigentes las de la fase 3.
+
 ## Fase 4b — 2026-12-22
 
 **Entorno:** el mismo de las fases anteriores.
@@ -91,8 +114,9 @@ La cobertura no contabiliza `prod.py`, porque sus pruebas lo cargan en procesos 
 | Pruebas | Estado |
 |---|---|
 | SEC-01, 02, 03, 07, 11, 13 y 14 | Aprobadas en la fase 4a, para los módulos existentes |
-| SEC-06 | Aprobada en la fase 4b, para usuarios y catálogo |
-| SEC-04, 05, 08 a 10 y 12 | Pendientes. Los filtros del catálogo ya tienen pruebas de inyección |
+| SEC-06 | Aprobada en la fase 4b, para usuarios y catálogo. En la 4c se añadió la prueba de escape del inventario, sin repetirla en navegador |
+| SEC-08 | Aprobada en la fase 4c |
+| SEC-04, 05, 09, 10 y 12 | Pendientes. Los filtros del catálogo ya tienen pruebas de inyección |
 | INT-01, INT-02, OPS-01, OPS-02 | Pendientes |
 
 SEC-03, 07, 11 y 14 se ampliarán con cada módulo nuevo.

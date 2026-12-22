@@ -14,6 +14,9 @@
       <a class="brand" href="{% url 'home' %}">Inventario y ventas</a>
       {% if request.user|can:"catalog.view" %}<a href="{% url 'product-list' %}">Productos</a>
       <a href="{% url 'category-list' %}">Categorías</a>{% endif %}
+      {% if request.user|can:"stock.view" %}<a href="{% url 'stock-list' %}">Existencias</a>{% endif %}
+      {% if request.user|can:"movements.view" %}<a href="{% url 'movement-list' %}">Movimientos</a>{% endif %}
+      {% if request.user|can:"adjustments.view" %}<a href="{% url 'adjustment-list' %}">Ajustes</a>{% endif %}
       {% if request.user|can:"users.view" %}<a href="{% url 'user-list' %}">Usuarios</a>{% endif %}
       {% if request.user|can:"roles.view" %}<a href="{% url 'role-list' %}">Roles</a>{% endif %}
     </nav>

@@ -2,7 +2,7 @@
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 
 PAGE_SIZE = 25
@@ -23,3 +23,16 @@ def run_action(request, action, success: str, *destination):
     else:
         messages.success(request, success)
     return redirect(*destination)
+
+
+def handle_form(request, form, save, *, template, context, success, to):
+    """Muestra un formulario y, si es válido, guarda con el servicio indicado."""
+    if request.method == "POST" and form.is_valid():
+        try:
+            result = save(form.cleaned_data)
+        except ValidationError as error:
+            form.add_error(None, error.messages)
+        else:
+            messages.success(request, success)
+            return to(result)
+    return render(request, template, {"form": form, **context}, status=form_status(form))

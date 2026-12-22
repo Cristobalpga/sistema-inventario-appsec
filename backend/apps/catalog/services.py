@@ -6,6 +6,7 @@ from django.db import transaction
 from apps.accounts.access import authorize
 from apps.audit.services import record
 from apps.core.db import save_unique
+from apps.inventory.models import Stock
 
 from .models import Category, PriceHistory, Product
 
@@ -67,6 +68,7 @@ def create_product(actor, *, sku, name, description, category, price, tax_rate) 
     )
     product.full_clean()
     save_unique(product, DUPLICATE_SKU, force_insert=True)
+    Stock.objects.create(product=product)
     _remember_price(actor, product)
     record(
         "products.created",

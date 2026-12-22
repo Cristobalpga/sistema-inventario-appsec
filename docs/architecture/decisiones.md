@@ -55,3 +55,17 @@ No incluyo Redis, Celery, JWT, SPA ni microservicios: ningún requisito los just
 | Un producto inactivo responde 404 a quien no puede verlo | No se revela que existe |
 | Una categoría con productos activos no se puede desactivar | Evita productos en venta sin una categoría visible |
 | Se retiró `django-environ` | Interpretaba los valores que empiezan por `$` como referencias a otras variables, y una contraseña así habría aparecido en el mensaje de error. Lo sustituye `config/env.py` |
+
+## Decisiones de la fase 4c
+
+| Decisión | Motivo |
+|---|---|
+| El saldo se guarda aparte y cambia en la misma transacción que su movimiento | Bloquear una sola fila por producto evita vender o retirar de más. `check_stock` comprueba que ambos cuadren |
+| Toda operación bloquea primero el saldo | Un orden único evita interbloqueos |
+| Un ajuste aplica la diferencia, no el total contado | Respeta los movimientos registrados entre el conteo y la aprobación |
+| Un solo ajuste pendiente por producto | Dos conteos del mismo faltante lo descontarían dos veces |
+| La base de datos también rechaza que alguien resuelva su propio ajuste | La separación de funciones no depende solo del código |
+| Cada formulario de movimiento lleva una clave única | Un doble clic o un reenvío no repite el movimiento |
+| Un producto inactivo admite salidas y ajustes, pero no entradas | Permite agotar o corregir lo que quedaba |
+| El mínimo se cambia con `catalog.update` | Es un dato del producto, no un movimiento |
+| El cajero ve las existencias, pero no los mínimos ni las alertas | Es lo que necesita para vender |

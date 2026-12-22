@@ -8,6 +8,8 @@ from django.test import Client
 
 from apps.accounts.models import Role, User
 from apps.catalog.models import Category, Product
+from apps.inventory import services as inventory
+from apps.inventory.models import Stock
 
 # Ficticia: solo existe en bases de datos de prueba.
 PASSWORD = "Caballo-Azul-Lento-42"  # gitleaks:allow
@@ -54,11 +56,27 @@ def make_product():
         number = next(sequence)
         category = fields.pop("category", None) or Category.objects.create(name=f"Cat {number}")
         values = {"price": Decimal("10.00"), "tax_rate": Decimal("21.00")} | fields
-        return Product.objects.create(
+        quantity, minimum = values.pop("quantity", 0), values.pop("minimum", 0)
+        product = Product.objects.create(
             sku=values.pop("sku", f"SKU-{number}"),
             name=values.pop("name", f"Producto {number}"),
             category=category,
             **values,
+        )
+        Stock.objects.create(product=product, quantity=quantity, minimum=minimum)
+        return product
+
+    return create
+
+
+@pytest.fixture
+def make_adjustment(make_user):
+    def create(product, actor=None, delta=-1):
+        actor = actor or make_user("inventario")
+        expected = Stock.objects.get(product=product).quantity
+        counted = expected + delta
+        return inventory.request_adjustment(
+            actor, product, expected=expected, counted=counted, reason="Conteo mensual"
         )
 
     return create

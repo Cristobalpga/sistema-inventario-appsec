@@ -1,5 +1,3 @@
-from django.contrib import messages
-from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -7,7 +5,7 @@ from django.views.decorators.http import require_POST, require_safe
 
 from apps.accounts.access import requires
 from apps.core.forms import StateForm
-from apps.core.http import PAGE_SIZE, form_status, form_view, run_action
+from apps.core.http import PAGE_SIZE, form_view, handle_form, run_action
 
 from . import services
 from .forms import CategoryForm, CreateProductForm, PriceForm, ProductFilterForm, ProductForm
@@ -19,19 +17,6 @@ def _product(request, product_id):
 
 def _category(request, category_id):
     return get_object_or_404(services.visible_categories(request.user), pk=category_id)
-
-
-def _edit(request, form, save, *, template, context, success, to):
-    """Muestra un formulario y, si es válido, guarda con el servicio indicado."""
-    if request.method == "POST" and form.is_valid():
-        try:
-            result = save(form.cleaned_data)
-        except ValidationError as error:
-            form.add_error(None, error.messages)
-        else:
-            messages.success(request, success)
-            return to(result)
-    return render(request, template, {"form": form, **context}, status=form_status(form))
 
 
 @requires("catalog.view")
@@ -61,7 +46,7 @@ def product_list(request):
 @requires("catalog.create")
 @form_view
 def product_create(request):
-    return _edit(
+    return handle_form(
         request,
         CreateProductForm(request.POST or None),
         lambda data: services.create_product(request.user, **data),
@@ -86,7 +71,7 @@ def product_detail(request, product_id):
 @form_view
 def product_update(request, product_id):
     product = _product(request, product_id)
-    return _edit(
+    return handle_form(
         request,
         ProductForm(request.POST or None, instance=product),
         lambda data: services.update_product(request.user, product, **data),
@@ -101,7 +86,7 @@ def product_update(request, product_id):
 @form_view
 def product_price(request, product_id):
     product = _product(request, product_id)
-    return _edit(
+    return handle_form(
         request,
         PriceForm(request.POST or None, instance=product),
         lambda data: services.change_price(request.user, product, **data),
@@ -140,7 +125,7 @@ def category_list(request):
 @requires("catalog.create")
 @form_view
 def category_create(request):
-    return _edit(
+    return handle_form(
         request,
         CategoryForm(request.POST or None),
         lambda data: services.create_category(request.user, **data),
@@ -155,7 +140,7 @@ def category_create(request):
 @form_view
 def category_update(request, category_id):
     category = _category(request, category_id)
-    return _edit(
+    return handle_form(
         request,
         CategoryForm(request.POST or None, instance=category),
         lambda data: services.rename_category(request.user, category, **data),
