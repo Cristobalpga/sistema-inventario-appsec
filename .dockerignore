@@ -1,0 +1,9 @@
+# Lista cerrada: solo entra lo que la imagen necesita.
+*
+!backend
+!frontend
+!deploy/nginx
+**/__pycache__
+**/*.pyc
+backend/staticfiles
+**/.env*

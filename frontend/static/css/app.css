@@ -1,0 +1,5 @@
+:root { color-scheme: light; --text: #1d2733; --accent: #1f5f8b; --background: #f6f7f9; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 2rem 1rem; }
+a { color: var(--accent); }

@@ -1,0 +1,37 @@
+# Decisiones técnicas
+
+Diseño aprobado el 2026-12-22.
+
+## Selección tecnológica
+
+| Opción | A favor | En contra |
+|---|---|---|
+| **Django** | Sesiones, CSRF, ORM, migraciones, Argon2 y permisos integrados | Convenciones más rígidas |
+| FastAPI | Ligero y bien tipado | Sesiones, CSRF y permisos se deben ensamblar |
+| NestJS | Buena estructura modular | Más dependencias; requiere integrar ORM y sesiones |
+| Express | Flexible | Casi todos los controles quedan a cargo del equipo |
+
+**Selección: Django 5.2 LTS.** Es la opción con menos código de seguridad propio.
+
+| Componente | Elección | Razón |
+|---|---|---|
+| Lenguaje | Python 3.13 | Compatible y mantenido |
+| Framework | Django 5.2.20 | Soporte de seguridad hasta abril de 2028; la serie 6.1 es más nueva, pero no es LTS |
+| Base de datos | PostgreSQL 18 | Bloqueo por fila y restricciones; evito la 19.0 por ser la primera entrega de su rama |
+| Interfaz | Plantillas de Django y JavaScript mínimo | Evita una API pública, CORS y un segundo stack |
+| Proxy | Nginx sin privilegios | TLS, archivos estáticos y límites de tasa y tamaño |
+| Autenticación | Sesiones de Django, argon2-cffi y django-axes | Revocación en servidor y límite de intentos |
+
+No incluyo Redis, Celery, JWT, SPA ni microservicios: ningún requisito los justifica. El admin de Django quedará deshabilitado, porque permitiría eludir las reglas de negocio.
+
+## Decisiones de la fase 3
+
+| Decisión | Motivo |
+|---|---|
+| Compose local usa la configuración de producción (`config.settings.prod`) | Los controles se prueban en condiciones casi iguales a las reales |
+| La cuenta de la aplicación recibe solo `SELECT` e `INSERT` por defecto | Un permiso olvidado produce un error visible, no un acceso excesivo |
+| `auth` y `sessions` no se instalan hasta la fase 4a | Migrar antes el usuario predeterminado de Django obligaría a una migración destructiva |
+| Los archivos estáticos se copian en la imagen de Nginx | Evita un volumen compartido y servirlos desde Python |
+| `uv` genera los bloqueos | Produce hashes válidos para Linux, macOS y Windows |
+| La política CSP es un middleware propio | Django 5.2 no la incluye y la política es fija; no justifica otra dependencia |
+

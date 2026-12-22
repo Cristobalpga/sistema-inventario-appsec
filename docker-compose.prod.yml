@@ -1,0 +1,10 @@
+# Uso: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+services:
+  dev-certs: !reset null
+
+  proxy:
+    ports: !override ["80:8080", "443:8443"]
+    volumes: !override
+      - ${TLS_CERT_DIR:?directorio con tls.crt y tls.key}:/etc/nginx/certs:ro
+    depends_on: !override
+      web: { condition: service_healthy }

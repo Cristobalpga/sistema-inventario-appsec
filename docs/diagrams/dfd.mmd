@@ -1,0 +1,51 @@
+flowchart LR
+  subgraph TB0["Zona no confiable: navegador e Internet"]
+    U1["E1 Administrador"]
+    U2["E2 Supervisor"]
+    U3["E3 Inventario"]
+    U4["E4 Cajero"]
+  end
+  subgraph TB1["Límite 1: red de borde"]
+    P0("P0 Proxy TLS")
+  end
+  subgraph TB2["Límite 2: red interna de aplicación"]
+    P1("P1 Autenticación y sesiones")
+    P2("P2 Autorización RBAC y por objeto")
+    P3("P3 Usuarios y roles")
+    P4("P4 Catálogo")
+    P5("P5 Inventario")
+    P6("P6 Ventas")
+    P7("P7 Reportes y exportación")
+    P8("P8 Auditoría")
+  end
+  subgraph TB3["Límite 3: red de datos"]
+    D1[("D1 Usuarios, roles y sesiones")]
+    D2[("D2 Productos y existencias")]
+    D3[("D3 Ventas y movimientos")]
+    D4[("D4 Auditoría, solo inserción")]
+  end
+  subgraph TB4["Límite 4: operación"]
+    OP["E5 Operador"]
+    BK[("D5 Respaldos cifrados")]
+  end
+  U1 & U2 & U3 & U4 -->|"F1 HTTPS: credenciales, formularios, cookie"| P0
+  P0 -->|"F2 HTTP interno"| P1
+  P1 -->|"F3 credenciales y sesión"| D1
+  P1 -->|"F4 identidad verificada"| P2
+  P2 -->|"F5 alta, roles, estado"| P3
+  P2 -->|"F6 productos y precios"| P4
+  P2 -->|"F7 entradas, salidas, ajustes"| P5
+  P2 -->|"F8 venta, anulación"| P6
+  P2 -->|"F9 filtros, exportación"| P7
+  P3 --> D1
+  P4 --> D2
+  P5 -->|"F10 saldo y movimiento"| D2
+  P5 --> D3
+  P6 -->|"F11 transacción: venta y existencias"| D3
+  P6 --> D2
+  P7 -->|"F12 solo lectura"| D3
+  P7 --> D2
+  P1 & P3 & P4 & P5 & P6 & P7 -->|"F13 eventos"| P8
+  P8 -->|"F14 INSERT"| D4
+  OP -->|"F15 migraciones y respaldo"| D3
+  D1 & D2 & D3 & D4 -->|"F16 volcado"| BK
