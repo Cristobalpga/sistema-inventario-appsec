@@ -10,7 +10,7 @@ Diseño aprobado el 2026-12-22.
 - El ID cambia al autenticarse; salir elimina la sesión en el servidor.
 - Desactivar un usuario o cambiar su rol o contraseña revoca sus sesiones. Si el usuario cambia su propia contraseña, conserva solo la actual, con un ID nuevo.
 
-**Contraseñas:** Argon2id, mínimo de 12 caracteres y rechazo de contraseñas comunes. Sin correo, el Administrador genera un enlace de restablecimiento de un solo uso que expira en 30 minutos.
+**Contraseñas:** Argon2id, mínimo de 12 caracteres y rechazo de contraseñas comunes. Sin correo, el Administrador genera un código de un solo uso que expira en 30 minutos. También sirve para la primera contraseña de cada usuario, de modo que nadie más la conoce.
 
 **Autorización:** todo se deniega por defecto. Cada ruta declara su permiso y una prueba automática falla si alguna no lo hace. El servicio vuelve a comprobar el objeto dentro de la transacción.
 
@@ -21,3 +21,19 @@ Diseño aprobado el 2026-12-22.
 - La purga por retención usa una cuenta distinta a la de la aplicación.
 
 **Cuentas de base de datos:** propietaria (migraciones), aplicación (mínimos privilegios) y respaldo (solo lectura).
+
+## Implementación (fase 4a)
+
+| Control | Dónde |
+|---|---|
+| Cierre por defecto y permiso por ruta | `apps/accounts/access.py` y `AccessMiddleware` |
+| Reglas por objeto y segunda comprobación | `apps/accounts/services.py` |
+| Sesión asociada al usuario y revocación | `UserSession` y `session_store.py` |
+| Duración absoluta | `SessionLifetimeMiddleware` |
+| Bloqueo tras 5 fallos durante 15 minutos, por usuario e IP | django-axes |
+| 10 envíos por minuto e IP, con ráfaga de 10, en formularios con contraseña o código | Nginx, zona `auth` |
+| Registro de solo inserción | `apps/audit` y permisos de PostgreSQL |
+
+**Cambio respecto al diseño:** se usa un código en lugar de un enlace. Un enlace dejaría el secreto en los registros del proxy y en el historial del navegador. La base solo guarda la huella del código.
+
+**Datos que no se registran:** si alguien falla al entrar, la auditoría no guarda el texto que escribió como usuario, porque podría ser su contraseña.

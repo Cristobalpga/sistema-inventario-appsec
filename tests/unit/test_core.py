@@ -3,18 +3,18 @@ import logging
 
 import pytest
 
-from apps.core import request_id
+from apps.core import context
 from apps.core.logging import JsonFormatter
 from init_env import render
 
 
 def test_request_id_accepts_proxy_format():
-    assert request_id.resolve("a" * 32) == "a" * 32
+    assert context.resolve("a" * 32) == "a" * 32
 
 
 @pytest.mark.parametrize("value", [None, "", "a" * 31, "A" * 32, "a" * 32 + "\n", "x\ny"])
 def test_request_id_replaces_untrusted_values(value):
-    resolved = request_id.resolve(value)
+    resolved = context.resolve(value)
     assert resolved != value
     assert len(resolved) == 32
 

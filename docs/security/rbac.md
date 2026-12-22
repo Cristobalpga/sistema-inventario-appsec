@@ -28,3 +28,10 @@ Diseño aprobado el 2026-12-22.
 - El Administrador no registra ventas, para separar funciones.
 
 En una empresa muy pequeña, estas reglas exigen al menos **dos personas** con facultades de aprobación o anulación.
+
+## Implementación (fase 4a)
+
+- El catálogo de permisos es cerrado y está en `apps/accounts/permissions.py`.
+- Los permisos del Administrador son fijos. Los de los demás roles se editan en **Roles**.
+- Los permisos sobre usuarios, roles, configuración y auditoría no se pueden conceder a otros roles, ni siquiera insertándolos en la base de datos.
+- `tests/security/test_access.py` contiene una copia independiente de esta matriz y falla si los valores iniciales cambian.

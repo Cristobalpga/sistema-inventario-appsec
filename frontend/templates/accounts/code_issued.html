@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Código de un solo uso{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Código para {{ account.username }}</h1>
+  <p><code class="secret">{{ code }}</code></p>
+  <p>Cópialo ahora: no se volverá a mostrar. Caduca en 30 minutos y anula los códigos anteriores.</p>
+  <p>Entrégalo en persona o por un canal de confianza. Se usa en <code>{% url 'redeem-code' %}</code>.</p>
+  <p><a href="{% url 'user-detail' account.pk %}">Ver el usuario</a></p>
+</section>
+{% endblock %}

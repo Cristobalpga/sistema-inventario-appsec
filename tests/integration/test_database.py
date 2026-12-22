@@ -26,6 +26,7 @@ def test_models_match_migrations():
 
 def test_app_role_can_only_read_and_insert_by_default():
     with connection.cursor() as cursor:
+        cursor.execute("RESET ROLE")
         cursor.execute("CREATE TABLE muestra (id int)")
         cursor.execute("SET LOCAL ROLE inventario_app")
         cursor.execute("INSERT INTO muestra VALUES (1)")

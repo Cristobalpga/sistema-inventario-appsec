@@ -1,0 +1,69 @@
+import re
+from itertools import count
+
+import pytest
+from django.db import connection
+from django.test import Client
+
+from apps.accounts.models import Role, User
+
+# Ficticia: solo existe en bases de datos de prueba.
+PASSWORD = "Caballo-Azul-Lento-42"  # gitleaks:allow
+ROLES = ("admin", "supervisor", "inventario", "cajero")
+
+
+@pytest.fixture(autouse=True)
+def _least_privilege(request):
+    """Las pruebas usan los privilegios reales de la aplicación, no los de un superusuario."""
+    marker = request.node.get_closest_marker("django_db")
+    if marker is None or marker.kwargs.get("transaction"):
+        yield
+        return
+    request.getfixturevalue("db")
+    with connection.cursor() as cursor:
+        cursor.execute("SET LOCAL ROLE inventario_app")
+    yield
+
+
+@pytest.fixture
+def make_user(request):
+    sequence = count(1)
+
+    def create(role="cajero", **fields):
+        number = next(sequence)
+        user = User(
+            username=fields.pop("username", f"{role}{number}"),
+            display_name=fields.pop("display_name", f"Persona {number}"),
+            role=Role.objects.get(pk=role),
+            **fields,
+        )
+        user.set_password(PASSWORD)
+        user.save()
+        return user
+
+    return create
+
+
+@pytest.fixture
+def sign_in():
+    def enter(user, **options):
+        client = Client(**options)
+        response = client.post("/entrar/", {"identifier": user.username, "password": PASSWORD})
+        assert response.status_code == 302, response.content.decode()
+        return client
+
+    return enter
+
+
+@pytest.fixture
+def admin(make_user):
+    return make_user("admin")
+
+
+@pytest.fixture
+def admin_client(admin, sign_in):
+    return sign_in(admin)
+
+
+def shown_code(response) -> str:
+    return re.search(r'class="secret">([^<]+)<', response.content.decode())[1]

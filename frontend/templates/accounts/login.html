@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Iniciar sesión</h1>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ form.as_div }}
+    <button>Entrar</button>
+  </form>
+  <p><a href="{% url 'redeem-code' %}">Tengo un código de un solo uso</a></p>
+</section>
+{% endblock %}

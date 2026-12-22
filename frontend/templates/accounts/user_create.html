@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Crear usuario{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Crear usuario</h1>
+  <p>Al guardar recibirás un código para que la persona fije su propia contraseña.</p>
+  <form method="post">{% csrf_token %}{{ form.as_div }}<button>Crear usuario</button></form>
+</section>
+{% endblock %}

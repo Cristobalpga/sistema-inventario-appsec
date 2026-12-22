@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Roles{% endblock %}
+{% block content %}
+<h1>Roles</h1>
+<div class="scroll">
+<table>
+  <thead><tr><th>Rol</th><th>Permisos concedidos</th></tr></thead>
+  <tbody>{% for role in roles %}<tr><td><a href="{% url 'role-detail' role.pk %}">{{ role }}</a></td><td>{{ role.codenames|length }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}

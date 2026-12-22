@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Fijar contraseña{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Fijar contraseña</h1>
+  <p>Necesitas el código que te dio un administrador. Si olvidaste tu contraseña, pídele uno.</p>
+  <form method="post">{% csrf_token %}{{ form.as_div }}<button>Guardar contraseña</button></form>
+  <p><a href="{% url 'login' %}">Volver a iniciar sesión</a></p>
+</section>
+{% endblock %}

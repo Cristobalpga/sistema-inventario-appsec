@@ -1,5 +1,6 @@
 """Configuración común. Los valores propios de cada entorno llegan por variables de entorno."""
 
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -14,19 +15,30 @@ SECRET_KEY = env("DJANGO_SECRET_KEY")
 DEBUG = False
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
 
-# "auth" y "sessions" se incorporan en la fase 4a junto con el modelo de usuario propio:
-# migrar antes el usuario predeterminado obligaría después a una migración destructiva.
 INSTALLED_APPS = [
+    # Axes y los backends de autenticación necesitan "auth" y "contenttypes". Las tablas de
+    # grupos y permisos de Django no se usan: los permisos están en apps.accounts.
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.messages",
     "django.contrib.staticfiles",
+    "axes",
     "apps.core",
+    "apps.audit",
+    "apps.accounts",
 ]
 
 MIDDLEWARE = [
-    "apps.core.middleware.RequestIdMiddleware",
+    "apps.core.middleware.RequestContextMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "apps.accounts.middleware.SessionLifetimeMiddleware",
+    "apps.accounts.middleware.AccessMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -38,7 +50,12 @@ TEMPLATES = [
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [FRONTEND_DIR / "templates"],
         "APP_DIRS": False,
-        "OPTIONS": {"context_processors": ["django.template.context_processors.request"]},
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.messages.context_processors.messages",
+            ]
+        },
     }
 ]
 
@@ -56,6 +73,55 @@ DATABASES = {
     }
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Autenticación
+AUTH_USER_MODEL = "accounts.User"
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.Argon2PasswordHasher"]
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 12},
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+        "OPTIONS": {"user_attributes": ("username", "display_name", "email")},
+    },
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "home"
+ONE_TIME_CODE_LIFETIME = timedelta(minutes=30)
+
+# Bloqueo temporal por combinación de usuario e IP: un tercero no puede dejar sin acceso
+# a un cajero que se conecta desde otra dirección.
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_RESET_ON_SUCCESS = True
+AXES_RESET_COOL_OFF_ON_FAILURE_DURING_LOCKOUT = False
+AXES_DISABLE_ACCESS_LOG = True  # La auditoría propia ya registra los accesos.
+AXES_CLIENT_IP_CALLABLE = "apps.accounts.access.client_ip"
+AXES_ENABLE_ADMIN = False
+# Su middleware mostraría una respuesta distinta al bloquear; la vista usa el mensaje genérico.
+SILENCED_SYSTEM_CHECKS = ["axes.W002"]
+
+# Sesiones: en servidor, con caducidad por inactividad y caducidad absoluta.
+SESSION_ENGINE = "apps.accounts.session_store"
+SESSION_COOKIE_AGE = 30 * 60
+SESSION_ABSOLUTE_AGE = 10 * 60 * 60
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Strict"
+MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
+
+# Solo se activa detrás de Nginx, que sobrescribe estas cabeceras.
+TRUST_PROXY_HEADERS = False
 
 LANGUAGE_CODE = "es"
 TIME_ZONE = env("DJANGO_TIME_ZONE", default="UTC")
@@ -82,5 +148,9 @@ LOGGING = {
     "formatters": {"json": {"()": "apps.core.logging.JsonFormatter"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json"}},
     "root": {"handlers": ["console"], "level": "INFO"},
-    "loggers": {"django": {"handlers": ["console"], "level": "INFO", "propagate": False}},
+    "loggers": {
+        "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        # Axes escribe en el registro el texto tecleado como usuario, que puede ser una contraseña.
+        "axes": {"handlers": ["console"], "level": "ERROR", "propagate": False},
+    },
 }

@@ -1,7 +1,11 @@
+import json
+
 import pytest
 from django.http import HttpResponse
 from django.test import Client
 from django.urls import path
+
+from apps.core.logging import JsonFormatter
 
 
 def explode(request):
@@ -24,6 +28,12 @@ def test_security_headers(client, url):
     assert headers["X-Content-Type-Options"] == "nosniff"
     assert headers["Cache-Control"] == "no-store"
     assert len(headers["X-Request-ID"]) == 32
+
+
+def test_error_logs_keep_the_request_id(client, caplog):
+    request_id = client.get("/no-existe").headers["X-Request-ID"]
+    record = next(r for r in caplog.records if "Not Found" in r.getMessage())
+    assert json.loads(JsonFormatter().format(record))["request_id"] == request_id
 
 
 def test_unknown_host_is_rejected(client):

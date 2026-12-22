@@ -30,8 +30,17 @@ No incluyo Redis, Celery, JWT, SPA ni microservicios: ningún requisito los just
 |---|---|
 | Compose local usa la configuración de producción (`config.settings.prod`) | Los controles se prueban en condiciones casi iguales a las reales |
 | La cuenta de la aplicación recibe solo `SELECT` e `INSERT` por defecto | Un permiso olvidado produce un error visible, no un acceso excesivo |
-| `auth` y `sessions` no se instalan hasta la fase 4a | Migrar antes el usuario predeterminado de Django obligaría a una migración destructiva |
 | Los archivos estáticos se copian en la imagen de Nginx | Evita un volumen compartido y servirlos desde Python |
 | `uv` genera los bloqueos | Produce hashes válidos para Linux, macOS y Windows |
 | La política CSP es un middleware propio | Django 5.2 no la incluye y la política es fija; no justifica otra dependencia |
 
+
+## Decisiones de la fase 4a
+
+| Decisión | Motivo |
+|---|---|
+| Permisos propios en lugar de los de Django | La matriz es por acción de negocio, no por tabla. Las tablas de grupos y permisos de Django existen porque axes las necesita, pero no se usan |
+| Un rol por usuario | Es lo que define la matriz aprobada y evita combinaciones que rompan la separación de funciones |
+| Código de un solo uso en lugar de enlace | No deja secretos en direcciones web ni registros |
+| Las pruebas usan la cuenta limitada `inventario_app` | Detectan permisos de base de datos que faltan o sobran |
+| `pytest-xdist` | Reparte las pruebas entre procesos; Argon2 las hace lentas a propósito |

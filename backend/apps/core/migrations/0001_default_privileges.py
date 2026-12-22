@@ -16,4 +16,12 @@ REVOKE SELECT ON django_migrations FROM inventario_app;
 class Migration(migrations.Migration):
     initial = True
     dependencies = []
+    # Los privilegios predeterminados solo afectan a tablas creadas después.
+    run_before = [
+        ("contenttypes", "0001_initial"),
+        ("auth", "0001_initial"),
+        ("axes", "0001_initial"),
+        ("accounts", "0001_initial"),
+        ("audit", "0001_initial"),
+    ]
     operations = [migrations.RunSQL(FORWARD, REVERSE)]

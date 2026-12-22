@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Contraseña guardada{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Contraseña guardada</h1>
+  <p>Ya puedes entrar con tu contraseña nueva. Las sesiones anteriores se cerraron.</p>
+  <p><a href="{% url 'login' %}">Iniciar sesión</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load access %}
+{% block title %}Usuarios{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Usuarios</h1>
+  {% if request.user|can:"users.create" %}<a class="button" href="{% url 'user-create' %}">Crear usuario</a>{% endif %}
+</div>
+<form method="get" class="filters">{{ filters.as_div }}<button>Filtrar</button></form>
+{% if page.object_list %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th></tr></thead>
+  <tbody>
+  {% for account in page %}
+    <tr>
+      <td><a href="{% url 'user-detail' account.pk %}">{{ account.username }}</a></td>
+      <td>{{ account.display_name }}</td>
+      <td>{{ account.email|default:"—" }}</td>
+      <td>{{ account.role }}</td>
+      <td>{% if account.is_active %}Activo{% else %}Inactivo{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<nav class="pages" aria-label="Paginación">
+  {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Anterior</a>{% endif %}
+  <span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Siguiente</a>{% endif %}
+</nav>
+{% else %}
+<p>Ningún usuario coincide con los filtros.</p>
+{% endif %}
+{% endblock %}

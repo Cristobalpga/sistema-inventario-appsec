@@ -16,8 +16,11 @@ if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
 
 # Nginx sobrescribe siempre esta cabecera; Gunicorn no es accesible desde fuera.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+TRUST_PROXY_HEADERS = True
 SECURE_SSL_REDIRECT = True
 SECURE_HSTS_SECONDS = env.int("DJANGO_HSTS_SECONDS", default=0)
+SESSION_COOKIE_SECURE = True
+SESSION_COOKIE_NAME = "__Host-sessionid"
 CSRF_COOKIE_SECURE = True
 CSRF_COOKIE_NAME = "__Host-csrftoken"
 

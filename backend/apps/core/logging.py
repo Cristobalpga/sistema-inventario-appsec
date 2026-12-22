@@ -2,7 +2,7 @@ import json
 import logging
 from datetime import UTC, datetime
 
-from .request_id import current_request_id
+from .context import current_request_id
 
 
 class JsonFormatter(logging.Formatter):

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Inventario y ventas</h1>
-<p>El entorno está funcionando. El acceso de usuarios se incorporará en la fase 4a.</p>
+<h1>Hola, {{ request.user.display_name }}</h1>
+<p>Tu rol es {{ request.user.role }}. Los módulos de productos, inventario y ventas se incorporarán en las próximas fases.</p>
 {% endblock %}

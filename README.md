@@ -2,7 +2,7 @@
 
 Aplicación web para que una pequeña empresa administre usuarios, productos, existencias, ventas, reportes y auditoría.
 
-> **Estado: fase 3 de 7.** Funciona la infraestructura base. Todavía no hay acceso de usuarios, productos ni ventas. Consulta el [plan](docs/plan.md).
+> **Estado: fase 4a.** Funcionan el acceso, la administración de usuarios, los roles y el registro de auditoría. Todavía no hay productos, inventario ni ventas. Consulta el [plan](docs/plan.md).
 
 ## Tecnologías
 
@@ -35,6 +35,16 @@ Abre <https://localhost:8443>. El navegador mostrará un aviso porque el certifi
 ```bash
 python deploy/scripts/smoke.py
 ```
+
+### Primer administrador
+
+```bash
+docker compose exec web python manage.py create_admin tu.usuario --name "Tu nombre"
+```
+
+El comando muestra un código de un solo uso. Escríbelo en <https://localhost:8443/restablecer/> para fijar tu contraseña. Sirve también para recuperar el acceso si se pierden todos los administradores.
+
+### Operación
 
 | Acción | Comando |
 |---|---|
@@ -92,7 +102,7 @@ Requieren la base de datos desechable del paso anterior.
 
 | Comprobación | Comando |
 |---|---|
-| Pruebas y cobertura | `pytest --cov` |
+| Pruebas y cobertura | `pytest -n auto --cov` |
 | Estilo y errores | `ruff check .` y `ruff format --check .` |
 | Análisis de seguridad | `bandit -q -r backend deploy/scripts` |
 | Dependencias vulnerables | `pip-audit --disable-pip --require-hashes -r Requirements.txt` |
@@ -114,9 +124,17 @@ Aún no es apto para producción. La configuración prevista:
 - Requiere `TLS_CERT_DIR`, con `tls.crt` y `tls.key` legibles por el usuario 101.
 - Usa el dominio real en `DJANGO_ALLOWED_HOSTS` y `DJANGO_HSTS_SECONDS=31536000` cuando HTTPS esté verificado.
 
-## Usuarios de demostración, respaldo y restauración
+## Usuarios de demostración
 
-Pendientes: los usuarios llegan en la fase 4a; el respaldo y la restauración, en la fase 6.
+```bash
+docker compose exec -e ALLOW_DEMO_DATA=1 web python manage.py seed_demo
+```
+
+Crea `demo.admin`, `demo.supervisor`, `demo.inventario` y `demo.cajero` con contraseñas aleatorias, que solo se muestran una vez. No lo uses en producción.
+
+## Respaldo y restauración
+
+Pendientes para la fase 6.
 
 ## Estructura
 

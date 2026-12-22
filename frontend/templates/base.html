@@ -1,12 +1,30 @@
-{% load static %}<!doctype html>
+{% load static access %}<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Inventario y ventas{% endblock %}</title>
+  <title>{% block title %}Inicio{% endblock %} · Inventario y ventas</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body>
-  <main>{% block content %}{% endblock %}</main>
+  <a class="skip" href="#contenido">Ir al contenido</a>
+  {% if request.user.is_authenticated %}
+  <header>
+    <nav aria-label="Principal">
+      <a class="brand" href="{% url 'home' %}">Inventario y ventas</a>
+      {% if request.user|can:"users.view" %}<a href="{% url 'user-list' %}">Usuarios</a>{% endif %}
+      {% if request.user|can:"roles.view" %}<a href="{% url 'role-list' %}">Roles</a>{% endif %}
+    </nav>
+    <div class="account">
+      <span>{{ request.user.display_name }} · {{ request.user.role }}</span>
+      <a href="{% url 'change-password' %}">Contraseña</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Salir</button></form>
+    </div>
+  </header>
+  {% endif %}
+  <main id="contenido">
+    {% for message in messages %}<p class="notice {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
 </body>
 </html>
