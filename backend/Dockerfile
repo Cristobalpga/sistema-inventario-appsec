@@ -8,7 +8,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DJANGO_SETTINGS_MODULE=config.s
 WORKDIR /app/backend
 COPY backend/requirements.lock ./
 # pip solo hace falta aquí. Quitarlo retira también las bibliotecas que trae dentro.
-RUN pip install --no-cache-dir --no-deps --require-hashes -r requirements.lock \
+RUN pip install --no-cache-dir --no-deps --only-binary :all: --require-hashes -r requirements.lock \
     && pip uninstall --yes pip
 COPY backend/ ./
 COPY frontend/ /app/frontend/
