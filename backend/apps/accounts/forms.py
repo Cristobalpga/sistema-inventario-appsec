@@ -83,12 +83,6 @@ class RoleForm(forms.Form):
     role = forms.ModelChoiceField(Role.objects.all(), label="Rol", empty_label=None)
 
 
-class StateForm(forms.Form):
-    active = forms.TypedChoiceField(
-        choices=[("1", "Activo"), ("0", "Inactivo")], coerce=lambda value: value == "1"
-    )
-
-
 class UserFilterForm(forms.Form):
     q = forms.CharField(label="Buscar", max_length=100, required=False)
     role = forms.ModelChoiceField(

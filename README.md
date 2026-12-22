@@ -2,7 +2,7 @@
 
 Aplicación web para que una pequeña empresa administre usuarios, productos, existencias, ventas, reportes y auditoría.
 
-> **Estado: fase 4a.** Funcionan el acceso, la administración de usuarios, los roles y el registro de auditoría. Todavía no hay productos, inventario ni ventas. Consulta el [plan](docs/plan.md).
+> **Estado: fase 4b.** Funcionan el acceso, los usuarios, los roles, el registro de auditoría y el catálogo de productos con sus precios. Todavía no hay inventario ni ventas. Consulta el [plan](docs/plan.md).
 
 ## Tecnologías
 
@@ -124,13 +124,13 @@ Aún no es apto para producción. La configuración prevista:
 - Requiere `TLS_CERT_DIR`, con `tls.crt` y `tls.key` legibles por el usuario 101.
 - Usa el dominio real en `DJANGO_ALLOWED_HOSTS` y `DJANGO_HSTS_SECONDS=31536000` cuando HTTPS esté verificado.
 
-## Usuarios de demostración
+## Datos de demostración
 
 ```bash
 docker compose exec -e ALLOW_DEMO_DATA=1 web python manage.py seed_demo
 ```
 
-Crea `demo.admin`, `demo.supervisor`, `demo.inventario` y `demo.cajero` con contraseñas aleatorias, que solo se muestran una vez. No lo uses en producción.
+Crea `demo.admin`, `demo.supervisor`, `demo.inventario` y `demo.cajero` con contraseñas aleatorias, que solo se muestran una vez, y cuatro productos ficticios. No lo uses en producción.
 
 ## Respaldo y restauración
 

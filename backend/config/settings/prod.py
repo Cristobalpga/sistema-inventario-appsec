@@ -2,8 +2,10 @@
 
 from django.core.exceptions import ImproperlyConfigured
 
+from config import env
+
 from .base import *  # noqa: F403
-from .base import ALLOWED_HOSTS, DATABASES, SECRET_KEY, env
+from .base import ALLOWED_HOSTS, DATABASES, SECRET_KEY
 
 PLACEHOLDER = "REEMPLAZAR"
 
@@ -18,7 +20,7 @@ if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 TRUST_PROXY_HEADERS = True
 SECURE_SSL_REDIRECT = True
-SECURE_HSTS_SECONDS = env.int("DJANGO_HSTS_SECONDS", default=0)
+SECURE_HSTS_SECONDS = env.integer("DJANGO_HSTS_SECONDS", default=0)
 SESSION_COOKIE_SECURE = True
 SESSION_COOKIE_NAME = "__Host-sessionid"
 CSRF_COOKIE_SECURE = True

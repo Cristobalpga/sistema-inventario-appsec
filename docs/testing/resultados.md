@@ -2,6 +2,28 @@
 
 Solo se registran ejecuciones reales. Una prueba sin ejecutar figura como pendiente.
 
+## Fase 4b — 2026-12-22
+
+**Entorno:** el mismo de las fases anteriores.
+
+| Comprobación | Resultado |
+|---|---|
+| `pytest -n 4 --cov` | 163 aprobadas, 0 fallidas; cobertura de 94 % |
+| Ruff, Bandit, pip-audit y Gitleaks | Sin hallazgos nuevos |
+| Compose y `smoke.py` | Servicios sanos; 7 de 7 |
+| SEC-06 en Chromium | Un producto con `<script>` y `onerror` en nombre y descripción se mostró como texto en cuatro páginas; no se ejecutó nada |
+| Recorrido por rol en Chromium | Inventario crea, cambia el precio y desactiva; el cajero recibe 404 en el producto inactivo y 403 al intentar crear |
+
+**Fallos encontrados y corregidos:**
+
+| Fallo | Detectado por | Regresión |
+|---|---|---|
+| Una variable que empezara por `$` no se leía bien y podía mostrarse en un error | Al definir el símbolo de moneda | `test_secrets_are_read_literally_and_never_shown` |
+| Un producto movido a la vez a una categoría inactiva podía activarse en ella | Revisión del código | `test_stale_product_cannot_open_in_a_closed_category` |
+| Las categorías no salían en orden alfabético | Captura de pantalla | `test_categories_are_listed_alphabetically` |
+
+**Limitaciones:** siguen vigentes las de la fase 3.
+
 ## Fase 4a — 2026-12-22
 
 **Entorno:** el mismo de la fase 3. Las pruebas usan PostgreSQL real con la cuenta limitada `inventario_app`.
@@ -69,7 +91,8 @@ La cobertura no contabiliza `prod.py`, porque sus pruebas lo cargan en procesos 
 | Pruebas | Estado |
 |---|---|
 | SEC-01, 02, 03, 07, 11, 13 y 14 | Aprobadas en la fase 4a, para los módulos existentes |
-| SEC-04 a 06, 08 a 10 y 12 | Pendientes |
+| SEC-06 | Aprobada en la fase 4b, para usuarios y catálogo |
+| SEC-04, 05, 08 a 10 y 12 | Pendientes. Los filtros del catálogo ya tienen pruebas de inyección |
 | INT-01, INT-02, OPS-01, OPS-02 | Pendientes |
 
 SEC-03, 07, 11 y 14 se ampliarán con cada módulo nuevo.

@@ -5,6 +5,7 @@ from apps.core import views
 urlpatterns = [
     path("", views.home, name="home"),
     path("", include("apps.accounts.urls")),
+    path("", include("apps.catalog.urls")),
     path("healthz/live", views.live, name="health-live"),
     path("healthz/ready", views.ready, name="health-ready"),
 ]

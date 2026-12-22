@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ heading }}</h1>
+  <form method="post">{% csrf_token %}{{ form.as_div }}<button>Guardar</button></form>
+  <p><a href="{% url 'product-detail' product_id %}">Volver al producto</a></p>
+</section>
+{% endblock %}

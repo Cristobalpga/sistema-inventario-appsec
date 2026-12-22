@@ -1,4 +1,5 @@
 import re
+from decimal import Decimal
 from itertools import count
 
 import pytest
@@ -6,6 +7,7 @@ from django.db import connection
 from django.test import Client
 
 from apps.accounts.models import Role, User
+from apps.catalog.models import Category, Product
 
 # Ficticia: solo existe en bases de datos de prueba.
 PASSWORD = "Caballo-Azul-Lento-42"  # gitleaks:allow
@@ -40,6 +42,24 @@ def make_user(request):
         user.set_password(PASSWORD)
         user.save()
         return user
+
+    return create
+
+
+@pytest.fixture
+def make_product():
+    sequence = count(1)
+
+    def create(**fields):
+        number = next(sequence)
+        category = fields.pop("category", None) or Category.objects.create(name=f"Cat {number}")
+        values = {"price": Decimal("10.00"), "tax_rate": Decimal("21.00")} | fields
+        return Product.objects.create(
+            sku=values.pop("sku", f"SKU-{number}"),
+            name=values.pop("name", f"Producto {number}"),
+            category=category,
+            **values,
+        )
 
     return create
 

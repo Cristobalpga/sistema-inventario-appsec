@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load access money %}
+{% block title %}Productos{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Productos</h1>
+  {% if request.user|can:"catalog.create" and request.user|can:"prices.update" %}<a class="button" href="{% url 'product-create' %}">Crear producto</a>{% endif %}
+</div>
+<form method="get" class="filters">{{ filters.as_div }}<button>Filtrar</button></form>
+{% if page.object_list %}
+<div class="scroll">
+<table>
+  <thead><tr><th>SKU</th><th>Nombre</th><th>Categoría</th><th class="number">Precio sin impuesto</th><th class="number">Impuesto</th><th>Estado</th></tr></thead>
+  <tbody>
+  {% for product in page %}
+    <tr>
+      <td class="code">{{ product.sku }}</td>
+      <td><a href="{% url 'product-detail' product.pk %}">{{ product.name }}</a></td>
+      <td>{{ product.category }}</td>
+      <td class="number">{{ product.price|money }}</td>
+      <td class="number">{{ product.tax_rate }} %</td>
+      <td>{% if product.is_active %}Activo{% else %}Inactivo{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "includes/pages.html" %}
+{% else %}
+<p>Ningún producto coincide con los filtros.</p>
+{% endif %}
+{% endblock %}

@@ -1,6 +1,6 @@
 # Uso de inteligencia artificial
 
-Última actualización: 2026-12-22 (fase 4a).
+Última actualización: 2026-12-22 (fase 4b).
 
 ## Herramientas y tareas
 
@@ -27,6 +27,7 @@ Estas correcciones las hizo la propia herramienta al revisar o probar su trabajo
 | Modelo entidad-relación | No representaba la aprobación de ajustes exigida por la matriz RBAC | Se añadió `ADJUSTMENT_REQUEST` y sus relaciones | Sin esa entidad no se puede impedir que alguien apruebe su propio ajuste |
 | Servicio `dev-certs` de Compose | Usaba la imagen `web`, cuyo usuario no podía escribir en el volumen de certificados | Pasó a usar la imagen `proxy`, con un directorio del propietario correcto | Mantener el contenedor sin privilegios |
 | Ficha de permisos de un rol | Las casillas aparecían vacías; guardar habría borrado los permisos del rol. Las pruebas pasaban y se detectó en una captura de pantalla | Se corrigió el tipo de dato y se añadió una prueba de regresión | Una prueba que solo envía el formulario no comprueba lo que ve la persona |
+| Lectura de variables con `django-environ` | La biblioteca elegida trataba como referencia todo valor que empezara por `$`, y podía mostrar una contraseña en un error | Se sustituyó por un lector propio de pocas líneas, con prueba de regresión | La configuración debe leerse literalmente |
 | Configuración de Ruff | No reconocía `backend/` como código propio y ordenaba mal las importaciones | Se declaró la ruta en `pyproject.toml` | Un aviso falso habitual acaba por ignorarse |
 
 ## Revisión y validación humana

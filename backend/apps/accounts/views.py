@@ -9,9 +9,11 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_http_methods, require_POST, require_safe
+from django.views.decorators.http import require_POST, require_safe
 
 from apps.audit.services import Outcome, record
+from apps.core.forms import StateForm
+from apps.core.http import PAGE_SIZE, form_status, form_view, run_action
 
 from . import permissions, services
 from .access import authenticated, public, requires
@@ -23,7 +25,6 @@ from .forms import (
     RedeemCodeForm,
     RoleForm,
     RolePermissionsForm,
-    StateForm,
     UserFilterForm,
 )
 from .middleware import STARTED_AT
@@ -34,9 +35,6 @@ LOGIN_ERROR = (
     "No se pudo iniciar sesión. Revisa los datos. "
     "Tras varios intentos fallidos, espera 15 minutos o avisa a un administrador."
 )
-PAGE_SIZE = 25
-
-form_view = require_http_methods(["GET", "HEAD", "POST"])
 
 
 def _safe_next(request) -> str:
@@ -102,11 +100,7 @@ def redeem_code(request):
             form.add_error(None, error)
         else:
             return render(request, "accounts/code_redeemed.html")
-    return render(request, "accounts/redeem_code.html", {"form": form}, status=_status(form))
-
-
-def _status(form) -> int:
-    return 400 if form.is_bound and form.errors else 200
+    return render(request, "accounts/redeem_code.html", {"form": form}, status=form_status(form))
 
 
 @authenticated
@@ -131,7 +125,9 @@ def change_password(request):
             else:
                 messages.success(request, "Contraseña actualizada. Se cerraron las demás sesiones.")
                 return redirect("home")
-    return render(request, "accounts/change_password.html", {"form": form}, status=_status(form))
+    return render(
+        request, "accounts/change_password.html", {"form": form}, status=form_status(form)
+    )
 
 
 @requires("users.view")
@@ -168,7 +164,7 @@ def user_create(request):
             form.add_error(None, error.messages)
         else:
             return render(request, "accounts/code_issued.html", {"account": user, "code": code})
-    return render(request, "accounts/user_create.html", {"form": form}, status=_status(form))
+    return render(request, "accounts/user_create.html", {"form": form}, status=form_status(form))
 
 
 @requires("users.update")
@@ -190,55 +186,47 @@ def user_detail(request, user_id):
         "role_form": RoleForm(initial={"role": account.role_id}),
         "is_self": account.pk == request.user.pk,
     }
-    return render(request, "accounts/user_detail.html", context, status=_status(form))
-
-
-def _user_action(request, user_id, action, success):
-    """Ejecuta una operación sobre un usuario y vuelve a su ficha con el resultado."""
-    account = get_object_or_404(User, pk=user_id)
-    try:
-        action(account)
-    except ValidationError as error:
-        messages.error(request, " ".join(error.messages))
-    else:
-        messages.success(request, success)
-    return redirect("user-detail", user_id)
+    return render(request, "accounts/user_detail.html", context, status=form_status(form))
 
 
 @requires("users.update")
 @require_POST
 def user_role(request, user_id):
+    account = get_object_or_404(User, pk=user_id)
     form = RoleForm(request.POST)
 
-    def action(account):
+    def action():
         if not form.is_valid():
             raise ValidationError("Elige un rol válido.")
         services.change_role(request.user, account, form.cleaned_data["role"])
 
-    return _user_action(request, user_id, action, "Rol guardado.")
+    return run_action(request, action, "Rol guardado.", "user-detail", user_id)
 
 
 @requires("users.deactivate")
 @require_POST
 def user_state(request, user_id):
+    account = get_object_or_404(User, pk=user_id)
     form = StateForm(request.POST)
-
-    def action(account):
-        if not form.is_valid():
-            raise ValidationError("Elige un estado válido.")
-        services.set_active(request.user, account, form.cleaned_data["active"])
-
-    return _user_action(request, user_id, action, "Estado guardado.")
+    return run_action(
+        request,
+        lambda: services.set_active(request.user, account, form.value()),
+        "Estado guardado.",
+        "user-detail",
+        user_id,
+    )
 
 
 @requires("users.update")
 @require_POST
 def user_unlock(request, user_id):
-    return _user_action(
+    account = get_object_or_404(User, pk=user_id)
+    return run_action(
         request,
-        user_id,
-        lambda account: services.unlock(request.user, account),
+        lambda: services.unlock(request.user, account),
         "Bloqueo por intentos fallidos retirado.",
+        "user-detail",
+        user_id,
     )
 
 
@@ -275,4 +263,4 @@ def role_detail(request, code):
             return redirect("role-list")
     granted = [label for name, label in permissions.ALL.items() if name in role.codenames]
     context = {"role": role, "form": form, "editable": editable, "granted": granted}
-    return render(request, "accounts/role_detail.html", context, status=_status(form))
+    return render(request, "accounts/role_detail.html", context, status=form_status(form))

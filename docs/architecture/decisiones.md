@@ -44,3 +44,14 @@ No incluyo Redis, Celery, JWT, SPA ni microservicios: ningún requisito los just
 | Código de un solo uso en lugar de enlace | No deja secretos en direcciones web ni registros |
 | Las pruebas usan la cuenta limitada `inventario_app` | Detectan permisos de base de datos que faltan o sobran |
 | `pytest-xdist` | Reparte las pruebas entre procesos; Argon2 las hace lentas a propósito |
+
+## Decisiones de la fase 4b
+
+| Decisión | Motivo |
+|---|---|
+| El precio cambia mediante su propia operación y permiso | Editar un producto no permite alterar su precio, ni siquiera añadiendo campos a la solicitud |
+| Crear un producto exige también `prices.update` | Crear implica fijar el primer precio |
+| El historial de precios es de solo inserción | Permite explicar cualquier importe pasado |
+| Un producto inactivo responde 404 a quien no puede verlo | No se revela que existe |
+| Una categoría con productos activos no se puede desactivar | Evita productos en venta sin una categoría visible |
+| Se retiró `django-environ` | Interpretaba los valores que empiezan por `$` como referencias a otras variables, y una contraseña así habría aparecido en el mensaje de error. Lo sustituye `config/env.py` |

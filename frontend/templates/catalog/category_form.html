@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load access %}
+{% block title %}{% if category_id %}Editar{% else %}Crear{% endif %} categoría{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{% if category_id %}Editar{% else %}Crear{% endif %} categoría</h1>
+  <form method="post">{% csrf_token %}{{ form.as_div }}<button>Guardar</button></form>
+  {% if category_id and request.user|can:"catalog.deactivate" %}
+  <form method="post" action="{% url 'category-state' category_id %}">{% csrf_token %}
+    {% if is_active %}<input type="hidden" name="active" value="0"><button class="danger">Desactivar</button>
+    {% else %}<input type="hidden" name="active" value="1"><button class="secondary">Activar</button>{% endif %}
+  </form>
+  {% endif %}
+  <p><a href="{% url 'category-list' %}">Volver a categorías</a></p>
+</section>
+{% endblock %}

@@ -7,15 +7,17 @@ from axes.utils import reset as reset_lockouts
 from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import IntegrityError, transaction
+from django.db import transaction
 from django.utils import timezone
 
 from apps.audit.services import Outcome, record
+from apps.core.db import save_unique
 
 from . import permissions
 from .access import authorize
 from .models import OneTimeCode, Role, RolePermission, User, UserSession
 
+DUPLICATE_USER = "Ya existe un usuario con ese nombre o correo."
 INVALID_CODE = "El código no es válido o ha caducado."
 
 
@@ -62,11 +64,7 @@ def _create(username, display_name, email, role, actor) -> tuple[User, str]:
     user = User(username=username, display_name=display_name, email=email or None, role=role)
     user.set_unusable_password()
     user.full_clean(exclude=["password"])
-    try:
-        with transaction.atomic():
-            user.save(force_insert=True)
-    except IntegrityError as error:  # Otra alta simultánea ganó la carrera.
-        raise ValidationError("Ya existe un usuario con ese nombre o correo.") from error
+    save_unique(user, DUPLICATE_USER, force_insert=True)
     record("users.created", actor=actor, resource=user, role=role.pk)
     return user, _issue_code(user, actor)
 
@@ -95,7 +93,7 @@ def update_profile(actor, user, *, display_name, email) -> None:
     for name in changed:
         setattr(user, name, values[name])
     user.full_clean(exclude=["password"])
-    user.save(update_fields=changed)
+    save_unique(user, DUPLICATE_USER, update_fields=changed)
     record("users.updated", actor=actor, resource=user, fields=changed)
 
 

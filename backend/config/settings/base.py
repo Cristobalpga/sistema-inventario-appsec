@@ -3,17 +3,15 @@
 from datetime import timedelta
 from pathlib import Path
 
-import environ
+from config import env
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 ROOT_DIR = BACKEND_DIR.parent
 FRONTEND_DIR = ROOT_DIR / "frontend"
 
-env = environ.Env()
-
-SECRET_KEY = env("DJANGO_SECRET_KEY")
+SECRET_KEY = env.text("DJANGO_SECRET_KEY")
 DEBUG = False
-ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
+ALLOWED_HOSTS = env.items("DJANGO_ALLOWED_HOSTS")
 
 INSTALLED_APPS = [
     # Axes y los backends de autenticación necesitan "auth" y "contenttypes". Las tablas de
@@ -26,6 +24,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.audit",
     "apps.accounts",
+    "apps.catalog",
 ]
 
 MIDDLEWARE = [
@@ -62,11 +61,11 @@ TEMPLATES = [
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": env("DB_NAME"),
-        "USER": env("DB_USER"),
-        "PASSWORD": env("DB_PASSWORD"),
-        "HOST": env("DB_HOST"),
-        "PORT": env.int("DB_PORT", default=5432),
+        "NAME": env.text("DB_NAME"),
+        "USER": env.text("DB_USER"),
+        "PASSWORD": env.text("DB_PASSWORD"),
+        "HOST": env.text("DB_HOST"),
+        "PORT": env.integer("DB_PORT", default=5432),
         "CONN_MAX_AGE": 60,
         "CONN_HEALTH_CHECKS": True,
         "OPTIONS": {"connect_timeout": 5},
@@ -124,9 +123,12 @@ MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
 TRUST_PROXY_HEADERS = False
 
 LANGUAGE_CODE = "es"
-TIME_ZONE = env("DJANGO_TIME_ZONE", default="UTC")
+TIME_ZONE = env.text("DJANGO_TIME_ZONE", default="UTC")
 USE_I18N = True
 USE_TZ = True
+
+# Una sola moneda en todo el sistema.
+CURRENCY_SYMBOL = env.text("CURRENCY_SYMBOL", default="$")
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BACKEND_DIR / "staticfiles"

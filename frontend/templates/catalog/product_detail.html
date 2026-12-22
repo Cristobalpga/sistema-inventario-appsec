@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load access money %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<h1>{{ product.name }}</h1>
+<div class="grid">
+  <section class="card">
+    <h2>Datos</h2>
+    <dl>
+      <dt>SKU</dt><dd>{{ product.sku }}</dd>
+      <dt>Categoría</dt><dd>{{ product.category }}</dd>
+      <dt>Estado</dt><dd>{% if product.is_active %}Activo{% else %}Inactivo{% endif %}</dd>
+      <dt>Precio sin impuesto</dt><dd>{{ product.price|money }}</dd>
+      <dt>Impuesto</dt><dd>{{ product.tax_rate }} %</dd>
+      {% if product.description %}<dt>Descripción</dt><dd>{{ product.description|linebreaksbr }}</dd>{% endif %}
+    </dl>
+    <div class="actions">
+      {% if request.user|can:"catalog.update" %}<a class="button" href="{% url 'product-update' product.pk %}">Editar</a>{% endif %}
+      {% if request.user|can:"prices.update" %}<a class="button" href="{% url 'product-price' product.pk %}">Cambiar precio</a>{% endif %}
+      {% if request.user|can:"catalog.deactivate" %}
+      <form method="post" action="{% url 'product-state' product.pk %}">{% csrf_token %}
+        {% if product.is_active %}<input type="hidden" name="active" value="0"><button class="danger">Desactivar</button>
+        {% else %}<input type="hidden" name="active" value="1"><button>Activar</button>{% endif %}
+      </form>
+      {% endif %}
+    </div>
+  </section>
+  {% if history %}
+  <section class="card">
+    <h2>Historial de precios</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Desde</th><th class="number">Precio</th><th class="number">Impuesto</th><th>Persona</th></tr></thead>
+      <tbody>{% for entry in history %}<tr><td>{{ entry.created_at|date:"SHORT_DATETIME_FORMAT" }}</td><td class="number">{{ entry.price|money }}</td><td class="number">{{ entry.tax_rate }} %</td><td>{{ entry.changed_by }}</td></tr>{% endfor %}</tbody>
+    </table>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

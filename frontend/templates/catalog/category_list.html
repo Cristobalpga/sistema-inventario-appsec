@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load access %}
+{% block title %}Categorías{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Categorías</h1>
+  {% if request.user|can:"catalog.create" %}<a class="button" href="{% url 'category-create' %}">Crear categoría</a>{% endif %}
+</div>
+{% if categories %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Nombre</th><th class="number">Productos activos</th><th>Estado</th></tr></thead>
+  <tbody>
+  {% for category in categories %}
+    <tr>
+      <td>{% if request.user|can:"catalog.update" %}<a href="{% url 'category-update' category.pk %}">{{ category }}</a>{% else %}{{ category }}{% endif %}</td>
+      <td class="number"><a href="{% url 'product-list' %}?category={{ category.pk }}">{{ category.total }}</a></td>
+      <td>{% if category.is_active %}Activa{% else %}Inactiva{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>Todavía no hay categorías.</p>
+{% endif %}
+{% endblock %}

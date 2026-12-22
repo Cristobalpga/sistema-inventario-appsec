@@ -20,11 +20,11 @@ VALID_ENV = {
 }
 
 
-def load_prod(**overrides):
+def load_prod(code="import config.settings.prod", **overrides):
     values = {k: v for k, v in (VALID_ENV | overrides).items() if v is not None}
     inherited = {k: v for k, v in os.environ.items() if not k.startswith(("DB_", "DJANGO_"))}
     return subprocess.run(
-        [sys.executable, "-c", "import config.settings.prod"],
+        [sys.executable, "-c", code],
         cwd=ROOT / "backend",
         env=inherited | values,
         capture_output=True,
@@ -56,6 +56,15 @@ def test_production_requires_each_variable(name):
 def test_production_rejects_unsafe_values(name, value):
     result = load_prod(**{name: value})
     assert "ImproperlyConfigured" in result.stderr
+
+
+def test_secrets_are_read_literally_and_never_shown():
+    """Regresión: un valor que empieza por «$» se tomaba como el nombre de otra variable."""
+    code = "import config.settings.prod as s; print(s.DATABASES['default']['PASSWORD'])"
+    assert load_prod(code, DB_PASSWORD="$clave$HOME").stdout.strip() == "$clave$HOME"
+    result = load_prod(DB_PORT="secreto-mal-colocado")
+    assert "DB_PORT" in result.stderr
+    assert "secreto-mal-colocado" not in result.stderr
 
 
 def test_only_the_proxy_publishes_ports_and_only_locally():

@@ -28,8 +28,8 @@ form > div { margin-bottom: 1rem; }
 form + form { margin-top: .75rem; }
 label { display: block; font-weight: 600; }
 .helptext { color: var(--muted); font-size: .9rem; }
-input, select { font: inherit; color: inherit; }
-input:not([type=checkbox]), select { width: 100%; padding: .5rem .6rem; border: 1px solid #8a96a3; border-radius: .3rem; background: var(--surface); }
+input, select, textarea { font: inherit; color: inherit; }
+input:not([type=checkbox]), select, textarea { width: 100%; padding: .5rem .6rem; border: 1px solid #8a96a3; border-radius: .3rem; background: var(--surface); }
 .errorlist { margin: .25rem 0; padding: 0; list-style: none; color: var(--danger); }
 button, .button { display: inline-block; font: inherit; font-weight: 600; padding: .5rem 1rem; border: 1px solid var(--accent); border-radius: .3rem; background: var(--accent); color: #fff; cursor: pointer; text-decoration: none; }
 button.secondary { background: var(--surface); color: var(--accent); }
@@ -51,3 +51,9 @@ th { font-size: .875rem; color: var(--muted); }
 .notice { padding: .6rem .9rem; border-left: 4px solid var(--accent); background: var(--surface); }
 .notice.error { border-color: var(--danger); }
 .secret { display: block; padding: .75rem; background: var(--background); font-size: 1.1rem; overflow-wrap: anywhere; user-select: all; }
+.number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1.25rem; margin: 0 0 1.25rem; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.code { white-space: nowrap; }
