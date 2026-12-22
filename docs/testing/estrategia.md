@@ -32,4 +32,3 @@ Definido en [`pipeline.yml`](../../.github/workflows/pipeline.yml).
 - Permisos `contents: read` por defecto y `packages: write` solo al publicar.
 - Actions fijadas a SHA completo y actualizadas con Dependabot.
 - Toda excepción lleva motivo, responsable y vencimiento.
-- **No recomiendo SonarQube ahora:** repite parte de estos controles y agrega otro servicio.

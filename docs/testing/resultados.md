@@ -2,9 +2,20 @@
 
 Solo se registran ejecuciones reales. Una prueba sin ejecutar figura como pendiente.
 
-## SonarQube y análisis de las imágenes — 2026-12-22
+## Pipeline en GitHub — 2026-12-22
 
-Se ejecutaron en local las herramientas y los comandos de `pipeline.yml`. **El pipeline todavía no se ha ejecutado en GitHub.**
+Versión `7747c37` de `main`.
+
+| Comprobación | Resultado |
+|---|---|
+| SonarQube Cloud | 0 errores, 0 vulnerabilidades y 0 puntos de seguridad pendientes; cobertura de 97,0 %; umbral de calidad superado |
+| Imágenes `web` y `proxy` en GHCR | Publicadas con la etiqueta de esa versión. La publicación exige que pasen las pruebas, SonarQube, Gitleaks, pip-audit, Trivy y ZAP |
+
+El primer análisis en SonarQube Cloud encontró 8 vulnerabilidades y el siguiente, una más. Todas están corregidas; el [análisis de vulnerabilidades](../02-analisis-de-vulnerabilidades.md) las describe.
+
+## SonarQube y análisis de las imágenes en local — 2026-12-22
+
+Se ejecutaron en local las herramientas y los comandos de `pipeline.yml`, antes de subirlos a GitHub.
 
 | Comprobación | Resultado |
 |---|---|
