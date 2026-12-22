@@ -16,7 +16,7 @@ Estado al 2026-12-22. Los detalles están en los [resultados de pruebas](testing
 | 10 | DFD y STRIDE | Cumplido | [DFD](diagrams/dfd.mmd) y [26 amenazas](threat-model/stride-matrix.md) |
 | 11 | Riesgos OWASP documentados y probados | Cumplido | [Revisión OWASP](security/owasp-top10-2025.md) |
 | 12 | Pruebas ejecutadas y documentadas | Cumplido | 400 pruebas aprobadas |
-| 13 | Pipeline configurado y verificable | **Pendiente** | Configurado en `pipeline.yml`; sus herramientas se ejecutaron en local; falta su primera ejecución en GitHub |
+| 13 | Pipeline configurado y verificable | Cumplido | `pipeline.yml` publicó en GHCR las imágenes de `main`, y solo lo hace si pasan las demás etapas |
 | 14 | Arranque con Docker Compose | Cumplido | `smoke.py`, 7 de 7 |
 | 15 | Instalación limpia siguiendo el README | Cumplido en Linux | Clon limpio de la fase 4e. La persona responsable la instaló también en Windows. Sin probar en macOS |
 | 16 | `Requirements.txt` con versiones controladas | Cumplido | Versiones y hashes fijos |
@@ -25,7 +25,6 @@ Estado al 2026-12-22. Los detalles están en los [resultados de pruebas](testing
 
 ## Pendiente de la persona responsable
 
-1. Crear `SONAR_TOKEN` en GitHub, subir el repositorio y comprobar que el pipeline termina en verde.
-2. Revisar el código y completar la sección humana de `USO_DE_IA.md`.
-3. Escribir el nombre del titular en `LICENSE`.
+1. Revisar el código y completar la sección humana de `USO_DE_IA.md`.
+2. Escribir el nombre del titular en `LICENSE`.
 4. En GitHub, activar el reporte privado de vulnerabilidades y proteger `main`.

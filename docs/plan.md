@@ -15,4 +15,4 @@
 
 La interfaz por rol se construye dentro de cada subfase. `USO_DE_IA.md` se actualiza desde la fase 3 solo con hechos reales. **La revisión humana debes hacerla y describirla tú.**
 
-**Estado:** todas las fases implementadas. Falta la primera ejecución del pipeline en GitHub; consulta los [criterios de aceptación](aceptacion.md).
+**Estado:** todas las fases implementadas. Falta la revisión humana; consulta los [criterios de aceptación](aceptacion.md).

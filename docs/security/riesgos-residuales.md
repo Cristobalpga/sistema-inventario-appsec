@@ -17,7 +17,7 @@
 - El respaldo es manual y queda en el mismo servidor. Hay que programarlo, copiarlo a otro lugar y guardar la clave aparte: sin ella no se puede restaurar.
 - Las alertas se limitan a un aviso en la portada del Administrador. Nadie se entera de un ataque si no entra.
 - Tres personas con reportes pesados hacen que las demás reciban 429 hasta que terminen. Es deliberado, para proteger las ventas.
-- SonarQube Community no sigue los datos de una función a otra para buscar inyecciones; eso lo cubren las ediciones de pago y, aquí, las pruebas de seguridad.
+- SonarQube puede dar falsos positivos y no ver algunos fallos; por eso se combina con las pruebas de seguridad.
 - ZAP explora sin iniciar sesión; las pantallas internas dependen de las pruebas automáticas.
 - No ha habido auditoría independiente ni prueba de penetración.
 - Quien controle el servicio `web` puede descifrar los datos de clientes, porque ahí está la clave. No hay rotación de claves ni un gestor externo de secretos.
