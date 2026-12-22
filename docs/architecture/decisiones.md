@@ -111,3 +111,13 @@ No incluyo Redis, Celery, JWT, SPA ni microservicios: ningún requisito los just
 | Solo se restaura en una base vacía | Una restauración nunca sobrescribe datos existentes |
 | Se publican las mismas imágenes que se analizaron | Reconstruirlas podría dar un resultado distinto |
 | Dependabot no gestiona Python | No sabe regenerar el bloqueo con hashes; pip-audit revisa las dependencias cada semana |
+
+## Decisiones del módulo de clientes
+
+| Decisión | Motivo |
+|---|---|
+| Se añaden clientes y tarjetas, que el diseño inicial excluía | Lo pidió la persona responsable. Son cinco registros ficticios, solo de consulta |
+| Todos los datos de la tarjeta se cifran con AES-256-GCM, y también cédula, teléfono, dirección y transferencia | Quien copie la base o un respaldo no puede leerlos sin la clave |
+| La clave está en `FIELD_ENCRYPTION_KEY` y solo la recibe `web` | Datos y clave nunca están en el mismo lugar |
+| El CVV no se guarda y la pantalla muestra solo los cuatro últimos dígitos | Es lo que exige PCI DSS; el número completo no se descifra para mostrarlo |
+| Solo el Administrador consulta clientes, y cada consulta se audita | Mínimo privilegio y trazabilidad |

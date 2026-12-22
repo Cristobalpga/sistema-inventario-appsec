@@ -18,3 +18,5 @@
 - Tres personas con reportes pesados hacen que las demás reciban 429 hasta que terminen. Es deliberado, para proteger las ventas.
 - ZAP explora sin iniciar sesión; las pantallas internas dependen de las pruebas automáticas.
 - No ha habido auditoría independiente ni prueba de penetración.
+- Quien controle el servicio `web` puede descifrar los datos de clientes, porque ahí está la clave. No hay rotación de claves ni un gestor externo de secretos.
+- El módulo de clientes no se ha evaluado contra PCI DSS. No debe usarse con tarjetas reales: para eso conviene una pasarela de pago que guarde los datos.

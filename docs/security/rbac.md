@@ -18,6 +18,7 @@ Diseño aprobado el 2026-12-22.
 | Reportes de ventas | R X | R X | — | — |
 | Reportes de inventario | R X | R X | R X | — |
 | Auditoría | R X | — | — | — |
+| Clientes y tarjetas | R | — | — | — |
 
 **Reglas por objeto:**
 

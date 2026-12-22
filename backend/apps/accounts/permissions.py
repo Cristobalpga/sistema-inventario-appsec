@@ -14,6 +14,7 @@ ADMIN_ONLY = {
     "settings.update": "Modificar la configuración",
     "audit.view": "Consultar la auditoría",
     "audit.export": "Exportar la auditoría",
+    "customers.view": "Consultar los datos de clientes",
 }
 
 DELEGABLE = {

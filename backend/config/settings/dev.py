@@ -5,6 +5,7 @@ import os
 # Valores públicos, válidos solo para una base local desechable en 127.0.0.1.
 for name, value in {
     "DJANGO_SECRET_KEY": "solo-desarrollo-no-usar-en-produccion",  # nosec B105
+    "FIELD_ENCRYPTION_KEY": "solo-desarrollo-no-usar-en-produccion",  # nosec B105
     "DJANGO_ALLOWED_HOSTS": "localhost,127.0.0.1",
     "DB_NAME": "inventario",
     "DB_USER": "postgres",

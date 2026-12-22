@@ -68,6 +68,7 @@ services:
     mem_limit: 2g
     environment:
       <<: *app-env
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:?ejecuta deploy/scripts/init_env.py}
       DB_USER: inventario_app
       DB_PASSWORD: ${DB_APP_PASSWORD:?falta en .env}
     tmpfs: [/tmp]

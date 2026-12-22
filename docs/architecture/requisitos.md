@@ -16,7 +16,7 @@ Diseño aprobado el 2026-12-22.
 
 **Activos principales:** credenciales y sesiones, precios, existencias, ventas, auditoría, respaldos y secretos.
 
-**Fuera de alcance:** facturación electrónica, pasarela de pagos, compras a proveedores, devoluciones parciales, datos de clientes y varias sucursales.
+**Fuera de alcance:** facturación electrónica, pasarela de pagos, compras a proveedores, devoluciones parciales y varias sucursales. Los clientes se añadieron después, solo con datos ficticios.
 
 ## Valores por defecto aprobados
 

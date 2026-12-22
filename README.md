@@ -56,7 +56,7 @@ El comando muestra un código de un solo uso. Escríbelo en <https://localhost:8
 
 ## Variables de entorno
 
-`init_env.py` crea `.env` con secretos aleatorios y no sobrescribe uno existente. Las variables se describen en [`.env.example`](.env.example). No subas `.env` al repositorio.
+`init_env.py` crea `.env` con secretos aleatorios. Si ya existe, solo añade las variables que falten. Las variables se describen en [`.env.example`](.env.example). No subas `.env` al repositorio.
 
 Las contraseñas de base de datos se fijan al crear el volumen. Cambiarlas después en `.env` no las cambia en PostgreSQL.
 
@@ -131,7 +131,7 @@ Antes de usarlo con datos reales, completa lo pendiente en los [criterios de ace
 docker compose exec -e ALLOW_DEMO_DATA=1 web python manage.py seed_demo
 ```
 
-Crea `demo.admin`, `demo.supervisor`, `demo.inventario` y `demo.cajero` con contraseñas aleatorias, que solo se muestran una vez, y cuatro productos ficticios. No lo uses en producción.
+Crea `demo.admin`, `demo.supervisor`, `demo.inventario` y `demo.cajero` con contraseñas aleatorias, que solo se muestran una vez, cuatro productos y cinco clientes ficticios. No lo uses en producción. Si se repite, solo añade lo que falte.
 
 ## Retención de la auditoría
 
@@ -155,7 +155,7 @@ python deploy/scripts/backup.py create
 
 Guarda en `backups/` un archivo cifrado con `BACKUP_PASSPHRASE`, sin sesiones. Prográmalo a diario, copia los archivos a otro lugar y **guarda la clave fuera del servidor**.
 
-Solo se restaura en una base vacía, por ejemplo en un equipo nuevo con su `.env` y la misma `BACKUP_PASSPHRASE`:
+Solo se restaura en una base vacía, por ejemplo en un equipo nuevo con su `.env` y las mismas `BACKUP_PASSPHRASE` y `FIELD_ENCRYPTION_KEY`:
 
 ```bash
 docker compose up -d --wait db

@@ -10,6 +10,8 @@ ROOT_DIR = BACKEND_DIR.parent
 FRONTEND_DIR = ROOT_DIR / "frontend"
 
 SECRET_KEY = env.text("DJANGO_SECRET_KEY")
+# Solo la necesita el servicio web; se comprueba al cifrar o descifrar.
+FIELD_ENCRYPTION_KEY = env.text("FIELD_ENCRYPTION_KEY", default="")
 DEBUG = False
 ALLOWED_HOSTS = env.items("DJANGO_ALLOWED_HOSTS")
 
@@ -25,6 +27,7 @@ INSTALLED_APPS = [
     "apps.audit",
     "apps.accounts",
     "apps.catalog",
+    "apps.customers",
     "apps.inventory",
     "apps.sales",
     "apps.reports",

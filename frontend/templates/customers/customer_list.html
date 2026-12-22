@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block content %}
+<h1>Clientes</h1>
+<p>Cada consulta de esta página queda registrada en la auditoría.</p>
+{% if customers %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Nombre</th><th>Usuario</th><th>Cédula</th><th>Teléfono</th><th>Dirección</th><th>Transferencia</th><th>Tarjeta</th></tr></thead>
+  <tbody>
+  {% for customer in customers %}
+    <tr>
+      <td>{{ customer.name }}</td>
+      <td>{{ customer.username }}</td>
+      <td>{{ customer.national_id }}</td>
+      <td>{{ customer.phone }}</td>
+      <td>{{ customer.address }}</td>
+      <td>{{ customer.transfer_number }}</td>
+      <td>{% for card in customer.cards.all %}{{ card.brand }} •••• {{ card.last_four }}<br>{{ card.expiry }}{% endfor %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>Todavía no hay clientes.</p>
+{% endif %}
+{% endblock %}
