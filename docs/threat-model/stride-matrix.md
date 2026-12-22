@@ -31,6 +31,9 @@ Los identificadores de flujo y proceso corresponden a [`dfd.mmd`](../diagrams/df
 | A19 | F17, D6 | I | Se copia la base de datos y se leen tarjetas o datos de clientes | Datos personales y de pago; fraude | 2×3 | Alto |
 | A20 | F18, P10 | I | Un cliente cambia un ID o un parámetro para ver compras o datos de otro | Datos personales; divulgación | 3×3 | Crítico |
 | A21 | F5, P10 | E | Una cuenta de cliente obtiene permisos del personal | Todo el sistema; control interno | 2×3 | Alto |
+| A22 | F18, P10 | S | Alguien se registra con la cédula de otra persona para ver sus compras | Datos personales; suplantación | 3×3 | Crítico |
+| A23 | F8, P6 | T | Quien cobra inventa o repite un número de transferencia | Ingresos; caja y auditoría no fiables | 3×2 | Alto |
+| A24 | F18, P10 | D | Se crean cuentas en masa o se prueban usuarios desde el registro | Disponibilidad; averiguar quién tiene cuenta | 3×1 | Medio |
 
 ### Tratamiento y verificación
 
@@ -57,3 +60,6 @@ Los identificadores de flujo y proceso corresponden a [`dfd.mmd`](../diagrams/df
 | A19 | Cifrar cada columna y mostrar lo mínimo | AES-256-GCM con la clave fuera de la base, tarjeta enmascarada, sin CVV y consulta auditada | SEC-15: leer las columnas directamente en la base |
 | A20 | Partir siempre de la cuenta de la sesión | Consultas filtradas por la cuenta; lo ajeno responde 404 | SEC-16: pedir compras y datos de otro cliente |
 | A21 | Separar los dos tipos de cuenta | Rol fijo en el código, sin cambios de rol ni permisos leídos de la base | SEC-16: intentar cambiar el rol y añadir permisos |
+| A22 | Verificar la identidad en persona | Cuenta sin compras hasta verificarla; cédula única solo entre verificados | SEC-17: registrarse con la cédula de otro cliente |
+| A23 | Generar el número en el servidor | Número aleatorio y único, sin campo para escribirlo ni permiso para cambiarlo | SEC-18: enviar un número propio e intentar modificarlo |
+| A24 | Limitar las altas | Límite por IP en Nginx y en la aplicación | SEC-17: superar el límite por hora |

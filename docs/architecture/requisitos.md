@@ -2,7 +2,7 @@
 
 Diseño aprobado el 2026-12-22.
 
-**Funcional:** usuarios y permisos, productos, inventario, ventas, reportes, auditoría, consulta de clientes y portal de clientes (RF-01 a RF-08).
+**Funcional:** usuarios y permisos, productos, inventario, ventas, reportes, auditoría, consulta de clientes y portal de clientes (RF-01 a RF-08). El portal incluye el registro de clientes nuevos y la edición del teléfono y la dirección.
 
 **No funcional:**
 

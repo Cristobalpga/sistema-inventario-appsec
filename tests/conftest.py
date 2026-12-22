@@ -6,6 +6,7 @@ from itertools import count
 import pytest
 from django.db import connection
 from django.test import Client
+from django.utils import timezone
 
 from apps.accounts.models import Role, User
 from apps.catalog.models import Category, Product
@@ -112,7 +113,7 @@ def make_customer():
     """Cliente ficticio con una tarjeta de prueba."""
     sequence = count(1)
 
-    def create(user=None):
+    def create(user=None, *, verified=True):
         number = next(sequence)
         customer = Customer.objects.create(
             name=f"Cliente {number}",
@@ -121,6 +122,7 @@ def make_customer():
             national_id=f"0-900-000{number}",
             phone=f"+507 0000-000{number}",
             address=f"Calle Ficticia {number}",
+            verified_at=timezone.now() if verified else None,
         )
         Card.objects.create(
             customer=customer,

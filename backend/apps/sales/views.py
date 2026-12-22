@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST, require_safe
 
 from apps.accounts.access import requires
+from apps.audit.services import Outcome, record
 from apps.catalog.services import visible_products
 from apps.core.http import PAGE_SIZE, form_view, run_action
 
@@ -34,6 +35,8 @@ def sale_list(request):
             sales = sales.filter(created_at__date__lte=data["until"])
         if data["status"]:
             sales = sales.filter(void__isnull=data["status"] == "valid")
+        if data["payment"]:
+            sales = sales.filter(payment_method=data["payment"])
         if data.get("cashier"):
             sales = sales.filter(cashier=data["cashier"])
     else:
@@ -64,6 +67,9 @@ def sale_create(request):
     products = visible_products(request.user).filter(is_active=True).select_related("stock")
     matches, discount_rate = [], 0
 
+    if form.is_bound and form.has_error("national_id", "not_found"):
+        # Una serie de búsquedas fallidas delata a quien prueba cédulas. No se guarda cuál.
+        record("customers.lookup_failed", actor=request.user, outcome=Outcome.FAILURE)
     if form.is_bound and form.is_valid():
         cleaned = form.cleaned_data
         discount_rate = cleaned["discount_rate"]
@@ -76,7 +82,7 @@ def sale_create(request):
                         discount_rate=discount_rate,
                         expected_total=cleaned["expected_total"],
                         request_key=cleaned["request_key"],
-                        transfer_number=cleaned["transfer_number"],
+                        payment_method=cleaned["payment_method"],
                         customer=cleaned["customer"],
                     )
                 except ValidationError as error:
@@ -99,6 +105,7 @@ def sale_create(request):
     amounts = quote([found[pk] for pk in quantities if pk in found], quantities, discount_rate)
     context = {
         "form": form,
+        "customer": form.cleaned_data.get("customer") if form.is_bound else None,
         "quote": amounts,
         "problems": problems,
         "matches": matches[:MAX_MATCHES],

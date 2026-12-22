@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Editar contacto{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Editar teléfono y dirección</h1>
+  <form method="post">{% csrf_token %}{{ form.as_div }}<button>Guardar cambios</button></form>
+  <p><a href="{% url 'own-profile' %}">Volver sin guardar</a></p>
+</section>
+{% endblock %}

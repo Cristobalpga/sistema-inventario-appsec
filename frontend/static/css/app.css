@@ -74,8 +74,8 @@ input[type=checkbox] { width: 1.1rem; height: 1.1rem; margin: 0 .35rem 0 0; vert
 .errorlist { margin: .25rem 0; padding: 0; list-style: none; color: var(--danger); font-weight: 600; }
 button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.6rem; font: inherit; font-weight: 600; padding: .45rem 1.1rem; border: 1px solid var(--accent); border-radius: .4rem; background: var(--accent); color: #fff; cursor: pointer; text-decoration: none; transition: background-color .12s; }
 button:hover, .button:hover { background: var(--accent-dark); color: #fff; }
-button.secondary { background: var(--surface); color: var(--accent); }
-button.secondary:hover { background: var(--accent-soft); }
+button.secondary, .button.secondary { background: var(--surface); color: var(--accent); }
+button.secondary:hover, .button.secondary:hover { background: var(--accent-soft); }
 button.danger { background: var(--surface); border-color: var(--danger); color: var(--danger); }
 button.danger:hover { background: var(--danger); color: #fff; }
 button.link, button.link:hover { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font-weight: 400; }

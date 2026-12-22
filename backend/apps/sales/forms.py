@@ -3,12 +3,13 @@ from decimal import Decimal
 
 from django import forms
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator, RegexValidator
+from django.core.validators import MaxValueValidator
 from django.utils.formats import number_format
 
 from apps.accounts.models import User
 from apps.core.forms import RangeForm
-from apps.customers.models import Customer
+from apps.customers.national_id import validate_national_id
+from apps.customers.services import find_verified
 from apps.inventory.forms import MAX_QUANTITY
 
 from .models import Sale
@@ -46,19 +47,20 @@ class SaleForm(forms.Form):
     discount_rate = forms.DecimalField(
         label="Descuento (%)", decimal_places=2, min_value=0, initial=0, required=False
     )
-    customer = forms.CharField(
-        label="Usuario del cliente (opcional)",
-        max_length=50,
+    national_id = forms.CharField(
+        label="Cédula del cliente (opcional)",
+        max_length=16,
         required=False,
+        validators=[validate_national_id],
         help_text="La compra aparecerá en su cuenta.",
         widget=forms.TextInput(attrs={"autocomplete": "off"}),
     )
-    transfer_number = forms.CharField(
-        label="Número de transferencia (opcional)",
-        max_length=40,
+    payment_method = forms.ChoiceField(
+        label="Medio de pago",
+        choices=Sale.Payment.choices,
+        initial=Sale.Payment.CASH,
         required=False,
-        validators=[RegexValidator(r"\A[A-Za-z0-9-]+\Z", "Usa solo letras, números y guiones.")],
-        widget=forms.TextInput(attrs={"autocomplete": "off"}),
+        help_text="El número de transferencia se genera al registrar la venta.",
     )
     expected_total = forms.DecimalField(max_digits=20, decimal_places=2, required=False)
     request_key = forms.UUIDField(
@@ -79,15 +81,18 @@ class SaleForm(forms.Form):
     def clean_discount_rate(self):
         return self.cleaned_data["discount_rate"] or Decimal(0)
 
-    def clean_customer(self):
-        username = self.cleaned_data["customer"].lower()
-        if not username:
-            return None
-        # Quien cobra solo sabe si el usuario existe; no recibe sus datos.
-        customer = Customer.objects.only("username").filter(username=username).first()
-        if customer is None:
-            raise ValidationError("No hay ningún cliente con ese usuario.")
-        return customer
+    def clean_payment_method(self):
+        return self.cleaned_data["payment_method"] or Sale.Payment.CASH
+
+    def clean(self):
+        data = super().clean()
+        data["customer"] = None
+        if data.get("national_id"):
+            data["customer"] = find_verified(data["national_id"])
+            if data["customer"] is None:
+                message = "No hay ningún cliente verificado con esa cédula."
+                self.add_error("national_id", ValidationError(message, code="not_found"))
+        return data
 
 
 class VoidForm(forms.Form):
@@ -100,6 +105,9 @@ class SaleFilterForm(RangeForm):
         label="Estado",
         required=False,
         choices=[("", "Todas"), ("valid", "Vigentes"), ("void", "Anuladas")],
+    )
+    payment = forms.ChoiceField(
+        label="Pago", required=False, choices=[("", "Todos"), *Sale.Payment.choices]
     )
     cashier = forms.ModelChoiceField(
         User.objects.none(), label="Persona", required=False, empty_label="Todas"

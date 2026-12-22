@@ -20,5 +20,9 @@
 - No ha habido auditoría independiente ni prueba de penetración.
 - Quien controle el servicio `web` puede descifrar los datos de clientes, porque ahí está la clave. No hay rotación de claves ni un gestor externo de secretos.
 - El portal abre el inicio de sesión a personas ajenas a la empresa. Para usarlo en Internet con datos reales hacen falta MFA, recuperación de contraseña y una revisión legal sobre datos personales.
-- Quien cobra puede comprobar si existe un usuario de cliente y vincular una venta al cliente equivocado. Queda registrado quién hizo la venta; una venta registrada no se corrige, se anula.
+- Quien cobra puede comprobar si una cédula es de un cliente. Las búsquedas sin resultado quedan en la auditoría.
+- Una venta puede vincularse al cliente equivocado si no se compara el nombre con la cédula. No se corrige: se anula.
+- El número de transferencia identifica el pago dentro del sistema, pero no demuestra que el dinero llegó al banco. Hay que conciliarlo con el extracto.
+- El registro avisa si un usuario ya existe, y eso permite averiguar algunos. Lo frenan los límites por IP; no hay CAPTCHA ni verificación por correo.
+- La verificación de identidad depende de que el Administrador compruebe de verdad la cédula y el usuario.
 - El módulo de clientes no se ha evaluado contra PCI DSS. No debe usarse con tarjetas reales: para eso conviene una pasarela de pago que guarde los datos.

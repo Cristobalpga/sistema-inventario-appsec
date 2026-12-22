@@ -1,5 +1,6 @@
 """SEC-04, SEC-09 y SEC-15: importes alterados, ventas ajenas y datos cifrados."""
 
+import re
 import uuid
 from decimal import Decimal
 
@@ -199,17 +200,17 @@ def test_sec_15_sensitive_data_is_encrypted_at_rest(make_user, make_product, sig
     client = sign_in(make_user("cajero"))
     data = {
         f"quantity-{product.pk}": "1",
-        "transfer_number": "TRF-SECRETA-1",
+        "payment_method": "transfer",
         "expected_total": expected_total({product.pk: 1}),
         "request_key": uuid.uuid4(),
         "register": "1",
     }
-    assert client.post("/ventas/nueva/", data | {"transfer_number": "<b>"}).status_code == 400
     assert client.post("/ventas/nueva/", data).status_code == 302
     # Repetir el envío no repite la venta.
     assert client.post("/ventas/nueva/", data).status_code == 302
     assert Sale.objects.count() == 1
-    assert "TRF-SECRETA-1" in client.get("/ventas/").content.decode()
+    number = Sale.objects.get().transfer_number
+    assert number in client.get("/ventas/").content.decode()
 
     customer = Customer.objects.create(
         name="Ficticia", username="ficticia", national_id="0-900", phone="0000", address="Calle"
@@ -225,9 +226,59 @@ def test_sec_15_sensitive_data_is_encrypted_at_rest(make_user, make_product, sig
         assert all(value.startswith("v1:") for value in cursor.fetchone())
         # Un cifrado copiado a otra columna no se puede leer allí.
         cursor.execute(
-            "INSERT INTO customers_customer (id, name, username, national_id, phone, address)"
-            " SELECT gen_random_uuid(), 'Copia', 'copia', phone, phone, address"
+            "INSERT INTO customers_customer (id, name, username, national_id, phone, address,"
+            " national_id_index)"
+            " SELECT gen_random_uuid(), 'Copia', 'copia', phone, phone, address, 'x'"
             " FROM customers_customer"
         )
     with pytest.raises(InvalidTag):
         Customer.objects.get(username="copia")
+
+
+def test_sec_18_transfer_number_comes_from_the_server(make_user, make_product, sign_in):
+    product = make_product(quantity=9)
+    client = sign_in(make_user("cajero"))
+    data = {
+        f"quantity-{product.pk}": "1",
+        "expected_total": expected_total({product.pk: 1}),
+        "register": "1",
+        # Campos que el formulario no tiene: se ignoran.
+        "transfer_number": "TRF-ESCRITA-A-MANO",
+        "transfer_index": "x",
+    }
+    for method in ("transfer", "transfer", "cash"):
+        extra = {"payment_method": method, "request_key": uuid.uuid4()}
+        assert client.post("/ventas/nueva/", data | extra).status_code == 302
+    first, second, cash = Sale.objects.order_by("pk")
+    assert re.fullmatch(r"TRF-\d{8}-[2-9A-Z]{10}", first.transfer_number)
+    assert first.transfer_number != second.transfer_number
+    assert cash.transfer_number is None
+    extra = {"payment_method": "cheque", "request_key": uuid.uuid4()}
+    assert client.post("/ventas/nueva/", data | extra).status_code == 400
+    assert "TRF-" not in str(list(AuditEvent.objects.values_list("details", flat=True)))
+    assert client.get("/ventas/", {"payment": "cash"}).context["page"].object_list[0] == cash
+    # La base de datos tampoco admite cambiarlo ni una transferencia sin número.
+    with pytest.raises(ProgrammingError), transaction.atomic():
+        Sale.objects.filter(pk=first.pk).update(transfer_number="TRF-OTRA")
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Sale.objects.create(
+            cashier=first.cashier,
+            payment_method="transfer",
+            discount_rate=0,
+            subtotal=0,
+            discount=0,
+            tax=0,
+            total=0,
+            request_key=uuid.uuid4(),
+        )
+
+
+def test_service_rejects_invalid_payment_and_unverified_customer(
+    make_product, make_sale, make_customer
+):
+    product = make_product(quantity=5)
+    with pytest.raises(ValidationError):
+        make_sale(product, payment_method="cheque")
+    with pytest.raises(ValidationError):
+        make_sale(product, customer=make_customer(verified=False))
+    assert not Sale.objects.exists()

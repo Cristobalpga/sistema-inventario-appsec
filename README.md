@@ -127,7 +127,13 @@ Antes de usarlo con datos reales, completa lo pendiente en los [criterios de ace
 
 ## Portal de clientes
 
-Los clientes entran por la misma página que el personal y solo ven **Mis compras** y **Mis datos**. Para darles acceso, un Administrador pulsa **Dar acceso** en **Clientes** y les entrega el código de un solo uso. Para que una compra aparezca en su cuenta, quien cobra escribe el usuario del cliente al registrar la venta.
+Los clientes entran por la misma página que el personal y solo ven sus compras, sus datos y su actividad.
+
+1. Un cliente nuevo pulsa **Crear cuenta de cliente** en el inicio de sesión.
+2. El Administrador comprueba su cédula y su usuario, y pulsa **Verificar** en **Clientes**.
+3. Desde entonces, quien cobra escribe la cédula al registrar la venta y la compra aparece en la cuenta.
+
+A un cliente que ya existía sin cuenta, el Administrador le da acceso con **Dar acceso** y un código de un solo uso.
 
 ## Datos de demostración
 

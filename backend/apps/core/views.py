@@ -13,6 +13,7 @@ from django.views.decorators.http import require_safe
 from apps.accounts.access import authenticated, public
 from apps.audit.models import AuditEvent
 from apps.audit.services import Outcome
+from apps.customers.models import Customer
 from apps.inventory.models import AdjustmentRequest, Stock
 from apps.sales.services import visible_sales
 
@@ -40,6 +41,8 @@ def home(request):
         pending = AdjustmentRequest.objects.filter(status=AdjustmentRequest.Status.PENDING)
         # Las propias no cuentan: tiene que resolverlas otra persona.
         context["pending_adjustments"] = pending.exclude(requested_by=request.user).count()
+    if request.user.can("customers.verify"):
+        context["unverified"] = Customer.objects.filter(verified_at=None).count()
     if request.user.can("audit.view"):
         since = timezone.now() - timedelta(days=1)
         recent = AuditEvent.objects.filter(created_at__gte=since)

@@ -10,6 +10,7 @@
     {{ form.as_div }}
     <button>Entrar</button>
   </form>
+  <p><a class="button secondary" href="{% url 'register' %}">Crear cuenta de cliente</a></p>
   <p><a href="{% url 'redeem-code' %}">Tengo un código de un solo uso</a></p>
 </section>
 {% endblock %}

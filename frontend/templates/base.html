@@ -13,7 +13,8 @@
     <p class="brand">Inventario y ventas</p>
     <nav aria-label="Principal">
       {% if request.user|can:"portal.view" %}{% nav_link "purchase-list" "Mis compras" "sale" %}
-      {% nav_link "own-profile" "Mis datos" "customer" %}{% else %}{% nav_link "home" "Inicio" "home" %}{% endif %}
+      {% nav_link "own-profile" "Mis datos" "customer" %}
+      {% nav_link "own-activity" "Mi actividad" "audit" %}{% else %}{% nav_link "home" "Inicio" "home" %}{% endif %}
       {% if request.user|can:"sales.view_own" %}{% nav_link "sale-list" "Ventas" "sale" %}{% endif %}
       {% if request.user|can:"catalog.view" %}{% nav_link "product-list" "Productos" "product" %}
       {% nav_link "category-list" "Categorías" "category" %}{% endif %}

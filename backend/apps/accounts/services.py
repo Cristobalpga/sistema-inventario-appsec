@@ -95,6 +95,18 @@ def create_customer_account(actor, username: str, display_name: str) -> tuple[Us
 
 
 @transaction.atomic
+def register_customer_account(username: str, display_name: str, password: str, *, taken) -> User:
+    """Alta pública. El rol está fijado aquí: no depende de la solicitud."""
+    role = Role.objects.get(pk=permissions.CUSTOMER)
+    user = User(username=username, display_name=display_name, role=role)
+    validate_password(password, user)
+    user.set_password(password)
+    user.full_clean(validate_unique=False, validate_constraints=False)
+    save_unique(user, taken, force_insert=True)
+    return user
+
+
+@transaction.atomic
 def create_admin_from_console(username: str, display_name: str) -> tuple[User, str]:
     """Primer administrador, o recuperación si se perdió el acceso de todos."""
     role = Role.objects.get(pk=permissions.ADMIN)

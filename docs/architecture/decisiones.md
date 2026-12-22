@@ -118,10 +118,11 @@ No incluyo Redis, Celery, JWT, SPA ni microservicios: ningún requisito los just
 |---|---|
 | Se añaden clientes y tarjetas, que el diseño inicial excluía | Lo pidió la persona responsable. Son cinco registros ficticios; el personal solo puede consultarlos |
 | Todos los datos de la tarjeta se cifran con AES-256-GCM, y también cédula, teléfono, dirección y número de transferencia | Quien copie la base o un respaldo no puede leerlos sin la clave |
-| La clave está en `FIELD_ENCRYPTION_KEY` y solo la recibe `web` | Datos y clave nunca están en el mismo lugar |
+| La clave está en `FIELD_ENCRYPTION_KEY` y la reciben `web` y, mientras actualiza la base, `migrate` | La base de datos nunca la tiene. Las migraciones la necesitan para calcular los índices |
 | El CVV no se guarda y la pantalla muestra solo los cuatro últimos dígitos | Es lo que exige PCI DSS; el número completo no se descifra para mostrarlo |
 | Solo el Administrador consulta clientes, y cada consulta se audita | Mínimo privilegio y trazabilidad |
-| El número de transferencia pertenece a la venta, es opcional y se escribe al registrarla | Identifica un pago, no a una persona. Lo ve quien puede ver la venta |
+| Quien cobra elige el medio de pago y el servidor genera el número de transferencia, único y aleatorio | Escribirlo a mano permitía inventarlo, repetirlo o reutilizarlo. Sigue la recomendación de OWASP de no aceptar del navegador valores sensibles |
+| Reenviar la misma venta devuelve la original, con su mismo número | Es el comportamiento que documentan Square y Adyen para evitar cobros duplicados |
 
 ## Decisiones del portal de clientes
 
@@ -130,10 +131,16 @@ No incluyo Redis, Celery, JWT, SPA ni microservicios: ningún requisito los just
 | Los clientes usan el mismo inicio de sesión que el personal | Un solo punto que proteger, con el mismo bloqueo, contraseñas y sesiones |
 | El rol Cliente es fijo, con un único permiso, y ninguna cuenta puede entrar o salir de él | Un error de configuración no puede dar a un cliente acceso interno |
 | Las páginas parten de la cuenta que inició sesión y no reciben el identificador del cliente | No hay un ID de cliente que se pueda cambiar por otro |
-| El portal es solo de consulta, con la cédula y la tarjeta enmascaradas | Limita lo que obtiene quien robe una sesión |
-| El Administrador crea la cuenta y entrega un código de un solo uso | Nadie más conoce la contraseña y no hay registro público |
-| Quien cobra escribe el usuario del cliente al registrar la venta | La venta se vincula sin mostrarle los datos del cliente |
-| La cuenta de la aplicación solo puede modificar el vínculo del cliente con su cuenta | Mínimo privilegio en la base de datos |
+| La cédula y la tarjeta se muestran enmascaradas, y solo se editan teléfono y dirección, con la contraseña | Limita lo que consigue quien robe una sesión |
+| Un cliente nuevo crea su cuenta; a uno que ya existía, el Administrador le entrega un código de un solo uso | Nadie más conoce la contraseña |
+| La cuenta registrada queda sin verificar hasta que el Administrador comprueba la cédula en persona | Si no, bastaría registrarse con la cédula de otro para ver sus compras |
+| Una cédula repetida no se rechaza ni se avisa; solo es única entre clientes verificados | No revela quién es cliente ni permite reservar la cédula de otra persona |
+| Diez altas o intentos por hora y dirección IP, además del límite de Nginx | Frena altas masivas y la búsqueda de usuarios existentes |
+| Quien cobra escribe la cédula y solo ve el nombre y la inicial del apellido | Lo justo para confirmar que es la persona correcta |
+| La cédula se busca con un índice HMAC-SHA-256 | Está cifrada y cada cifrado es distinto. Una huella sin clave se podría averiguar probando todas las cédulas |
+| La cuenta de la aplicación no puede modificar el nombre ni la cédula de un cliente | Mínimo privilegio en la base de datos |
+
+Referencias consultadas: [seguridad de la lógica de negocio, de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html), e idempotencia en [Square](https://developer.squareup.com/docs/working-with-apis/idempotency) y [Adyen](https://docs.adyen.com/development-resources/api-idempotency).
 
 ## Decisiones de la interfaz
 

@@ -3,17 +3,18 @@
 {% block title %}Mis compras{% endblock %}
 {% block content %}
 <h1>Hola, {{ request.user.display_name }}</h1>
+{% include "portal/pending.html" %}
 <h2>Mis compras</h2>
 {% if page.object_list %}
 <div class="scroll">
 <table>
-  <thead><tr><th>Compra</th><th>Fecha</th><th>Transferencia</th><th>Estado</th><th class="number">Total</th></tr></thead>
+  <thead><tr><th>Compra</th><th>Fecha</th><th>Pago</th><th>Estado</th><th class="number">Total</th></tr></thead>
   <tbody>
   {% for sale in page %}
     <tr>
       <td class="code"><a href="{% url 'purchase-detail' sale.public_id %}">Compra {{ sale.pk }}</a></td>
       <td class="code">{{ sale.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
-      <td class="code">{{ sale.transfer_number|default:"—" }}</td>
+      <td class="code">{% include "sales/payment.html" %}</td>
       <td>{% if sale.void %}<span class="tag">Anulada</span>{% else %}<span class="tag ok">Vigente</span>{% endif %}</td>
       <td class="number">{{ sale.total|money }}</td>
     </tr>

@@ -14,7 +14,7 @@ from apps.audit.models import AuditEvent
 from apps.customers import services
 from apps.customers.models import Customer
 from apps.sales.models import Sale
-from conftest import expected_total, shown_code
+from conftest import PASSWORD, expected_total, shown_code
 
 pytestmark = pytest.mark.django_db
 NEW_PASSWORD = "Nube-Verde-Rapida-58"  # gitleaks:allow
@@ -25,8 +25,8 @@ def test_sec_16_customer_only_sees_own_purchases_and_data(
 ):
     product = make_product(quantity=9)
     mine, other = make_customer(make_user("cliente")), make_customer(make_user("cliente"))
-    own = make_sale(product, customer=mine, transfer_number="TRF-MIA")
-    foreign = make_sale(product, customer=other, transfer_number="TRF-AJENA")
+    own = make_sale(product, customer=mine, payment_method="transfer")
+    foreign = make_sale(product, customer=other, payment_method="transfer")
     anonymous = make_sale(product)
     client = sign_in(mine.user)
 
@@ -34,8 +34,8 @@ def test_sec_16_customer_only_sees_own_purchases_and_data(
     # Los parámetros no cambian de quién son los datos.
     listing = client.get("/mis-compras/", {"customer": other.pk, "user": other.user_id})
     body = listing.content.decode()
-    assert "TRF-MIA" in body
-    assert "TRF-AJENA" not in body
+    assert own.transfer_number in body
+    assert foreign.transfer_number not in body
     assert f"Compra {anonymous.pk}<" not in body
     assert client.get(f"/mis-compras/{own.public_id}/").status_code == 200
     for hidden in (foreign.public_id, anonymous.public_id, uuid.uuid4()):
@@ -115,23 +115,154 @@ def test_application_cannot_change_customer_data(make_customer):
         cursor.execute("UPDATE customers_customer SET name = 'x' WHERE id = %s", [customer.pk])
 
 
-def test_cashier_links_a_sale_to_a_customer(make_user, make_customer, make_product, sign_in):
+def test_cashier_links_a_sale_by_national_id(make_user, make_customer, make_product, sign_in):
     customer, product = make_customer(), make_product(quantity=5)
+    pending = make_customer(verified=False)
     client = sign_in(make_user("cajero"))
     data = {
         f"quantity-{product.pk}": "1",
-        "customer": customer.username.upper(),
+        "national_id": customer.national_id,
         "expected_total": expected_total({product.pk: 1}),
         "request_key": uuid.uuid4(),
-        "register": "1",
     }
-    assert client.post("/ventas/nueva/", data | {"customer": "nadie"}).status_code == 400
+    # Antes de registrar se muestra lo justo para reconocer a la persona.
+    body = client.post("/ventas/nueva/", data).content.decode()
+    assert customer.short_name in body
+    assert customer.address not in body
+    data["register"] = "1"
+    for wrong in ("8-888-8888", pending.national_id, "no es una cédula"):
+        response = client.post("/ventas/nueva/", data | {"national_id": wrong})
+        assert response.status_code == 400
+    failures = AuditEvent.objects.filter(action="customers.lookup_failed")
+    assert failures.count() == 2
+    assert "8-888" not in str(failures.values_list("details", flat=True))
     response = client.post("/ventas/nueva/", data)
     assert response.status_code == 302
     assert Sale.objects.get().customer == customer
     body = client.get(response.url).content.decode()
     assert customer.username in body
-    assert customer.address not in body
+    assert customer.national_id not in body
     # La misma solicitud con otro cliente no se confunde con un reintento.
-    assert client.post("/ventas/nueva/", data | {"customer": ""}).status_code == 400
-    assert Customer.objects.get().purchases.count() == 1
+    assert client.post("/ventas/nueva/", data | {"national_id": ""}).status_code == 400
+    assert customer.purchases.count() == 1
+
+
+REGISTRATION = {
+    "name": "Rosa Prueba",
+    "username": "rosa.prueba",
+    "national_id": "0-901-0007",
+    "phone": "+507 0000-0007",
+    "address": "Calle Inventada 7",
+    "new_password": NEW_PASSWORD,
+    "confirmation": NEW_PASSWORD,
+}
+
+
+def test_sec_17_registration_only_creates_an_unverified_customer(admin_client, sign_in):
+    injected = {"role": "admin", "is_active": "1", "verified_at": "2026-01-01", "user": "x"}
+    assert Client().post("/registro/", REGISTRATION | injected).status_code == 200
+    customer = Customer.objects.get()
+    assert customer.user.role_id == "cliente"
+    assert customer.verified_at is None
+    assert customer.user.password.startswith("argon2")
+    assert NEW_PASSWORD not in str(list(AuditEvent.objects.values()))
+
+    client = Client()
+    credentials = {"identifier": "rosa.prueba", "password": NEW_PASSWORD}
+    assert client.post("/entrar/", credentials).status_code == 302
+    assert "pendiente de verificación" in client.get("/mis-compras/").content.decode()
+    # Un cliente no puede verificarse a sí mismo.
+    url = f"/clientes/{customer.pk}/verificar/"
+    assert client.post(url).status_code == 403
+    assert "1 cliente por verificar" in admin_client.get("/").content.decode()
+    assert admin_client.post(url).status_code == 302
+    assert admin_client.post(url).status_code == 302
+    assert "pendiente de verificación" not in client.get("/mis-compras/").content.decode()
+    assert client.get("/registro/").url == "/"
+
+
+def test_sec_17_nobody_can_claim_another_persons_id(admin, make_customer, make_product, make_sale):
+    victim = make_customer()
+    make_sale(make_product(quantity=2), customer=victim)
+    data = REGISTRATION | {"national_id": victim.national_id}
+    # La respuesta es la misma que con una cédula nueva: no revela quién es cliente.
+    assert Client().post("/registro/", data).status_code == 200
+    impostor = Customer.objects.get(username="rosa.prueba")
+    assert not impostor.purchases.exists()
+    assert services.find_verified(victim.national_id) == victim
+    # Con otros ceros sigue siendo la misma cédula.
+    assert services.find_verified(victim.national_id.replace("-000", "-")) == victim
+    with pytest.raises(ValidationError):
+        services.verify_identity(admin, impostor)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"username": "Rosa Prueba"},
+        {"national_id": "123"},
+        {"phone": "llámame"},
+        {"address": ""},
+        {"confirmation": "otra"},
+        {"new_password": "rosa.prueba1", "confirmation": "rosa.prueba1"},
+        {"new_password": "corta", "confirmation": "corta"},
+    ],
+)
+def test_registration_rejects_invalid_data(change):
+    assert Client().post("/registro/", REGISTRATION | change).status_code == 400
+    assert not User.objects.exists()
+
+
+def test_registration_is_limited_and_never_takes_an_account(make_user):
+    staff = make_user("cajero", username="rosa.prueba")
+    responses = [Client().post("/registro/", REGISTRATION).status_code for _ in range(11)]
+    assert responses == [400] * 10 + [429]
+    assert not Customer.objects.exists()
+    staff.refresh_from_db()
+    assert staff.role_id == "cajero"
+
+
+def test_customer_edits_only_own_contact_data(make_user, make_customer, sign_in):
+    mine, other = make_customer(make_user("cliente")), make_customer(make_user("cliente"))
+    client = sign_in(mine.user)
+    data = {
+        "phone": "+507 1111-1111",
+        "address": "Calle Nueva 9",
+        "current_password": PASSWORD,
+        # Campos que no se pueden cambiar.
+        "name": "Otra Persona",
+        "national_id": "9-999-9999",
+        "user": other.user_id,
+        "customer": other.pk,
+    }
+    url = "/mis-datos/editar/"
+    assert client.post(url, data | {"phone": "<script>"}).status_code == 400
+    assert client.post(url, data).status_code == 302
+    assert client.post(url, data).status_code == 302  # Sin cambios, sin evento.
+    saved = Customer.objects.get(pk=mine.pk)
+    assert (saved.phone, saved.address) == ("+507 1111-1111", "Calle Nueva 9")
+    assert (saved.name, saved.national_id) == (mine.name, mine.national_id)
+    assert Customer.objects.get(pk=other.pk).address == other.address
+    event = AuditEvent.objects.get(action="customers.contact_changed")
+    assert event.details == {"fields": ["phone", "address"]}
+    assert "Datos de contacto modificados" in client.get("/mi-actividad/").content.decode()
+
+
+def test_editing_requires_the_password_and_ends_after_too_many_failures(
+    make_user, make_customer, sign_in
+):
+    customer = make_customer(make_user("cliente"))
+    client = sign_in(customer.user)
+    data = {"phone": "+507 1111-1111", "address": "Calle Nueva 9", "current_password": "x"}
+    responses = [client.post("/mis-datos/editar/", data).status_code for _ in range(5)]
+    assert responses == [400] * 4 + [302]
+    assert client.get("/mis-datos/").url.startswith("/entrar/")
+    assert Customer.objects.get().phone == customer.phone
+
+
+def test_activity_only_shows_own_events(make_user, make_customer, sign_in):
+    mine, other = make_customer(make_user("cliente")), make_customer(make_user("cliente"))
+    Client().post("/entrar/", {"identifier": mine.username, "password": "incorrecta"})
+    sign_in(other.user)
+    events = sign_in(mine.user).get("/mi-actividad/").context["events"]
+    assert [event.action for event in events] == ["auth.login", "auth.login_failed"]

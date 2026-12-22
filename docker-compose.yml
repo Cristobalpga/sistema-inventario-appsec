@@ -54,6 +54,8 @@ services:
     command: ["python", "manage.py", "migrate", "--noinput"]
     environment:
       <<: *app-env
+      # Las migraciones calculan los índices de los datos cifrados.
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:?ejecuta deploy/scripts/init_env.py}
       DB_USER: inventario_owner
       DB_PASSWORD: ${DB_OWNER_PASSWORD:?falta en .env}
     networks: [data]

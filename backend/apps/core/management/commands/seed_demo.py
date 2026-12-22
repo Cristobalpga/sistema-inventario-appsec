@@ -6,6 +6,7 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils import timezone
 
 from apps.accounts.models import Role, User
 from apps.accounts.permissions import CUSTOMER
@@ -14,6 +15,7 @@ from apps.catalog.services import create_category, create_product
 from apps.customers.models import Card, Customer
 from apps.inventory.models import StockMovement
 from apps.inventory.services import register_movement, set_minimum
+from apps.sales.models import Sale
 from apps.sales.pricing import quote
 from apps.sales.services import register_sale
 
@@ -133,7 +135,7 @@ class Command(BaseCommand):
                         discount_rate=Decimal(0),
                         expected_total=quote(items, quantities, Decimal(0)).total,
                         request_key=key,
-                        transfer_number=transfer,
+                        payment_method=(Sale.Payment.TRANSFER if transfer else Sale.Payment.CASH),
                         customer=customer,
                     )
                 except ValidationError as error:
@@ -168,6 +170,7 @@ class Command(BaseCommand):
                 national_id=national_id,
                 phone=phone,
                 address=address,
+                verified_at=timezone.now(),
             )
             Card.objects.create(
                 customer=customer,

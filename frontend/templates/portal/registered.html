@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Cuenta creada{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Cuenta creada</h1>
+  <p>Ya puedes entrar. Para que tus compras aparezcan en tu cuenta, muestra tu cédula en la tienda y di tu usuario: verificarán que la cuenta es tuya.</p>
+  <p><a href="{% url 'login' %}">Iniciar sesión</a></p>
+</section>
+{% endblock %}

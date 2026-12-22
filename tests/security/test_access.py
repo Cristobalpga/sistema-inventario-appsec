@@ -70,14 +70,14 @@ def test_approved_matrix():
     admin = Role.objects.get(pk="admin").codenames
     assert admin >= permissions.ADMIN_ONLY.keys()
     assert not admin & {"sales.create", "movements.create", "adjustments.create", "portal.view"}
-    assert Role.objects.get(pk="cliente").codenames == {"portal.view"}
+    assert Role.objects.get(pk="cliente").codenames == {"portal.view", "portal.update"}
 
 
 def test_every_route_declares_its_access():
     undeclared_routes = [e.name for e in routes() if not hasattr(e.callback, "access")]
     assert undeclared_routes == []
     public = {e.name for e in routes() if e.callback.access == access.PUBLIC}
-    assert public == {"login", "redeem-code", "health-live", "health-ready"}
+    assert public == {"login", "redeem-code", "register", "health-live", "health-ready"}
 
 
 @pytest.mark.parametrize("role", [None, *ROLES, "cliente"])

@@ -7,7 +7,7 @@
 <section class="card summary">
   <h2>Importes</h2>
   {% include "sales/totals.html" with amounts=sale %}
-  {% if sale.transfer_number %}<p>Transferencia: {{ sale.transfer_number }}</p>{% endif %}
+  <p>Pago: {% include "sales/payment.html" %}</p>
   <p><a href="{% url 'purchase-list' %}">Volver a mis compras</a></p>
 </section>
 {% endblock %}

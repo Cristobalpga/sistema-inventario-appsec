@@ -43,8 +43,9 @@
   </div>
   <div class="summary card">
     {% if max_discount %}<div>{{ form.discount_rate.as_field_group }}</div>{% endif %}
-    <div>{{ form.customer.as_field_group }}</div>
-    <div>{{ form.transfer_number.as_field_group }}</div>
+    <div>{{ form.national_id.as_field_group }}</div>
+    {% if customer %}<p class="notice">Cliente: <strong>{{ customer.short_name }}</strong> Comprueba que coincide con su cédula.</p>{% endif %}
+    <div>{{ form.payment_method.as_field_group }}</div>
     {% include "sales/totals.html" with amounts=quote %}
     <button name="register" value="1">Registrar venta</button>
   </div>

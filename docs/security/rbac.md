@@ -18,8 +18,8 @@ Diseño aprobado el 2026-12-22.
 | Reportes de ventas | R X | R X | — | — | — |
 | Reportes de inventario | R X | R X | R X | — | — |
 | Auditoría | R X | — | — | — | — |
-| Clientes y tarjetas | R | — | — | — | R (sus datos) |
-| Acceso de clientes | C | — | — | — | — |
+| Clientes y tarjetas | R | — | — | — | R (sus datos) U (contacto) |
+| Acceso y verificación de clientes | C A | — | — | — | — |
 
 **Reglas por objeto:**
 
@@ -28,7 +28,7 @@ Diseño aprobado el 2026-12-22.
 - El último Administrador activo no se puede desactivar ni degradar.
 - Los permisos administrativos no se pueden delegar a otros roles.
 - El Administrador no registra ventas, para separar funciones.
-- Un cliente solo consulta sus propias compras y datos. Su cuenta no puede pasar a otro rol, ni una del personal al rol Cliente.
+- Un cliente solo consulta sus propias compras y datos, y edita su teléfono y su dirección. Su cuenta no puede pasar a otro rol, ni una del personal al rol Cliente.
 
 En una empresa muy pequeña, estas reglas exigen al menos **dos personas** con facultades de aprobación o anulación.
 

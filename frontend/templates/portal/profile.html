@@ -2,6 +2,7 @@
 {% block title %}Mis datos{% endblock %}
 {% block content %}
 <h1>Mis datos</h1>
+{% include "portal/pending.html" %}
 <div class="grid">
   <section class="card">
     <h2>Datos personales</h2>
@@ -12,7 +13,8 @@
       <dt>Teléfono</dt><dd>{{ customer.phone }}</dd>
       <dt>Dirección</dt><dd>{{ customer.address }}</dd>
     </dl>
-    <p class="helptext">Si algún dato no es correcto, avisa a la tienda.</p>
+    <p><a class="button" href="{% url 'edit-contact' %}">Editar teléfono y dirección</a></p>
+    <p class="helptext">Para corregir tu nombre o tu cédula, acude a la tienda.</p>
   </section>
   <section class="card">
     <h2>Mis tarjetas</h2>

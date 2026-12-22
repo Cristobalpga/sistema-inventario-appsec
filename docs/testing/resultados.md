@@ -2,6 +2,16 @@
 
 Solo se registran ejecuciones reales. Una prueba sin ejecutar figura como pendiente.
 
+## Registro de clientes y transferencias — 2026-12-22
+
+| Comprobación | Resultado |
+|---|---|
+| `pytest --cov` | 380 aprobadas, 0 fallidas; cobertura de 97 % |
+| SEC-17 | El registro solo crea clientes sin verificar; usar la cédula de otra persona no da acceso a sus compras ni revela que existe |
+| SEC-18 | Se ignora un número de transferencia enviado por el navegador; la base no permite cambiarlo |
+| Actualización desde la versión anterior | Migraciones aplicadas sobre una base con datos; se conservaron |
+| Despliegue con Docker Compose | Imágenes construidas y pila en marcha con Nginx; un alta correcta y corte con 429 al insistir |
+
 ## Portal de clientes — 2026-12-22
 
 | Comprobación | Resultado |

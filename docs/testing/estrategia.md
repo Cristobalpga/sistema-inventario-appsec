@@ -6,7 +6,7 @@ Diseño aprobado el 2026-12-22.
 |---|---|---|
 | Unitarias | Cálculo, redondeo, descuentos y reglas | pytest, Hypothesis |
 | Integración | Transacciones, concurrencia, idempotencia y restricciones | pytest-django con PostgreSQL real |
-| Seguridad | SEC-01 a SEC-16 y matriz rol × ruta completa | pytest |
+| Seguridad | SEC-01 a SEC-18 y matriz rol × ruta completa | pytest |
 | Navegador | Flujo principal por rol y prueba de XSS | Playwright |
 | Operación | Instalación limpia, respaldo y restauración | Scripts y Compose |
 

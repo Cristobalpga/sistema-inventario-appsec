@@ -11,11 +11,12 @@
   <div><dt>Ventas de hoy</dt><dd>{{ today.count }}</dd></div>
 </dl>
 {% endif %}
-{% if low_stock or pending_adjustments or failures or denials %}
+{% if low_stock or pending_adjustments or unverified or failures or denials %}
 <section class="attention">
   <h2>Por atender</h2>
   {% if low_stock %}<p class="notice warning"><a href="{% url 'stock-list' %}?low=on">{{ low_stock }} producto{{ low_stock|pluralize }} con inventario bajo</a></p>{% endif %}
   {% if pending_adjustments %}<p class="notice"><a href="{% url 'adjustment-list' %}?status=pending">{{ pending_adjustments }} ajuste{{ pending_adjustments|pluralize }} por resolver</a></p>{% endif %}
+  {% if unverified %}<p class="notice"><a href="{% url 'customer-list' %}">{{ unverified }} cliente{{ unverified|pluralize }} por verificar</a></p>{% endif %}
   {% if failures or denials %}<p class="notice warning">Últimas 24 horas: <a href="{% url 'report-auditoria' %}?outcome=failure">{{ failures }} intento{{ failures|pluralize }} fallido{{ failures|pluralize }}</a> y <a href="{% url 'report-auditoria' %}?outcome=denied">{{ denials }} acceso{{ denials|pluralize }} denegado{{ denials|pluralize }}</a>.</p>{% endif %}
 </section>
 {% endif %}

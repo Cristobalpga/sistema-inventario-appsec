@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Crear cuenta{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Crear cuenta</h1>
+  <p class="helptext">Es una demostración: usa datos ficticios.</p>
+  <form method="post">{% csrf_token %}{{ form.as_div }}<button>Crear cuenta</button></form>
+  <p><a href="{% url 'login' %}">Ya tengo cuenta</a></p>
+</section>
+{% endblock %}

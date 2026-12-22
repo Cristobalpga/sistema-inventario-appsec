@@ -17,6 +17,7 @@ ADMIN_ONLY = {
     "audit.export": "Exportar la auditoría",
     "customers.view": "Consultar los datos de clientes",
     "customers.grant_access": "Dar acceso a los clientes",
+    "customers.verify": "Verificar la identidad de los clientes",
 }
 
 DELEGABLE = {
@@ -49,7 +50,10 @@ ADMIN_PERMISSIONS = frozenset(ADMIN_ONLY) | (
 )
 
 # Solo para cuentas de clientes. El personal no puede recibirlo, ni un cliente otro permiso.
-CUSTOMER_ONLY = {"portal.view": "Consultar sus propias compras y datos"}
+CUSTOMER_ONLY = {
+    "portal.view": "Consultar sus propias compras y datos",
+    "portal.update": "Editar su teléfono y su dirección",
+}
 
 # Roles que no se editan ni leen sus permisos de la base.
 FIXED = {ADMIN: ADMIN_PERMISSIONS, CUSTOMER: frozenset(CUSTOMER_ONLY)}

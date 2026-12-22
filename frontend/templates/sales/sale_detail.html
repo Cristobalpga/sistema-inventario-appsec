@@ -13,8 +13,8 @@
     <h2>Importes</h2>
     {% include "sales/totals.html" with amounts=sale %}
     <p>Descuento aplicado: {{ sale.discount_rate }} %</p>
-    {% if sale.customer %}<p>Cliente: {{ sale.customer.username }}</p>{% endif %}
-    {% if sale.transfer_number %}<p>Transferencia: {{ sale.transfer_number }}</p>{% endif %}
+    {% if sale.customer %}<p>Cliente: {{ sale.customer.short_name }} ({{ sale.customer.username }})</p>{% endif %}
+    <p>Pago: {% include "sales/payment.html" %}</p>
     <p><a href="{% url 'sale-list' %}">Volver a ventas</a></p>
   </section>
   {% if sale.void %}

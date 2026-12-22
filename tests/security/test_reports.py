@@ -37,7 +37,7 @@ FILTERS = {
     "/existencias/": ["q", "category", "low", "page"],
     "/movimientos/": ["q", "kind", "since", "until", "page"],
     "/ajustes/": ["status", "page"],
-    "/ventas/": ["number", "since", "until", "status", "cashier", "page"],
+    "/ventas/": ["number", "since", "until", "status", "payment", "cashier", "page"],
     "/usuarios/": ["q", "role", "active", "page"],
     "/reportes/ventas/": ["since", "until", "group", "cashier", "page"],
     "/reportes/productos/": ["since", "until", "category", "order", "page"],

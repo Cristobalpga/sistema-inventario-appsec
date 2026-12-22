@@ -10,14 +10,14 @@
 {% if page.object_list %}
 <div class="scroll">
 <table>
-  <thead><tr><th>Venta</th><th>Fecha</th>{% if sees_all %}<th>Persona</th>{% endif %}<th>Transferencia</th><th>Estado</th><th class="number">Total</th></tr></thead>
+  <thead><tr><th>Venta</th><th>Fecha</th>{% if sees_all %}<th>Persona</th>{% endif %}<th>Pago</th><th>Estado</th><th class="number">Total</th></tr></thead>
   <tbody>
   {% for sale in page %}
     <tr>
       <td class="code"><a href="{% url 'sale-detail' sale.public_id %}">{{ sale }}</a></td>
       <td class="code">{{ sale.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
       {% if sees_all %}<td>{{ sale.cashier }}</td>{% endif %}
-      <td class="code">{{ sale.transfer_number|default:"—" }}</td>
+      <td class="code">{% include "sales/payment.html" %}</td>
       <td>{% if sale.void %}<span class="tag">Anulada</span>{% else %}<span class="tag ok">Vigente</span>{% endif %}</td>
       <td class="number">{{ sale.total|money }}</td>
     </tr>

@@ -2,25 +2,27 @@
 {% block title %}Clientes{% endblock %}
 {% block content %}
 <h1>Clientes</h1>
-<p class="helptext">Cada consulta de esta página queda registrada en la auditoría.</p>
-{% if customers %}
+<p class="helptext">Cada consulta de esta página queda registrada en la auditoría. Antes de verificar a alguien, comprueba su cédula y pídele su usuario.</p>
+{% if page.object_list %}
 <div class="scroll">
 <table class="dense">
-  <thead><tr><th>Cliente</th><th>Cédula</th><th>Teléfono</th><th>Dirección</th><th>Tarjeta</th><th>Acceso</th></tr></thead>
+  <thead><tr><th>Cliente</th><th>Cédula</th><th>Teléfono</th><th>Dirección</th><th>Tarjeta</th><th>Identidad</th><th>Acceso</th></tr></thead>
   <tbody>
-  {% for customer in customers %}
+  {% for customer in page %}
     <tr>
       <td>{{ customer.name }}<br><small>{{ customer.username }}</small></td>
       <td class="code">{{ customer.national_id }}</td>
       <td class="code">{{ customer.phone }}</td>
       <td>{{ customer.address }}</td>
       <td>{% for card in customer.cards.all %}{{ card.brand }}<br><span class="code">•••• {{ card.last_four }}</span><br><small>Vence {{ card.expiry }}</small>{% endfor %}</td>
+      <td>{% if customer.verified_at %}<span class="tag ok">Verificada</span>{% else %}<form method="post" action="{% url 'customer-verify' customer.pk %}">{% csrf_token %}<button class="secondary" aria-label="Verificar a {{ customer.username }}">Verificar</button></form>{% endif %}</td>
       <td>{% if customer.user_id %}<a class="code" href="{% url 'user-detail' customer.user_id %}">Ver cuenta</a>{% else %}<form method="post" action="{% url 'customer-access' customer.pk %}">{% csrf_token %}<button class="secondary" aria-label="Dar acceso a {{ customer.name }}">Dar acceso</button></form>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
+{% include "includes/pages.html" %}
 {% else %}
 <p class="empty">Todavía no hay clientes.</p>
 {% endif %}

@@ -1,15 +1,18 @@
 """Reglas de venta. Venta, líneas, existencias y auditoría se confirman juntas o no se confirman."""
 
+import secrets
 from decimal import Decimal
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.utils import timezone
 from django.utils.formats import number_format
 
 from apps.accounts.access import authorize
 from apps.audit.services import record
 from apps.catalog.models import Product
 from apps.core.db import save_unique
+from apps.core.encryption import blind_index
 from apps.customers.models import Customer
 from apps.inventory.models import StockMovement
 from apps.inventory.services import apply_change, lock_stocks
@@ -18,6 +21,8 @@ from .models import Sale, SaleLine, SaleVoid
 from .pricing import quote
 
 MAX_LINES = 100
+# Sin caracteres que se confundan al leerlos o dictarlos, como 0 y O.
+REFERENCE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ"
 REUSED_KEY = "Este formulario ya se usó para otra venta. Abre una venta nueva."
 
 
@@ -26,6 +31,18 @@ def visible_sales(user):
     if user.can("sales.view_all"):
         return Sale.objects.all()
     return Sale.objects.filter(cashier=user) if user.can("sales.view_own") else Sale.objects.none()
+
+
+def _transfer_reference(payment_method: str) -> dict:
+    """Número único e impredecible. Ni quien cobra ni quien compra pueden elegirlo."""
+    if payment_method != Sale.Payment.TRANSFER:
+        return {}
+    code = "".join(secrets.choice(REFERENCE_ALPHABET) for _ in range(10))
+    number = f"TRF-{timezone.localdate():%Y%m%d}-{code}"
+    return {
+        "transfer_number": number,
+        "transfer_index": blind_index("sales.transfer_number", number),
+    }
 
 
 def _validate(actor, quantities: dict, discount_rate: Decimal) -> None:
@@ -42,7 +59,7 @@ def _validate(actor, quantities: dict, discount_rate: Decimal) -> None:
 
 
 def _previous(
-    actor, request_key, quantities, discount_rate, transfer_number, customer
+    actor, request_key, quantities, discount_rate, payment_method, customer
 ) -> Sale | None:
     sale = Sale.objects.filter(cashier=actor, request_key=request_key).first()
     if sale is None:
@@ -50,7 +67,7 @@ def _previous(
     if (
         dict(sale.lines.values_list("product_id", "quantity")) != quantities
         or sale.discount_rate != discount_rate
-        or sale.transfer_number != transfer_number
+        or sale.payment_method != payment_method
         or sale.customer_id != (customer.pk if customer else None)
     ):
         raise ValidationError(REUSED_KEY)
@@ -65,7 +82,7 @@ def register_sale(
     discount_rate,
     expected_total,
     request_key,
-    transfer_number: str | None = None,
+    payment_method: str = Sale.Payment.CASH,
     customer: Customer | None = None,
 ) -> Sale:
     """Registra una venta de {id de producto: cantidad}.
@@ -74,10 +91,16 @@ def register_sale(
     importe calculado aquí; nunca se guarda.
     """
     authorize(actor, "sales.create")
-    transfer_number = transfer_number or None
+    if payment_method not in Sale.Payment.values:
+        raise ValidationError("Elige un medio de pago válido.")
+    if (
+        customer is not None
+        and not Customer.objects.filter(pk=customer.pk, verified_at__isnull=False).exists()
+    ):
+        raise ValidationError("El cliente no está verificado.")
     _validate(actor, quantities, discount_rate)
     stocks = lock_stocks(quantities)
-    previous = _previous(actor, request_key, quantities, discount_rate, transfer_number, customer)
+    previous = _previous(actor, request_key, quantities, discount_rate, payment_method, customer)
     if previous is not None:
         return previous
 
@@ -105,7 +128,8 @@ def register_sale(
         discount=amounts.discount,
         tax=amounts.tax,
         total=amounts.total,
-        transfer_number=transfer_number,
+        payment_method=payment_method,
+        **_transfer_reference(payment_method),
         request_key=request_key,
     )
     save_unique(sale, REUSED_KEY, force_insert=True)
@@ -138,6 +162,7 @@ def register_sale(
         resource=sale,
         total=str(sale.total),
         discount_rate=str(discount_rate),
+        payment=sale.get_payment_method_display(),
         products=len(stocks),
     )
     return sale

@@ -80,7 +80,12 @@ def test_full_sale_through_the_form(cashier, cashier_client, make_product):
     assert (movement.kind, movement.delta, movement.sale) == ("sale", -3, sale)
     event = AuditEvent.objects.get(action="sales.created")
     assert (event.actor, event.resource_id) == (cashier, str(sale.pk))
-    assert event.details == {"total": "14.10", "discount_rate": "5", "products": 1}
+    assert event.details == {
+        "total": "14.10",
+        "discount_rate": "5",
+        "payment": "Efectivo",
+        "products": 1,
+    }
 
 
 def test_search(cashier_client, make_product):

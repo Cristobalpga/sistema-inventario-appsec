@@ -9,7 +9,7 @@ erDiagram
   USER ||--o{ SESSION : "abre"
   CUSTOMER ||--o{ CARD : "tiene"
   CUSTOMER |o--o{ SALE : "compra"
-  USER ||--o| CUSTOMER : "accede como"
+  USER |o--o| CUSTOMER : "accede como"
   CATEGORY ||--o{ PRODUCT : "clasifica"
   PRODUCT ||--|| STOCK : "tiene saldo"
   PRODUCT ||--o{ STOCK_MOVEMENT : "registra"
@@ -32,7 +32,7 @@ erDiagram
 - **Importes:** `NUMERIC`, nunca coma flotante; precios mayores o iguales a cero.
 - **SKU:** único sin distinguir mayúsculas, incluso si el producto está inactivo.
 - **Líneas de venta:** guardan nombre, precio e impuesto del momento de la venta.
-- **Datos sensibles:** tarjetas, cédula, teléfono, dirección y número de transferencia se guardan cifrados. Una venta puede tener un cliente, y un cliente, una cuenta para entrar al portal.
+- **Datos sensibles:** tarjetas, cédula, teléfono, dirección y número de transferencia se guardan cifrados. La cédula y el número de transferencia tienen además un índice con clave, para buscarlos o exigir que sean únicos. Una venta puede tener un cliente, y un cliente, una cuenta para entrar al portal.
 - **Movimientos:** no se editan; un error se corrige con otro movimiento.
 - **Anulación:** única por venta; repone existencias y conserva la venta original.
 - **Borrado:** usuarios, productos y ventas no se eliminan físicamente.

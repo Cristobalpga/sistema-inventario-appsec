@@ -18,6 +18,10 @@ def _rate(label):
 class Sale(models.Model):
     """Venta confirmada. Solo inserción: anularla añade un SaleVoid, no la modifica."""
 
+    class Payment(models.TextChoices):
+        CASH = "cash", "Efectivo"
+        TRANSFER = "transfer", "Transferencia"
+
     # La clave es el número visible de la venta; en las URL se usa el identificador público.
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     cashier = models.ForeignKey(
@@ -33,8 +37,13 @@ class Sale(models.Model):
     discount = _amount("descuento")
     tax = _amount("impuesto")
     total = _amount("total")
-    # NULL si no se pagó por transferencia: así esas ventas no dependen de la clave de cifrado.
+    payment_method = models.CharField(
+        "medio de pago", max_length=10, choices=Payment, default=Payment.CASH
+    )
+    # Lo genera el servidor al registrar la venta; nadie lo escribe. NULL si se pagó en efectivo.
     transfer_number = EncryptedTextField("número de transferencia", null=True)
+    # NULL en los números anteriores, que se escribían a mano y podían repetirse.
+    transfer_index = models.CharField(max_length=64, null=True, unique=True)  # noqa: DJ001
     # Identifica el formulario: repetir el envío no repite la venta.
     request_key = models.UUIDField()
 
@@ -50,6 +59,11 @@ class Sale(models.Model):
             models.CheckConstraint(
                 condition=Q(total=F("subtotal") - F("discount") + F("tax")),
                 name="sale_total_consistent",
+            ),
+            models.CheckConstraint(
+                condition=Q(payment_method="cash", transfer_number__isnull=True)
+                | Q(payment_method="transfer", transfer_number__isnull=False),
+                name="sale_payment_consistent",
             ),
         ]
 

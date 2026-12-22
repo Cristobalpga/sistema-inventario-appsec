@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Mi actividad{% endblock %}
+{% block content %}
+<h1>Mi actividad</h1>
+<p>Últimos accesos y cambios en tu cuenta. Si ves algo que no hiciste, <a href="{% url 'change-password' %}">cambia tu contraseña</a>: se cerrarán tus otras sesiones.</p>
+{% if events %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Fecha</th><th>Actividad</th><th>Resultado</th><th>Dirección IP</th></tr></thead>
+  <tbody>
+  {% for event in events %}
+    <tr>
+      <td class="code">{{ event.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+      <td>{{ event.label }}</td>
+      <td><span class="tag{% if event.outcome == "success" %} ok{% endif %}">{{ event.get_outcome_display }}</span></td>
+      <td class="code">{{ event.ip_address|default:"—" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Todavía no hay actividad.</p>
+{% endif %}
+{% endblock %}
