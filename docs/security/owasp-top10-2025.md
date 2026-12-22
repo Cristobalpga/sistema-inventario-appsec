@@ -10,7 +10,7 @@ Fecha: 2026-12-22. La hizo la misma herramienta de IA que escribió el código, 
 | A04 Fallos criptográficos | Argon2id, TLS, códigos guardados como huella, datos sensibles con AES-256-GCM y respaldos con AES-256 | `test_sessions.py`, SEC-15, OPS-01 | Sin hallazgos abiertos |
 | A05 Inyección | ORM y consultas parametrizadas, escape automático, CSP y neutralización de fórmulas en CSV | SEC-05, SEC-06 y `tests/e2e/test_browser_security.py` | Sin hallazgos abiertos |
 | A06 Diseño inseguro | STRIDE, segregación de funciones, importes calculados en el servidor y límites de reportes | SEC-04, SEC-12, INT-01 e INT-02 | Corregido: los reportes podían detener las cajas |
-| A07 Fallos de autenticación | Bloqueo por intentos, respuesta uniforme, rotación y revocación de sesiones | SEC-01, 02, 11 y 13 | Corregidos dos hallazgos. Sin MFA: riesgo aceptado |
+| A07 Fallos de autenticación | Bloqueo por intentos, respuesta uniforme, sesión única, caducidad, rotación y revocación | SEC-01, 02, 11, 13 y 19 | Corregidos dos hallazgos. Sin MFA: riesgo aceptado |
 | A08 Integridad | Tablas de solo inserción; se publican exactamente las imágenes analizadas; sin deserialización insegura | Pruebas de privilegios en PostgreSQL | Sin hallazgos abiertos. Las imágenes no se firman |
 | A09 Registro y alertas | Auditoría en la misma transacción, sin secretos | SEC-14 y `test_admin_home_warns_about_recent_failures` | Mejorado: la portada del Administrador avisa de fallos y accesos denegados. No hay alertas externas |
 | A10 Condiciones excepcionales | Errores sin detalles internos y reversión completa | SEC-13 y `test_a_busy_database_answers_503_and_saves_nothing` | Corregido: un bloqueo prolongado terminaba en error 500 |

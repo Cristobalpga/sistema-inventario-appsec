@@ -12,7 +12,7 @@ from apps.accounts import services as accounts
 from apps.accounts.models import Role, RolePermission, User
 from apps.audit.models import AuditEvent
 from apps.customers import services
-from apps.customers.models import Customer
+from apps.customers.models import Card, Customer
 from apps.sales.models import Sale
 from conftest import PASSWORD, expected_total, shown_code
 
@@ -266,3 +266,100 @@ def test_activity_only_shows_own_events(make_user, make_customer, sign_in):
     sign_in(other.user)
     events = sign_in(mine.user).get("/mi-actividad/").context["events"]
     assert [event.action for event in events] == ["auth.login", "auth.login_failed"]
+
+
+CARD = {"number": "5555 5555 5555 4444", "holder": "Rosa Prueba", "expiry": "12/90"}
+
+
+@pytest.fixture
+def card_owner(make_user, make_customer, sign_in):
+    customer = make_customer(make_user("cliente"))
+    return customer, sign_in(customer.user)
+
+
+def test_sec_20_customer_manages_own_cards(card_owner):
+    customer, client = card_owner
+    data = CARD | {"current_password": PASSWORD, "brand": "Falsa", "last_four": "0000"}
+    assert client.post("/mis-tarjetas/nueva/", data).status_code == 302
+    card = next(c for c in customer.cards.all() if c.holder == "Rosa Prueba")
+    assert (card.number, card.brand, card.last_four) == ("5555555555554444", "Mastercard", "4444")
+    # La misma tarjeta no se guarda dos veces.
+    assert client.post("/mis-tarjetas/nueva/", data).status_code == 400
+
+    url = f"/mis-tarjetas/{card.pk}/editar/"
+    assert "5555555555554444" not in client.get(url).content.decode()
+    changes = {"number": "", "holder": "Rosa P.", "expiry": "01/91", "current_password": PASSWORD}
+    assert client.post(url, changes).status_code == 302
+    card.refresh_from_db()
+    assert (card.number, card.holder, card.expiry) == ("5555555555554444", "Rosa P.", "01/91")
+    assert client.post(url, changes | {"number": "4111111111111111"}).status_code == 400
+    assert client.post(url, changes | {"number": "378282246310005"}).status_code == 302
+    card.refresh_from_db()
+    assert (card.brand, card.last_four) == ("American Express", "0005")
+
+    url = f"/mis-tarjetas/{card.pk}/eliminar/"
+    assert client.get(url).status_code == 200
+    assert client.post(url, {"current_password": "x"}).status_code == 400
+    assert customer.cards.count() == 2
+    assert client.post(url, {"current_password": PASSWORD}).status_code == 302
+    assert not Card.objects.filter(pk=card.pk).exists()
+
+    events = AuditEvent.objects.filter(action__startswith="customers.card_")
+    assert events.count() == 4
+    details = str(list(events.values_list("details", flat=True)))
+    for private in ("5555", "4444", "378282", "0005", "Rosa"):
+        assert private not in details
+    assert "Tarjeta eliminada" in client.get("/mi-actividad/").content.decode()
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"number": "5555555555554445"},
+        {"number": "1234567812345678"},
+        {"number": "\u0664" + "\u0661" * 15},
+        {"number": "<script>"},
+        {"number": ""},
+        {"expiry": "13/90"},
+        {"expiry": "01/20"},
+        {"expiry": "2090"},
+        {"holder": ""},
+        {"current_password": "incorrecta"},
+    ],
+)
+def test_sec_20_invalid_card_is_rejected_and_never_echoed(card_owner, change):
+    customer, client = card_owner
+    data = CARD | {"current_password": PASSWORD} | change
+    response = client.post("/mis-tarjetas/nueva/", data)
+    assert response.status_code == 400
+    if data["number"]:
+        assert data["number"] not in response.content.decode()
+    assert customer.cards.count() == 1
+
+
+def test_sec_20_other_customers_cards_are_out_of_reach(card_owner, make_user, make_customer):
+    customer, client = card_owner
+    foreign = make_customer(make_user("cliente", username="otro.cliente")).cards.get()
+    data = CARD | {"current_password": PASSWORD}
+    for action in ("editar", "eliminar"):
+        url = f"/mis-tarjetas/{foreign.pk}/{action}/"
+        assert client.get(url).status_code == 404
+        assert client.post(url, data).status_code == 404
+    # El servicio lo comprueba otra vez, por si una vista lo olvidara.
+    with pytest.raises(ValidationError):
+        services.update_card(customer.user, foreign.pk, **CARD)
+    with pytest.raises(ValidationError):
+        services.delete_card(customer.user, foreign.pk)
+    assert Card.objects.get(pk=foreign.pk).holder == foreign.holder
+
+
+def test_cards_are_limited_and_cannot_move_to_another_customer(card_owner, make_customer):
+    customer, client = card_owner
+    for number in ("5555555555554444", "378282246310005", "6011111111111117", "4012888888881881"):
+        services.add_card(customer.user, **CARD | {"number": number})
+    data = CARD | {"number": "5105105105105100", "current_password": PASSWORD}
+    assert client.post("/mis-tarjetas/nueva/", data).status_code == 400
+    assert "Agregar tarjeta" not in client.get("/mis-datos/").content.decode()
+    other = make_customer()
+    with pytest.raises(ProgrammingError), transaction.atomic():
+        customer.cards.update(customer=other)

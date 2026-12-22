@@ -8,9 +8,12 @@ from apps.accounts.services import create_customer_account, register_customer_ac
 from apps.audit.services import record
 from apps.core.db import save_unique
 
-from .models import Customer
+from .cards import brand_of, clean_expiry, clean_number
+from .models import Card, Customer
 from .national_id import national_id_index
 
+MAX_CARDS = 5
+CARD_GONE = "Esa tarjeta ya no existe."
 USERNAME_TAKEN = "Ese usuario no está disponible. Prueba con otro."
 ALREADY_VERIFIED = "Ya hay un cliente verificado con esa cédula. Revisa cuál es el correcto."
 
@@ -85,3 +88,57 @@ def update_contact(actor, *, phone, address) -> None:
     customer.save(update_fields=changed)
     # Se registra qué cambió, no los valores: son datos personales.
     record("customers.contact_changed", actor=actor, resource=customer, fields=changed)
+
+
+def _own_cards(actor) -> tuple[Customer, list[Card]]:
+    """Bloquea la ficha de quien actúa: dos envíos a la vez no pueden duplicar una tarjeta."""
+    authorize(actor, "portal.update")
+    customer = Customer.objects.select_for_update().get(user=actor)
+    return customer, list(customer.cards.all())
+
+
+def _set_number(card: Card, number: str, others: list[Card]) -> None:
+    number = clean_number(number)
+    if any(other.number == number for other in others):
+        raise ValidationError("Ya tienes guardada esa tarjeta.")
+    card.number, card.last_four, card.brand = number, number[-4:], brand_of(number)
+
+
+@transaction.atomic
+def add_card(actor, *, number, holder, expiry) -> Card:
+    customer, cards = _own_cards(actor)
+    if len(cards) >= MAX_CARDS:
+        raise ValidationError(f"Puedes guardar {MAX_CARDS} tarjetas como máximo.")
+    card = Card(customer=customer, holder=holder, expiry=clean_expiry(expiry))
+    _set_number(card, number, cards)
+    card.save(force_insert=True)
+    # Ni el número ni sus últimos dígitos van a la auditoría.
+    record("customers.card_added", actor=actor, resource=card)
+    return card
+
+
+@transaction.atomic
+def update_card(actor, card_id, *, number, holder, expiry) -> None:
+    """Un número vacío conserva el actual."""
+    _, cards = _own_cards(actor)
+    card = next((card for card in cards if card.pk == card_id), None)
+    if card is None:
+        raise ValidationError(CARD_GONE)
+    card.holder, card.expiry = holder, clean_expiry(expiry)
+    fields = ["holder", "expiry"]
+    if number:
+        _set_number(card, number, [other for other in cards if other.pk != card_id])
+        fields += ["number", "last_four", "brand"]
+    card.save(update_fields=fields)
+    record("customers.card_updated", actor=actor, resource=card, number_changed=bool(number))
+
+
+@transaction.atomic
+def delete_card(actor, card_id) -> None:
+    """Borrado real, no una marca: una tarjeta que ya no se usa no debe conservarse."""
+    _, cards = _own_cards(actor)
+    card = next((card for card in cards if card.pk == card_id), None)
+    if card is None:
+        raise ValidationError(CARD_GONE)
+    record("customers.card_deleted", actor=actor, resource=card)
+    card.delete()

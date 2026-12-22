@@ -131,16 +131,30 @@ No incluyo Redis, Celery, JWT, SPA ni microservicios: ningún requisito los just
 | Los clientes usan el mismo inicio de sesión que el personal | Un solo punto que proteger, con el mismo bloqueo, contraseñas y sesiones |
 | El rol Cliente es fijo, con un único permiso, y ninguna cuenta puede entrar o salir de él | Un error de configuración no puede dar a un cliente acceso interno |
 | Las páginas parten de la cuenta que inició sesión y no reciben el identificador del cliente | No hay un ID de cliente que se pueda cambiar por otro |
-| La cédula y la tarjeta se muestran enmascaradas, y solo se editan teléfono y dirección, con la contraseña | Limita lo que consigue quien robe una sesión |
+| La cédula y la tarjeta se muestran enmascaradas, y todo cambio en los datos propios exige la contraseña | Limita lo que consigue quien robe una sesión |
 | Un cliente nuevo crea su cuenta; a uno que ya existía, el Administrador le entrega un código de un solo uso | Nadie más conoce la contraseña |
 | La cuenta registrada queda sin verificar hasta que el Administrador comprueba la cédula en persona | Si no, bastaría registrarse con la cédula de otro para ver sus compras |
 | Una cédula repetida no se rechaza ni se avisa; solo es única entre clientes verificados | No revela quién es cliente ni permite reservar la cédula de otra persona |
 | Diez altas o intentos por hora y dirección IP, además del límite de Nginx | Frena altas masivas y la búsqueda de usuarios existentes |
 | Quien cobra escribe la cédula y solo ve el nombre y la inicial del apellido | Lo justo para confirmar que es la persona correcta |
 | La cédula se busca con un índice HMAC-SHA-256 | Está cifrada y cada cifrado es distinto. Una huella sin clave se podría averiguar probando todas las cédulas |
+| El cliente agrega, edita y elimina sus tarjetas, hasta cinco; la marca se deduce del número | Menos datos que escribir y que falsear |
+| Al editar, el número guardado no se muestra; si se deja vacío, se conserva | El número completo nunca vuelve al navegador |
+| Eliminar una tarjeta borra la fila, a diferencia del resto del sistema | Conservar un dato de pago sin uso solo añade riesgo. La auditoría guarda que se borró, no el número |
 | La cuenta de la aplicación no puede modificar el nombre ni la cédula de un cliente | Mínimo privilegio en la base de datos |
 
 Referencias consultadas: [seguridad de la lógica de negocio, de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html), e idempotencia en [Square](https://developer.squareup.com/docs/working-with-apis/idempotency) y [Adyen](https://docs.adyen.com/development-resources/api-idempotency).
+
+## Sesiones, credenciales y análisis estático
+
+| Decisión | Motivo |
+|---|---|
+| Un acceso nuevo cierra la sesión anterior, en lugar de rechazarse | Rechazarlo dejaría sin entrar 15 minutos a quien cerró el navegador sin salir |
+| La inactividad pasa de 30 a 15 minutos | El sistema muestra datos personales y de pago, y las cajas son equipos compartidos |
+| La pantalla sin uso se sustituye por un archivo estático | Sin JavaScript, y recargar una página de la aplicación mantendría viva la sesión |
+| Las contraseñas de desarrollo se generan en `.env.dev`, y la de las pruebas en cada ejecución | No queda ninguna credencial escrita en el código |
+| SAST en `pipeline.yml`, separado y reutilizado por `ci.yml` | Se puede lanzar solo, y sigue siendo obligatorio para publicar |
+| Reglas de Semgrep fijadas a una revisión de su repositorio | El resultado es reproducible y el análisis se ejecuta sin red |
 
 ## Decisiones de la interfaz
 

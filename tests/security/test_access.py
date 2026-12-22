@@ -59,6 +59,7 @@ def url_of(entry, account, product, adjustment, sale):
         "adjustment_id": adjustment.pk,
         "sale_id": sale.public_id,
         "customer_id": sale.customer_id,
+        "card_id": sale.customer.cards.get().pk,
     }
     names = entry.pattern.converters
     return reverse(entry.name, kwargs={name: values[name] for name in names})

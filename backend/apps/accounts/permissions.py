@@ -52,7 +52,7 @@ ADMIN_PERMISSIONS = frozenset(ADMIN_ONLY) | (
 # Solo para cuentas de clientes. El personal no puede recibirlo, ni un cliente otro permiso.
 CUSTOMER_ONLY = {
     "portal.view": "Consultar sus propias compras y datos",
-    "portal.update": "Editar su teléfono y su dirección",
+    "portal.update": "Editar su contacto y sus tarjetas",
 }
 
 # Roles que no se editan ni leen sus permisos de la base.

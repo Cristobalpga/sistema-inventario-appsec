@@ -4,13 +4,13 @@ from django.conf import settings
 from django.contrib.auth import logout
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import redirect
 
 from apps.audit.services import Outcome, record
 
 from . import access
 
 STARTED_AT = "started_at"
+INACTIVE_PAGE = "/static/sesion-inactiva.html"
 
 
 class SessionLifetimeMiddleware:
@@ -25,7 +25,14 @@ class SessionLifetimeMiddleware:
             if time.time() - started > settings.SESSION_ABSOLUTE_AGE:
                 record("auth.session_expired", actor=request.user, resource=request.user)
                 logout(request)
-        return self.get_response(request)
+        response = self.get_response(request)
+        if request.user.is_authenticated and response.get("Content-Type", "").startswith(
+            "text/html"
+        ):
+            # Una pantalla olvidada no sigue mostrando datos. El destino es un archivo estático:
+            # si fuera una página de la aplicación, recargarla mantendría viva la sesión.
+            response["Refresh"] = f"{settings.SESSION_COOKIE_AGE}; url={INACTIVE_PAGE}"
+        return response
 
 
 class AccessMiddleware:
@@ -42,9 +49,13 @@ class AccessMiddleware:
         if required == access.PUBLIC:
             return None
         if not request.user.is_authenticated:
-            if request.method == "GET":
-                return redirect_to_login(request.get_full_path())
-            return redirect(settings.LOGIN_URL)
+            # Trae una cookie que ya no vale: caducó o la sesión se abrió en otro equipo.
+            ended = settings.SESSION_COOKIE_NAME in request.COOKIES
+            target = request.get_full_path() if request.method == "GET" else "/"
+            response = redirect_to_login(target)
+            if ended:
+                response["Location"] += "&sesion=terminada"
+            return response
         if required == access.AUTHENTICATED:
             return None
         if required is None or not request.user.can(required):

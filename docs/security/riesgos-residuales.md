@@ -3,6 +3,7 @@
 - Quien administre el servidor o la base de datos podría alterar la auditoría. En producción conviene copiarla a un sistema externo.
 - Una sola instancia no ofrece alta disponibilidad.
 - Las salidas manuales no requieren aprobación; se controlan con motivo obligatorio y reportes.
+- Con una sola sesión por cuenta, quien conozca la contraseña puede expulsar a la persona legítima al entrar. Ella lo nota de inmediato y queda en la auditoría.
 - Sin MFA, una contraseña robada mediante phishing permite entrar.
 - La sesión de Django guarda su identificador en la base de datos; quien pueda leer esa tabla podría suplantar sesiones activas. Los respaldos no la incluyen.
 - En local, Docker puede presentar todas las conexiones con la IP de su puerta de enlace, y el límite de tasa se comparte entre todos los clientes. En producción hay que comprobar que Nginx recibe la IP real.
@@ -25,4 +26,6 @@
 - El número de transferencia identifica el pago dentro del sistema, pero no demuestra que el dinero llegó al banco. Hay que conciliarlo con el extracto.
 - El registro avisa si un usuario ya existe, y eso permite averiguar algunos. Lo frenan los límites por IP; no hay CAPTCHA ni verificación por correo.
 - La verificación de identidad depende de que el Administrador compruebe de verdad la cédula y el usuario.
+- Una tarjeta borrada sigue en los respaldos anteriores, cifrada, hasta que se eliminen.
+- La validación de una tarjeta detecta errores al teclear, no que exista ni que sea de quien la registra.
 - El módulo de clientes no se ha evaluado contra PCI DSS. No debe usarse con tarjetas reales: para eso conviene una pasarela de pago que guarde los datos.

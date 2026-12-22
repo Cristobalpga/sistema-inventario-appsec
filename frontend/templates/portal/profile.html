@@ -25,9 +25,11 @@
       <dt>Titular</dt><dd>{{ card.holder }}</dd>
       <dt>Vence</dt><dd>{{ card.expiry }}</dd>
     </dl>
+    <p><a href="{% url 'card-edit' card.pk %}" aria-label="Editar la tarjeta {{ card.last_four }}">Editar</a> · <a href="{% url 'card-delete' card.pk %}" aria-label="Eliminar la tarjeta {{ card.last_four }}">Eliminar</a></p>
     {% empty %}
     <p>No hay tarjetas guardadas.</p>
     {% endfor %}
+    {% if can_add_card %}<p><a class="button" href="{% url 'card-create' %}">Agregar tarjeta</a></p>{% endif %}
     <p class="helptext">Por seguridad, nunca se muestra el número completo.</p>
   </section>
 </div>

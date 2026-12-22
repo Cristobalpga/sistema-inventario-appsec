@@ -82,7 +82,11 @@ python -m pip install --upgrade pip
 python -m pip install -r Requirements.txt
 ```
 
-Inicia una base de datos desechable. Sus datos se pierden al detenerla:
+Crea contraseñas aleatorias para desarrollo e inicia una base de datos desechable. Sus datos se pierden al detenerla:
+
+```bash
+python deploy/scripts/init_env.py --dev
+```
 
 ```bash
 docker compose -f docker-compose.dev.yml up -d --wait
@@ -181,7 +185,7 @@ docker compose up -d --wait
 
 ## Pipeline
 
-[`ci.yml`](.github/workflows/ci.yml) se ejecuta en cada pull request, en `main`, en las etiquetas `v*` y cada semana. Si todo pasa en `main` o en una etiqueta, publica las imágenes en GHCR. Los informes de Trivy y ZAP quedan como artefactos de la ejecución.
+[`ci.yml`](.github/workflows/ci.yml) se ejecuta en cada pull request, en `main`, en las etiquetas `v*` y cada semana. Si todo pasa en `main` o en una etiqueta, publica las imágenes en GHCR. El análisis estático (SAST) está en [`pipeline.yml`](.github/workflows/pipeline.yml): Bandit, Semgrep y Gitleaks. `ci.yml` lo ejecuta siempre; también se puede lanzar a mano en **Actions > SAST > Run workflow**. Los informes de Trivy y ZAP quedan como artefactos de la ejecución.
 
 ## Estructura
 

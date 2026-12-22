@@ -17,8 +17,6 @@ concurrency:
 
 env:
   TRIVY: aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
-  SEMGREP: semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
-  GITLEAKS: zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
   ZAP: ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
 
 jobs:
@@ -34,6 +32,7 @@ jobs:
       - run: pip install --require-hashes -r Requirements.txt
       - run: ruff check . && ruff format --check .
       - run: playwright install --with-deps chromium
+      - run: python deploy/scripts/init_env.py --dev
       - run: docker compose -f docker-compose.dev.yml up -d --wait
       - run: python backend/manage.py makemigrations --check --dry-run
       - name: Pruebas, con 85 % de cobertura global como mínimo
@@ -41,24 +40,21 @@ jobs:
       - name: Cobertura de ramas de los módulos críticos
         run: python deploy/scripts/coverage_gate.py
 
-  analysis:
-    name: Código, secretos y dependencias
+  sast:
+    name: SAST
+    uses: ./.github/workflows/pipeline.yml
+
+  dependencies:
+    name: Dependencias
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false, fetch-depth: 0 }
+        with: { persist-credentials: false }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.13", cache: pip, cache-dependency-path: Requirements.txt }
       - run: pip install --require-hashes -r Requirements.txt
-      - run: bandit -q -c pyproject.toml -r backend deploy/scripts
       - run: pip-audit --disable-pip --require-hashes -r Requirements.txt
-      - name: Semgrep
-        run: |
-          docker run --rm -v "$PWD:/src:ro" -w /src "$SEMGREP" semgrep scan \
-            --metrics=off --error --severity ERROR --config p/python --config p/django
-      - name: Gitleaks, en todo el historial
-        run: docker run --rm --network none -v "$PWD:/repo:ro" "$GITLEAKS" git /repo --no-banner --redact
 
   image:
     name: Imágenes, despliegue y DAST
@@ -123,7 +119,7 @@ jobs:
   publish:
     name: Publicar en GHCR
     if: github.event_name == 'push'
-    needs: [tests, analysis, image]
+    needs: [tests, sast, dependencies, image]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

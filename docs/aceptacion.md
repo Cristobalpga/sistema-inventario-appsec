@@ -7,16 +7,16 @@ Estado al 2026-12-22. Los detalles están en los [resultados de pruebas](testing
 | 1 | Iniciar y cerrar sesión | Cumplido | `test_sessions.py` y pruebas de navegador |
 | 2 | Roles y matriz de permisos | Cumplido | [RBAC](security/rbac.md) |
 | 3 | Permisos validados en el backend | Cumplido | Cada ruta contra cada rol en `test_access.py` |
-| 4 | Autorización por objeto e IDOR | Cumplido | SEC-08 y SEC-09 |
+| 4 | Autorización por objeto e IDOR | Cumplido | SEC-08, 09, 16 y 20 |
 | 5 | Argon2id | Cumplido | `test_password_is_stored_with_argon2id` |
-| 6 | Sesiones y CSRF | Cumplido | SEC-02 y SEC-03 |
+| 6 | Sesiones y CSRF | Cumplido | SEC-02, 03 y 19 |
 | 7 | Entradas validadas y consultas seguras | Cumplido | SEC-04, 05 y 06 |
 | 8 | Ventas e inventario transaccionales | Cumplido | INT-01, INT-02 y pruebas de concurrencia |
 | 9 | Sin secretos en repositorio ni registros | Cumplido | Gitleaks en todo el historial y SEC-14 |
-| 10 | DFD y STRIDE | Cumplido | [DFD](diagrams/dfd.mmd) y [24 amenazas](threat-model/stride-matrix.md) |
+| 10 | DFD y STRIDE | Cumplido | [DFD](diagrams/dfd.mmd) y [26 amenazas](threat-model/stride-matrix.md) |
 | 11 | Riesgos OWASP documentados y probados | Cumplido | [Revisión OWASP](security/owasp-top10-2025.md) |
-| 12 | Pruebas ejecutadas y documentadas | Cumplido | 380 pruebas aprobadas |
-| 13 | Pipeline configurado y verificable | **Pendiente** | Configurado en `.github/workflows/ci.yml`; falta su primera ejecución en GitHub |
+| 12 | Pruebas ejecutadas y documentadas | Cumplido | 399 pruebas aprobadas |
+| 13 | Pipeline configurado y verificable | **Pendiente** | Configurado en `ci.yml` y `pipeline.yml`; el SAST se ejecutó en local; falta su primera ejecución en GitHub |
 | 14 | Arranque con Docker Compose | Cumplido | `smoke.py`, 7 de 7 |
 | 15 | Instalación limpia siguiendo el README | Cumplido en Linux | Clon limpio de la fase 4e. La persona responsable la instaló también en Windows. Sin probar en macOS |
 | 16 | `Requirements.txt` con versiones controladas | Cumplido | Versiones y hashes fijos |

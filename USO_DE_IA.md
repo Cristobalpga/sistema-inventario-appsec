@@ -34,6 +34,7 @@ Estas correcciones las hizo la propia herramienta al revisar o probar su trabajo
 | `.gitignore` | La regla `reports/`, para informes generados, ocultaba también el módulo de reportes. Todo pasaba en el equipo de trabajo, pero faltaba en el commit | La regla se limitó a la raíz | Lo que cuenta es lo que hay en el repositorio; por eso se prueba desde un clon limpio |
 | Reporte «Más vendidos» | Repetía la consulta más costosa para paginar. Funcionaba, pero con un año de datos rozaba el tiempo límite | Se lee una sola vez; se midió antes y después | Las pruebas con pocos datos no revelan problemas de rendimiento |
 | Capacidad de los reportes | El límite por IP de la fase 4e parecía suficiente, pero 20 reportes a la vez hacían esperar 18 s a la caja | Límite de reportes simultáneos y más hilos; medido de nuevo en 0,1 s | La prueba anterior comprobó que las ventas respondían, no cuánto tardaban |
+| Paso de Semgrep en `ci.yml` | Nunca se había ejecutado y habría fallado por cuatro falsos positivos | Se ejecutó, se revisaron los hallazgos y se movió a `pipeline.yml` | Un control sin ejecutar no es una prueba |
 | Cambio de contraseña | No anulaba los códigos de restablecimiento pendientes | Se anulan; prueba de regresión | Quien tuviera un código podía deshacer el cambio |
 | Configuración de Ruff | No reconocía `backend/` como código propio y ordenaba mal las importaciones | Se declaró la ruta en `pyproject.toml` | Un aviso falso habitual acaba por ignorarse |
 

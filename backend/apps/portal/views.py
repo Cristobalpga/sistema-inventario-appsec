@@ -21,12 +21,18 @@ from apps.audit.services import Outcome, record
 from apps.core.context import current_ip
 from apps.core.http import PAGE_SIZE, form_status, form_view
 from apps.customers import services
-from apps.customers.forms import ContactForm, RegistrationForm
-from apps.customers.models import Customer
+from apps.customers.forms import CardForm, ConfirmPasswordForm, ContactForm, RegistrationForm
+from apps.customers.models import Card, Customer
 from apps.sales.models import Sale
 
 REGISTRATIONS_PER_HOUR = 10
 RECENT_ACTIVITY = 20
+OWN_CHANGES = [
+    "customers.contact_changed",
+    "customers.card_added",
+    "customers.card_updated",
+    "customers.card_deleted",
+]
 
 
 def _purchases(user):
@@ -94,8 +100,33 @@ def own_profile(request):
     # El número completo de la tarjeta no sale de la base de datos.
     cards = list(customer.cards.defer("number"))
     record("customers.own_data_viewed", actor=request.user, resource=customer)
-    context = {"customer": customer, "cards": cards, "verified": customer.verified_at}
+    context = {
+        "customer": customer,
+        "cards": cards,
+        "can_add_card": len(cards) < services.MAX_CARDS,
+        "verified": customer.verified_at,
+    }
     return render(request, "portal/profile.html", context)
+
+
+def _confirmed_change(request, form, save, *, template, context, success):
+    """Aplica un cambio en los datos propios si la contraseña es correcta."""
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        password = data.pop("current_password")
+        if confirm_password(request, password, action="auth.password_confirmation_failed"):
+            try:
+                save(data)
+            except ValidationError as error:
+                form.add_error(None, error.messages)
+            else:
+                messages.success(request, success)
+                return redirect("own-profile")
+        elif not request.user.is_authenticated:
+            return redirect("login")
+        else:
+            form.add_error("current_password", "La contraseña actual no es correcta.")
+    return render(request, template, {"form": form, **context}, status=form_status(form))
 
 
 @requires("portal.update")
@@ -104,25 +135,68 @@ def edit_contact(request):
     customer = get_object_or_404(Customer, user=request.user)
     initial = {"phone": customer.phone, "address": customer.address}
     form = ContactForm(request.POST or None, initial=initial)
-    if request.method == "POST" and form.is_valid():
-        data = form.cleaned_data
-        if confirm_password(
-            request, data["current_password"], action="auth.password_confirmation_failed"
-        ):
-            services.update_contact(request.user, phone=data["phone"], address=data["address"])
-            messages.success(request, "Datos guardados.")
-            return redirect("own-profile")
-        if not request.user.is_authenticated:
-            return redirect("login")
-        form.add_error("current_password", "La contraseña actual no es correcta.")
-    return render(request, "portal/contact_form.html", {"form": form}, status=form_status(form))
+    return _confirmed_change(
+        request,
+        form,
+        lambda data: services.update_contact(request.user, **data),
+        template="portal/contact_form.html",
+        context={},
+        success="Datos guardados.",
+    )
+
+
+def _own_card(user, card_id):
+    # Una tarjeta ajena responde igual que una inexistente. El número completo no se carga.
+    return get_object_or_404(Card.objects.defer("number"), pk=card_id, customer__user=user)
+
+
+@requires("portal.update")
+@form_view
+def card_create(request):
+    return _confirmed_change(
+        request,
+        CardForm(request.POST or None),
+        lambda data: services.add_card(request.user, **data),
+        template="portal/card_form.html",
+        context={"heading": "Agregar tarjeta"},
+        success="Tarjeta guardada.",
+    )
+
+
+@requires("portal.update")
+@form_view
+def card_edit(request, card_id):
+    card = _own_card(request.user, card_id)
+    initial = {"holder": card.holder, "expiry": card.expiry}
+    return _confirmed_change(
+        request,
+        CardForm(request.POST or None, initial=initial, editing=True),
+        lambda data: services.update_card(request.user, card.pk, **data),
+        template="portal/card_form.html",
+        context={"heading": "Editar tarjeta", "card": card},
+        success="Tarjeta guardada.",
+    )
+
+
+@requires("portal.update")
+@form_view
+def card_delete(request, card_id):
+    card = _own_card(request.user, card_id)
+    return _confirmed_change(
+        request,
+        ConfirmPasswordForm(request.POST or None),
+        lambda data: services.delete_card(request.user, card.pk),
+        template="portal/card_delete.html",
+        context={"card": card},
+        success="Tarjeta eliminada.",
+    )
 
 
 @requires("portal.view")
 @require_safe
 def activity(request):
     mine = Q(actor=request.user) | Q(resource_type="user", resource_id=str(request.user.pk))
-    relevant = Q(action__startswith="auth.") | Q(action="customers.contact_changed")
+    relevant = Q(action__startswith="auth.") | Q(action__in=OWN_CHANGES)
     events = list(AuditEvent.objects.filter(mine & relevant)[:RECENT_ACTIVITY])
     for event in events:
         event.label = ACTIONS[event.action]

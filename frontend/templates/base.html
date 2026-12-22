@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Inicio{% endblock %} · Inventario y ventas</title>
+  <title>{% block title %}Inicio{% endblock %} · Mi Empresa</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body class="{% if request.user.is_authenticated %}app{% else %}plain{% endif %}">
   <a class="skip" href="#contenido">Ir al contenido</a>
   {% if request.user.is_authenticated %}
   <header>
-    <p class="brand">Inventario y ventas</p>
+    <p class="brand">Mi Empresa</p>
     <nav aria-label="Principal">
       {% if request.user|can:"portal.view" %}{% nav_link "purchase-list" "Mis compras" "sale" %}
       {% nav_link "own-profile" "Mis datos" "customer" %}
@@ -34,7 +34,7 @@
     </div>
   </header>
   {% else %}
-  <p class="brand">Inventario y ventas</p>
+  <p class="brand">Mi Empresa</p>
   {% endif %}
   <main id="contenido">
     {% for message in messages %}<p class="notice {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}

@@ -1,17 +1,15 @@
 # Base de datos desechable para desarrollo y pruebas fuera de Docker.
 # Uso: docker compose -f docker-compose.dev.yml up -d --wait
-# Las contraseñas son públicas a propósito: solo escucha en 127.0.0.1 y vive en memoria.
+# Antes, una sola vez: python deploy/scripts/init_env.py --dev
 name: inventario-ventas-dev
 
 services:
   db:
     image: postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    # Contraseñas aleatorias de este equipo; el archivo no se sube al repositorio.
+    env_file: .env.dev
     environment:
       POSTGRES_DB: inventario
-      POSTGRES_PASSWORD: solo-desarrollo
-      DB_OWNER_PASSWORD: solo-desarrollo
-      DB_APP_PASSWORD: solo-desarrollo
-      DB_BACKUP_PASSWORD: solo-desarrollo
     ports: ["127.0.0.1:55432:5432"]
     volumes: ["./database/init:/docker-entrypoint-initdb.d:ro"]
     tmpfs: [/var/lib/postgresql]

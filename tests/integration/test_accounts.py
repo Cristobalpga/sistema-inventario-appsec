@@ -109,7 +109,7 @@ def test_role_can_lose_every_permission(admin_client):
 
 def test_change_own_password(make_user, sign_in):
     user = make_user()
-    client, other = sign_in(user), sign_in(user)
+    client = sign_in(user)
     form = {"new_password": NEW_PASSWORD, "confirmation": NEW_PASSWORD}
     wrong = client.post("/mi-cuenta/contrasena/", form | {"current_password": "no"})
     assert wrong.status_code == 400
@@ -118,7 +118,6 @@ def test_change_own_password(make_user, sign_in):
     assert done.status_code == 302
     assert client.session.session_key != old_key
     assert client.get("/").status_code == 200
-    assert other.get("/").status_code == 302
 
 
 @pytest.mark.parametrize("password", ["corta", "123456789012345", "contraseña", "ana.lopez2026"])

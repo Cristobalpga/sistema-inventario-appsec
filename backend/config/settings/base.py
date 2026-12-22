@@ -118,7 +118,7 @@ SILENCED_SYSTEM_CHECKS = ["axes.W002"]
 
 # Sesiones: en servidor, con caducidad por inactividad y caducidad absoluta.
 SESSION_ENGINE = "apps.accounts.session_store"
-SESSION_COOKIE_AGE = 30 * 60
+SESSION_COOKIE_AGE = 15 * 60
 SESSION_ABSOLUTE_AGE = 10 * 60 * 60
 SESSION_SAVE_EVERY_REQUEST = True
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True

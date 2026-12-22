@@ -6,9 +6,11 @@ Diseño aprobado el 2026-12-22.
 
 - Se guardan en PostgreSQL, lo que permite revocarlas de inmediato.
 - Cookie `__Host-` con `Secure`, `HttpOnly` y `SameSite=Strict`.
-- Expiran tras 30 minutos de inactividad o 10 horas en total.
+- Expiran tras 15 minutos de inactividad o 10 horas en total, y hay que volver a entrar.
+- Cada cuenta tiene una sola sesión: entrar en otro equipo cierra la anterior y queda en la auditoría.
+- Pasados 15 minutos sin uso, el navegador oculta la pantalla.
 - El ID cambia al autenticarse; salir elimina la sesión en el servidor.
-- Desactivar un usuario o cambiar su rol o contraseña revoca sus sesiones. Si el usuario cambia su propia contraseña, conserva solo la actual, con un ID nuevo.
+- Desactivar un usuario o cambiar su rol o contraseña revoca sus sesiones. Si el usuario cambia su propia contraseña, mantiene la actual, con un ID nuevo.
 
 **Contraseñas:** Argon2id, mínimo de 12 caracteres y rechazo de contraseñas comunes. Sin correo, el Administrador genera un código de un solo uso que expira en 30 minutos. También sirve para la primera contraseña de cada usuario, de modo que nadie más la conoce.
 
@@ -29,10 +31,11 @@ Diseño aprobado el 2026-12-22.
 | Cierre por defecto y permiso por ruta | `apps/accounts/access.py` y `AccessMiddleware` |
 | Reglas por objeto y segunda comprobación | `apps/accounts/services.py` |
 | Sesión asociada al usuario y revocación | `UserSession` y `session_store.py` |
+| Sesión única | `_start_session` en `apps/accounts/views.py` |
 | Duración absoluta | `SessionLifetimeMiddleware` |
 | Bloqueo tras 5 fallos durante 15 minutos, por usuario e IP | django-axes |
 | 10 envíos por minuto e IP, con ráfaga de 10, en formularios con contraseña o código | Nginx, zona `auth` |
-| Cierre de la sesión tras 5 contraseñas actuales erróneas al cambiarla | `apps/accounts/views.py` |
+| Cierre de la sesión tras 5 contraseñas actuales erróneas al cambiarla | `apps/accounts/confirmation.py` |
 | Registro de solo inserción | `apps/audit` y permisos de PostgreSQL |
 
 **Consulta y retención (fase 4e):** solo el Administrador consulta y exporta la auditoría. Cada exportación queda registrada con sus filtros y número de filas. `purge_audit` elimina lo anterior a 12 meses y deja constancia; la cuenta de la aplicación no puede ejecutarlo.

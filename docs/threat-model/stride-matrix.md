@@ -34,6 +34,8 @@ Los identificadores de flujo y proceso corresponden a [`dfd.mmd`](../diagrams/df
 | A22 | F18, P10 | S | Alguien se registra con la cédula de otra persona para ver sus compras | Datos personales; suplantación | 3×3 | Crítico |
 | A23 | F8, P6 | T | Quien cobra inventa o repite un número de transferencia | Ingresos; caja y auditoría no fiables | 3×2 | Alto |
 | A24 | F18, P10 | D | Se crean cuentas en masa o se prueban usuarios desde el registro | Disponibilidad; averiguar quién tiene cuenta | 3×1 | Medio |
+| A25 | F1, P1 | S | Se usa la cuenta de otra persona a la vez que ella, o queda abierta en un equipo desatendido | Sesión; operaciones a nombre de otro | 2×3 | Alto |
+| A26 | F18, P10 | T | Un cliente cambia o borra la tarjeta de otro | Datos de pago; integridad | 2×3 | Alto |
 
 ### Tratamiento y verificación
 
@@ -63,3 +65,5 @@ Los identificadores de flujo y proceso corresponden a [`dfd.mmd`](../diagrams/df
 | A22 | Verificar la identidad en persona | Cuenta sin compras hasta verificarla; cédula única solo entre verificados | SEC-17: registrarse con la cédula de otro cliente |
 | A23 | Generar el número en el servidor | Número aleatorio y único, sin campo para escribirlo ni permiso para cambiarlo | SEC-18: enviar un número propio e intentar modificarlo |
 | A24 | Limitar las altas | Límite por IP en Nginx y en la aplicación | SEC-17: superar el límite por hora |
+| A25 | Permitir una sola sesión por cuenta y cerrarla sin uso | Entrar cierra la sesión anterior; caducidad a los 15 minutos y pantalla oculta | SEC-19: usar la sesión anterior y entrar varias veces a la vez |
+| A26 | Buscar la tarjeta solo entre las propias | Consulta filtrada por la cuenta, comprobación en el servicio y contraseña actual | SEC-20: editar y borrar una tarjeta ajena |

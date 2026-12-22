@@ -2,6 +2,21 @@
 
 Solo se registran ejecuciones reales. Una prueba sin ejecutar figura como pendiente.
 
+## Tarjetas, sesión única y SAST — 2026-12-22
+
+| Comprobación | Resultado |
+|---|---|
+| `pytest --cov` | 399 aprobadas, 0 fallidas; cobertura de 97 % |
+| SEC-19 | Un acceso nuevo cierra la sesión anterior; con cuatro accesos a la vez queda una sola |
+| SEC-20 | Un cliente no puede ver, cambiar ni borrar tarjetas ajenas; un número inválido se rechaza sin repetirlo en la página |
+| Semgrep 1.190.0, con las reglas de `pipeline.yml` | 0 hallazgos de nivel ERROR y 9 avisos, revisados abajo. El fallo de prueba se detecta |
+| Bandit 1.9 y Gitleaks 8.30.0 | Sin hallazgos en el código ni en el historial. Bandit detecta el fallo de prueba |
+| Actualización desde la versión anterior | Migración aplicada sobre una base con datos; se conservaron |
+
+**Semgrep** marcó además cuatro ERROR en `deploy/scripts`: tres ejecutan comandos fijos, sin datos de usuarios ni intérprete de órdenes, y `smoke.py` acepta el certificado autofirmado porque solo consulta el equipo local. Se excluyeron en su línea con `nosemgrep`. Los nueve avisos no corresponden a fallos: contraseñas aleatorias de demostración, consultas a la propia aplicación, la cabecera `Host`, que valida `DJANGO_ALLOWED_HOSTS`, y el CSV, que ya neutraliza las fórmulas.
+
+El guion de Semgrep se ejecutó fuera de GitHub, con el programa instalado en lugar de la imagen de Docker. `pipeline.yml` completo todavía no se ha ejecutado en GitHub.
+
 ## Registro de clientes y transferencias — 2026-12-22
 
 | Comprobación | Resultado |
@@ -47,7 +62,7 @@ Solo se registran ejecuciones reales. Una prueba sin ejecutar figura como pendie
 
 Los hallazgos corregidos están en la [revisión OWASP](../security/owasp-top10-2025.md).
 
-**Sin ejecutar:** el pipeline en GitHub y, con él, Trivy, Semgrep y ZAP. Este entorno no pudo descargar Trivy ni ZAP, y Semgrep necesita reglas de una dirección bloqueada.
+**Sin ejecutar:** el pipeline en GitHub y, con él, Trivy y ZAP, que este entorno no pudo descargar. Semgrep se ejecutó después; consulta «Tarjetas, sesión única y SAST».
 
 ## Fase 4e — 2026-12-22
 
@@ -218,7 +233,7 @@ La cobertura no contabiliza `prod.py`, porque sus pruebas lo cargan en procesos 
 - Para construir las imágenes en el entorno de desarrollo remoto se usó una imagen base de Python con el certificado de su proxy de red añadido. La construcción sin ese cambio no se ha probado.
 - No se probó en macOS. La persona responsable instaló y usó en Windows, con Docker, las versiones anteriores a este cambio; no se ejecutaron allí las pruebas automáticas.
 - `check --deploy` avisa de que HSTS no incluye subdominios ni precarga. Es intencional: depende del dominio de producción.
-- El escaneo de imágenes con Trivy, Semgrep y ZAP está pendiente (fase 6).
+- El escaneo con Trivy y ZAP está pendiente (fase 6).
 
 ## Estado de las pruebas de amenazas
 

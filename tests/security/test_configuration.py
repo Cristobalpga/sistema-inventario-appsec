@@ -92,3 +92,17 @@ def test_runtime_lock_matches_requirements():
     runtime = pins(ROOT / "backend/requirements.lock")
     assert runtime
     assert runtime <= pins(ROOT / "Requirements.txt")
+
+
+def test_no_credentials_in_the_code():
+    """Ningún ajuste ni archivo de Compose trae escrito el valor de un secreto."""
+    names = r"(?:PASSWORD|SECRET_KEY|ENCRYPTION_KEY|PASSPHRASE)"
+    compose = re.compile(rf"^\s*\w*{names}: *(?!\$\{{)\S", re.M)
+    python = re.compile(rf"{names}\"? *[:=] *f?[\"'][^\"']")
+    assert compose.search("  DB_PASSWORD: abc") and python.search('"DB_PASSWORD": "abc"')
+    for path in ROOT.glob("docker-compose*.yml"):
+        assert not compose.search(path.read_text(encoding="utf-8")), path.name
+    for path in (ROOT / "backend").rglob("*.py"):
+        assert not python.search(path.read_text(encoding="utf-8")), path.name
+    example = (ROOT / ".env.example").read_text(encoding="utf-8")
+    assert not re.search(rf"^\w*{names}=(?!REEMPLAZAR$)", example, re.M)

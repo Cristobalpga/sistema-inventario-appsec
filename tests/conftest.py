@@ -1,4 +1,6 @@
+import os
 import re
+import secrets
 import uuid
 from decimal import Decimal
 from itertools import count
@@ -16,8 +18,9 @@ from apps.inventory.models import Stock
 from apps.sales.pricing import quote
 from apps.sales.services import register_sale
 
-# Ficticia: solo existe en bases de datos de prueba.
-PASSWORD = "Caballo-Azul-Lento-42"  # gitleaks:allow
+# Distinta en cada ejecución: no hay contraseñas escritas en el código. Pasa por el entorno
+# porque pytest carga este archivo más de una vez en el mismo proceso.
+PASSWORD = os.environ.setdefault("TEST_PASSWORD", f"Prueba-{secrets.token_urlsafe(12)}")
 ROLES = ("admin", "supervisor", "inventario", "cajero")
 
 

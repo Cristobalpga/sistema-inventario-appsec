@@ -6,7 +6,7 @@ Diseño aprobado el 2026-12-22.
 |---|---|---|
 | Unitarias | Cálculo, redondeo, descuentos y reglas | pytest, Hypothesis |
 | Integración | Transacciones, concurrencia, idempotencia y restricciones | pytest-django con PostgreSQL real |
-| Seguridad | SEC-01 a SEC-18 y matriz rol × ruta completa | pytest |
+| Seguridad | SEC-01 a SEC-20 y matriz rol × ruta completa | pytest |
 | Navegador | Flujo principal por rol y prueba de XSS | Playwright |
 | Operación | Instalación limpia, respaldo y restauración | Scripts y Compose |
 
@@ -16,13 +16,13 @@ Diseño aprobado el 2026-12-22.
 
 ## CI/CD
 
-Definido en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
+Definido en [`ci.yml`](../../.github/workflows/ci.yml). El SAST está en [`pipeline.yml`](../../.github/workflows/pipeline.yml): `ci.yml` lo ejecuta en cada cambio y no publica si falla.
 
 | Etapa | Herramienta | Bloquea si |
 |---|---|---|
 | Calidad | Ruff | Hay errores |
 | Pruebas | pytest y coverage | Falla una prueba o baja la cobertura |
-| SAST | Bandit y Semgrep | Hay hallazgos altos sin resolver |
+| SAST | Bandit y Semgrep | Hay hallazgos altos sin resolver, o la herramienta no detecta un fallo de prueba |
 | Secretos | Gitleaks | Detecta un secreto |
 | Dependencias | pip-audit | Hay una vulnerabilidad conocida sin excepción aprobada |
 | Imagen y SBOM | Trivy | Hay vulnerabilidades críticas o altas con corrección |

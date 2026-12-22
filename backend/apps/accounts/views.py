@@ -71,15 +71,26 @@ def login_view(request):
         form.add_error(None, LOGIN_ERROR)
         status = 429 if locked else 400
     return render(
-        request, "accounts/login.html", {"form": form, "next": _safe_next(request)}, status=status
+        request,
+        "accounts/login.html",
+        {"form": form, "next": _safe_next(request), "ended": "sesion" in request.GET},
+        status=status,
     )
 
 
 @transaction.atomic
 def _start_session(request, user):
+    """Una sola sesión por persona: entrar cierra la que estuviera abierta en otro equipo."""
+    # Con la cuenta bloqueada, dos accesos a la vez se atienden de uno en uno.
+    User.objects.select_for_update().get(pk=user.pk)
     login(request, user)
     request.session[STARTED_AT] = time.time()
     UserSession.objects.filter(expire_date__lt=timezone.now()).delete()
+    replaced, _ = UserSession.objects.filter(user=user).delete()
+    if replaced:
+        record("auth.session_replaced", actor=user, resource=user)
+    # Se guarda aquí, y no al responder, para que el siguiente acceso ya la encuentre.
+    request.session.save()
     record("auth.login", actor=user, resource=user)
 
 

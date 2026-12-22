@@ -116,7 +116,7 @@ def test_sec_02_stolen_cookie_is_useless_after_logout(make_user, sign_in):
 def test_sec_02_idle_expiry(make_user, sign_in):
     client = sign_in(make_user())
     stored = UserSession.objects.get()
-    assert stored.expire_date <= timezone.now() + timedelta(minutes=30)
+    assert stored.expire_date <= timezone.now() + timedelta(minutes=15)
     UserSession.objects.update(expire_date=timezone.now() - timedelta(seconds=1))
     assert client.get("/").status_code == 302
 
@@ -225,3 +225,41 @@ def test_guessing_the_current_password_closes_the_session(make_user, sign_in):
     assert statuses == [400] * 4 + [302]
     assert client.get("/").url.startswith("/entrar/")
     assert AuditEvent.objects.filter(action="auth.session_revoked", actor=user).count() == 1
+
+
+def test_sec_19_a_new_login_closes_the_previous_session(make_user, sign_in):
+    user, other = make_user(), make_user()
+    first, unrelated = sign_in(user), sign_in(other)
+    second = sign_in(user)
+    assert UserSession.objects.filter(user=user).count() == 1
+    assert second.get("/").status_code == 200
+    assert unrelated.get("/").status_code == 200
+    # La anterior deja de servir, y se explica por qué.
+    response = first.get("/ventas/")
+    assert response.status_code == 302
+    assert "se abrió en otro equipo" in first.get(response.url).content.decode()
+    assert AuditEvent.objects.filter(action="auth.session_replaced", actor=user).count() == 1
+
+
+def test_sec_19_a_replaced_session_cannot_write(make_user, make_product, sign_in):
+    user, product = make_user("inventario"), make_product()
+    first = sign_in(user)
+    sign_in(user)
+    response = first.post(f"/productos/{product.pk}/", {"name": "Cambiado"})
+    assert response.url.startswith("/entrar/")
+    name = product.name
+    product.refresh_from_db()
+    assert product.name == name
+
+
+def test_failed_login_does_not_close_the_open_session(make_user, sign_in):
+    user = make_user()
+    client = sign_in(user)
+    attempt(user.username)
+    assert client.get("/").status_code == 200
+
+
+def test_idle_screen_is_hidden_without_extending_the_session(make_user, sign_in):
+    response = sign_in(make_user()).get("/")
+    assert response["Refresh"] == "900; url=/static/sesion-inactiva.html"
+    assert "Refresh" not in Client().get("/entrar/")

@@ -33,7 +33,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as folder:
         output = Path(folder) / "coverage.json"
         command = [sys.executable, "-m", "coverage", "json", "-q", "--fail-under=0", "-o", output]
-        subprocess.run(command, check=True)  # nosec B603
+        subprocess.run(command, check=True)  # nosec B603  # nosemgrep
         files = json.loads(output.read_text())["files"]
     results = {name: branch_coverage(files, prefixes) for name, prefixes in CRITICAL.items()}
     for name, value in results.items():

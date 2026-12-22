@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ heading }}</h1>
+  {% if card %}<p>{{ card.brand }} •••• {{ card.last_four }}</p>{% endif %}
+  <p class="helptext">Es una demostración: usa un número de prueba, por ejemplo 4111 1111 1111 1111. Nunca pedimos el código de seguridad (CVV).</p>
+  <form method="post">{% csrf_token %}{{ form.as_div }}<button>Guardar tarjeta</button></form>
+  <p><a href="{% url 'own-profile' %}">Volver sin guardar</a></p>
+</section>
+{% endblock %}

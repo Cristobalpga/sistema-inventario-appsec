@@ -9,16 +9,17 @@ from threading import Barrier, Event
 import pytest
 from django.core.exceptions import ValidationError
 from django.db import connection, transaction
+from django.test import Client
 
 from apps.accounts import services
-from apps.accounts.models import Role, User
+from apps.accounts.models import Role, User, UserSession
 from apps.catalog import services as catalog
 from apps.catalog.models import Category, Product
 from apps.inventory import services as inventory
 from apps.inventory.models import AdjustmentRequest, Stock, StockMovement
 from apps.sales import services as sales
 from apps.sales.models import Sale, SaleVoid
-from conftest import expected_total
+from conftest import PASSWORD, expected_total
 
 pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
 
@@ -288,3 +289,12 @@ def test_a_busy_database_answers_503_and_saves_nothing(make_user, make_product, 
     assert Stock.objects.get(product=product).quantity == 5
     # Repetir el mismo formulario funciona.
     assert client.post(url, data).status_code == 302
+
+
+def test_simultaneous_logins_leave_one_session(make_user):
+    user = make_user()
+    clients = [Client() for _ in range(4)]
+    data = {"identifier": user.username, "password": PASSWORD}
+    race(*[lambda client=client: client.post("/entrar/", data) for client in clients])
+    assert UserSession.objects.filter(user=user).count() == 1
+    assert [client.get("/").status_code for client in clients].count(200) == 1
