@@ -201,12 +201,21 @@ jobs:
         run: |
           repository="ghcr.io/${GITHUB_REPOSITORY,,}"
           content() { docker image inspect --format '{{json .RootFS.Layers}} {{json .Config}}' "$1"; }
+          # GHCR devuelve a veces «unknown blob» al cerrar un envío correcto; repetirlo lo completa.
+          push() {
+            for attempt in 1 2 3 4; do
+              if docker push "$1"; then return 0; fi
+              echo "::warning::El registro rechazó el envío, intento $attempt de 4"
+              sleep $((attempt * 5))
+            done
+            return 1
+          }
           for name in web proxy; do
             docker load -i "images/$name.tar"
             target="$repository/$name:$TAG"
             analysed=$(content "inventario-ventas/$name:local")
             docker tag "inventario-ventas/$name:local" "$target"
-            docker push "$target"
+            push "$target"
             # Se descarga lo publicado y se compara con lo analizado, capa por capa.
             digest=$(docker image inspect --format '{{join .RepoDigests "\n"}}' "$target" |
               grep --max-count 1 "^$repository/$name@")
