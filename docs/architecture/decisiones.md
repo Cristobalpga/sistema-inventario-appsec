@@ -83,3 +83,17 @@ No incluyo Redis, Celery, JWT, SPA ni microservicios: ningún requisito los just
 | El descuento máximo se guarda en cada rol y lo edita el Administrador | Es configurable sin desplegar y el cambio queda auditado |
 | Los números de venta pueden tener saltos | Los asigna una secuencia: evitar los saltos obligaría a registrar las ventas de una en una. No son números de factura |
 | Hypothesis, solo en desarrollo | Prueba el cálculo con miles de combinaciones; estaba previsto en la estrategia |
+
+## Decisiones de la fase 4e
+
+| Decisión | Motivo |
+|---|---|
+| Todos los reportes y la auditoría comparten un solo mecanismo | Permisos, periodo máximo, tiempo límite y registro de exportaciones se aplican en un único lugar |
+| Periodo obligatorio, de 366 días como máximo y 30 por defecto | Ninguna consulta recorre todo el historial |
+| Cada consulta se cancela a los 5 segundos | Un reporte no puede detener las cajas |
+| Exportación de hasta 50 000 filas | Evita agotar la memoria. Se rechaza en lugar de recortarse, para que nadie trabaje con datos incompletos sin saberlo |
+| Nginx limita reportes y auditoría a 60 consultas por minuto e IP, con ráfaga de 20 | El resto de la aplicación no se ve afectado |
+| Las ventas anuladas no suman y se muestran aparte, en la fecha de la venta | El total coincide con lo vendido de verdad. Anular una venta antigua cambia el reporte de su periodo |
+| CSV con punto y coma, coma decimal y marca UTF-8 | Es lo que abre bien un Excel en español |
+| Los reportes respetan lo que cada persona puede ver | Un permiso mal concedido no descubre ventas ajenas ni productos inactivos |
+| Catálogo cerrado de acciones de auditoría | Una acción mal escrita falla en las pruebas en vez de perderse entre los registros |

@@ -18,8 +18,10 @@
       {% if request.user|can:"stock.view" %}<a href="{% url 'stock-list' %}">Existencias</a>{% endif %}
       {% if request.user|can:"movements.view" %}<a href="{% url 'movement-list' %}">Movimientos</a>{% endif %}
       {% if request.user|can:"adjustments.view" %}<a href="{% url 'adjustment-list' %}">Ajustes</a>{% endif %}
+      {% if request.user|can:"reports_sales.view" %}<a href="{% url 'report-ventas' %}">Reportes</a>{% elif request.user|can:"reports_inventory.view" %}<a href="{% url 'report-inventario' %}">Reportes</a>{% endif %}
       {% if request.user|can:"users.view" %}<a href="{% url 'user-list' %}">Usuarios</a>{% endif %}
       {% if request.user|can:"roles.view" %}<a href="{% url 'role-list' %}">Roles</a>{% endif %}
+      {% if request.user|can:"audit.view" %}<a href="{% url 'report-auditoria' %}">Auditoría</a>{% endif %}
     </nav>
     <div class="account">
       <span>{{ request.user.display_name }} · {{ request.user.role }}</span>

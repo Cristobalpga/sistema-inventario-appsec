@@ -2,6 +2,46 @@
 
 Solo se registran ejecuciones reales. Una prueba sin ejecutar figura como pendiente.
 
+## Fase 4e — 2026-12-22
+
+**Entorno:** el mismo de las fases anteriores.
+
+| Comprobación | Resultado |
+|---|---|
+| `pytest -n 4 --cov` | 331 aprobadas, 0 fallidas; cobertura de 96 % |
+| Ruff, Bandit, pip-audit y Gitleaks | Sin hallazgos nuevos |
+| Compose y `smoke.py` | Servicios sanos; 7 de 7 |
+| SEC-05 | Nueve cargas de inyección en cada filtro de las 11 pantallas con filtros: ninguna altera la consulta ni causa un error 500 |
+| SEC-10 | Cada rol contra cada exportación, según la matriz. Las fórmulas en nombres se neutralizan en el CSV |
+| SEC-12 | Se rechazan periodos de más de 366 días y exportaciones demasiado grandes; una consulta lenta se cancela. De 60 reportes simultáneos, Nginx rechazó 45 con 429 y las ventas siguieron disponibles |
+| Exactitud | Los reportes coinciden con importes calculados a mano, también en los límites del periodo y con otra zona horaria |
+| Purga con la cuenta de la aplicación | Denegada por PostgreSQL |
+| Purga con la cuenta propietaria | Eliminó solo el evento caducado y dejó constancia |
+| Recorrido en Chromium contra los contenedores | Correcto con los cuatro roles, incluida una descarga |
+
+**Rendimiento**, con 10 000 productos y 365 000 ventas de tres líneas en un año, sin pasar por Nginx:
+
+| Reporte | 30 días | 366 días |
+|---|---|---|
+| Ventas por periodo | 0,1 s | 0,1 s |
+| Más vendidos | 0,7 s | 2,8 s |
+| Inventario | 0,3 s | 1,3 s |
+| Movimientos | menos de 0,1 s | 0,1 s |
+| Auditoría | menos de 0,1 s | menos de 0,1 s |
+
+Con ese volumen, 30 días de movimientos superan las 50 000 filas: hay que exportarlos por periodos más cortos.
+
+**Fallos encontrados y corregidos:**
+
+| Fallo | Detectado por | Regresión |
+|---|---|---|
+| «Más vendidos» lanzaba dos veces la consulta más costosa (4 s) | Medición con un año de datos | Sin prueba automática; medido de nuevo en 2,8 s |
+| `.gitignore` excluía el módulo `apps/reports` y sus plantillas: el repositorio publicado no habría arrancado, y Ruff no los revisaba | Pruebas desde un clon limpio | Las pruebas desde un clon limpio; el pipeline de la fase 6 las hará siempre |
+| Los detalles de auditoría mostraban el valor nuevo antes que el anterior | Prueba | `test_audit_view` |
+| La tabla de auditoría partía los nombres a media palabra | Captura de pantalla | Sin prueba automática |
+
+**Limitaciones:** siguen vigentes las de la fase 3.
+
 ## Fase 4d — 2026-12-22
 
 **Entorno:** el mismo de las fases anteriores.
@@ -141,7 +181,7 @@ La cobertura no contabiliza `prod.py`, porque sus pruebas lo cargan en procesos 
 | SEC-06 | Aprobada en la fase 4b, para usuarios y catálogo. En la 4c se añadió la prueba de escape del inventario, sin repetirla en navegador |
 | SEC-08 | Aprobada en la fase 4c |
 | SEC-04, SEC-09, INT-01 e INT-02 | Aprobadas en la fase 4d |
-| SEC-05, 10 y 12 | Pendientes. Los filtros del catálogo ya tienen pruebas de inyección |
+| SEC-05, 10 y 12 | Aprobadas en la fase 4e |
 | OPS-01, OPS-02 | Pendientes |
 
 SEC-03, 07, 11 y 14 se ampliarán con cada módulo nuevo.

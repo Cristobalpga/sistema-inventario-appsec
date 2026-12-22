@@ -1,6 +1,6 @@
 # Uso de inteligencia artificial
 
-Última actualización: 2026-12-22 (fase 4d).
+Última actualización: 2026-12-22 (fase 4e).
 
 ## Herramientas y tareas
 
@@ -30,6 +30,8 @@ Estas correcciones las hizo la propia herramienta al revisar o probar su trabajo
 | Lectura de variables con `django-environ` | La biblioteca elegida trataba como referencia todo valor que empezara por `$`, y podía mostrar una contraseña en un error | Se sustituyó por un lector propio de pocas líneas, con prueba de regresión | La configuración debe leerse literalmente |
 | Aprobación de ajustes | Bloqueaba el ajuste y después el saldo, al revés que la solicitud. Las primeras pruebas pasaban, pero ambas operaciones a la vez se bloqueaban entre sí | Todas las operaciones bloquean primero el saldo; se añadió una prueba que reproducía el fallo | Un orden único de bloqueo evita el interbloqueo |
 | Líneas de una venta | Se guardaban en un orden arbitrario, distinto del que veía quien cobra. Las pruebas pasaban y se detectó en una captura de pantalla | Se conserva el orden del formulario; se añadió una prueba | El comprobante debe coincidir con lo que se cobró |
+| `.gitignore` | La regla `reports/`, para informes generados, ocultaba también el módulo de reportes. Todo pasaba en el equipo de trabajo, pero faltaba en el commit | La regla se limitó a la raíz | Lo que cuenta es lo que hay en el repositorio; por eso se prueba desde un clon limpio |
+| Reporte «Más vendidos» | Repetía la consulta más costosa para paginar. Funcionaba, pero con un año de datos rozaba el tiempo límite | Se lee una sola vez; se midió antes y después | Las pruebas con pocos datos no revelan problemas de rendimiento |
 | Configuración de Ruff | No reconocía `backend/` como código propio y ordenaba mal las importaciones | Se declaró la ruta en `pyproject.toml` | Un aviso falso habitual acaba por ignorarse |
 
 ## Revisión y validación humana

@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.inventory",
     "apps.sales",
+    "apps.reports",
 ]
 
 MIDDLEWARE = [
@@ -128,6 +129,9 @@ LANGUAGE_CODE = "es"
 TIME_ZONE = env.text("DJANGO_TIME_ZONE", default="UTC")
 USE_I18N = True
 USE_TZ = True
+
+# Plazo aprobado. La purga la ejecuta `purge_audit`, con la cuenta propietaria.
+AUDIT_RETENTION_MONTHS = 12
 
 # Una sola moneda en todo el sistema.
 CURRENCY_SYMBOL = env.text("CURRENCY_SYMBOL", default="$")

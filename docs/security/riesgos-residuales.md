@@ -11,3 +11,5 @@
 - Un Administrador puede generar un código para otro y tomar su cuenta. Queda auditado y cierra las sesiones de la persona afectada.
 - Un Supervisor puede anular por sí solo la venta de otra persona y quedarse con el cobro. Lo mitigan el motivo obligatorio y la auditoría; conviene revisar las anulaciones con regularidad.
 - La prohibición de anular la propia venta depende de la aplicación, no de una restricción de la base de datos.
+- Un CSV exportado queda fuera del control de la aplicación. Se registra quién lo descargó, no qué hace después con él.
+- La purga de auditoría depende de que alguien la programe; si no se ejecuta, los datos se conservan más tiempo del aprobado.

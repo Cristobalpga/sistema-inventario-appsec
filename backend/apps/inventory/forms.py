@@ -3,6 +3,7 @@ import uuid
 from django import forms
 
 from apps.catalog.models import Category
+from apps.core.forms import RangeForm
 
 from .models import MAX_BALANCE, AdjustmentRequest, Stock, StockMovement
 from .services import REASONS
@@ -68,25 +69,11 @@ class StockFilterForm(forms.Form):
             del self.fields["low"]
 
 
-def _date(label):
-    return forms.DateField(
-        label=label, required=False, widget=forms.DateInput(attrs={"type": "date"})
-    )
-
-
-class MovementFilterForm(forms.Form):
+class MovementFilterForm(RangeForm):
     q = forms.CharField(label="Nombre o SKU", max_length=100, required=False)
     kind = forms.ChoiceField(
         label="Tipo", required=False, choices=[("", "Todos"), *StockMovement.Kind.choices]
     )
-    since = _date("Desde")
-    until = _date("Hasta")
-
-    def clean(self):
-        data = super().clean()
-        if data.get("since") and data.get("until") and data["since"] > data["until"]:
-            self.add_error("until", "Debe ser igual o posterior a la fecha inicial.")
-        return data
 
 
 class AdjustmentFilterForm(forms.Form):

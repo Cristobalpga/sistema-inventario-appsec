@@ -34,6 +34,8 @@ Diseño aprobado el 2026-12-22.
 | 10 envíos por minuto e IP, con ráfaga de 10, en formularios con contraseña o código | Nginx, zona `auth` |
 | Registro de solo inserción | `apps/audit` y permisos de PostgreSQL |
 
+**Consulta y retención (fase 4e):** solo el Administrador consulta y exporta la auditoría. Cada exportación queda registrada con sus filtros y número de filas. `purge_audit` elimina lo anterior a 12 meses y deja constancia; la cuenta de la aplicación no puede ejecutarlo.
+
 **Cambio respecto al diseño:** se usa un código en lugar de un enlace. Un enlace dejaría el secreto en los registros del proxy y en el historial del navegador. La base solo guarda la huella del código.
 
 **Datos que no se registran:** si alguien falla al entrar, la auditoría no guarda el texto que escribió como usuario, porque podría ser su contraseña.

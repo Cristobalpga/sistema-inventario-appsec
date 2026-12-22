@@ -1,5 +1,6 @@
 from apps.core.context import current_ip, current_request_id
 
+from .actions import ACTIONS
 from .models import AuditEvent
 
 Outcome = AuditEvent.Outcome
@@ -11,6 +12,8 @@ def record(action, *, actor=None, outcome=Outcome.SUCCESS, resource=None, **deta
     `details` nunca debe contener contraseñas, códigos, identificadores de sesión ni el texto
     que alguien tecleó sin haberse autenticado.
     """
+    if action not in ACTIONS:
+        raise ValueError(f"Acción de auditoría desconocida: {action}")
     return AuditEvent.objects.create(
         actor=actor,
         action=action,

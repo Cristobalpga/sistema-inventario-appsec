@@ -18,9 +18,9 @@ htmlcov/
 backend/staticfiles/
 
 # Respaldos y artefactos
-backups/
+/backups/
 *.dump
-reports/
+/reports/
 
 # Editores y sistema
 .idea/

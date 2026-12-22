@@ -2,7 +2,7 @@
 
 Aplicación web para que una pequeña empresa administre usuarios, productos, existencias, ventas, reportes y auditoría.
 
-> **Estado: fase 4d.** Funcionan el acceso, los usuarios, los roles, el registro de auditoría, el catálogo, el inventario y las ventas. Todavía no hay reportes ni pantalla de auditoría. Consulta el [plan](docs/plan.md).
+> **Estado: fase 4e.** Están todas las funciones previstas: acceso, usuarios, roles, catálogo, inventario, ventas, reportes y auditoría. Faltan el endurecimiento, el pipeline, los respaldos y el despliegue. Consulta el [plan](docs/plan.md).
 
 ## Tecnologías
 
@@ -131,6 +131,20 @@ docker compose exec -e ALLOW_DEMO_DATA=1 web python manage.py seed_demo
 ```
 
 Crea `demo.admin`, `demo.supervisor`, `demo.inventario` y `demo.cajero` con contraseñas aleatorias, que solo se muestran una vez, y cuatro productos ficticios. No lo uses en producción.
+
+## Retención de la auditoría
+
+Se conservan 12 meses. La purga es irreversible y solo puede hacerla la cuenta propietaria de la base de datos. Primero muestra cuántos eventos eliminaría:
+
+```bash
+docker compose run --rm migrate python manage.py purge_audit
+```
+
+```bash
+docker compose run --rm migrate python manage.py purge_audit --apply
+```
+
+No se ejecuta sola: hay que programarla, por ejemplo una vez al mes. Antes, confirma que el plazo cumple la normativa local.
 
 ## Respaldo y restauración
 

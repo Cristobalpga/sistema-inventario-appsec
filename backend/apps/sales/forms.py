@@ -7,6 +7,7 @@ from django.core.validators import MaxValueValidator
 from django.utils.formats import number_format
 
 from apps.accounts.models import User
+from apps.core.forms import RangeForm
 from apps.inventory.forms import MAX_QUANTITY
 
 from .models import Sale
@@ -68,16 +69,8 @@ class VoidForm(forms.Form):
     reason = forms.CharField(max_length=500)
 
 
-def _date(label):
-    return forms.DateField(
-        label=label, required=False, widget=forms.DateInput(attrs={"type": "date"})
-    )
-
-
-class SaleFilterForm(forms.Form):
+class SaleFilterForm(RangeForm):
     number = forms.IntegerField(label="Número", min_value=1, max_value=2**63 - 1, required=False)
-    since = _date("Desde")
-    until = _date("Hasta")
     status = forms.ChoiceField(
         label="Estado",
         required=False,
@@ -94,9 +87,3 @@ class SaleFilterForm(forms.Form):
             self.fields["cashier"].queryset = sellers
         else:
             del self.fields["cashier"]
-
-    def clean(self):
-        data = super().clean()
-        if data.get("since") and data.get("until") and data["since"] > data["until"]:
-            self.add_error("until", "Debe ser igual o posterior a la fecha inicial.")
-        return data

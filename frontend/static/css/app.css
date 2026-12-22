@@ -71,3 +71,9 @@ input.quantity:not([type=checkbox]) { width: 7rem; }
 .summary button { width: 100%; }
 .totals dd { text-align: right; font-variant-numeric: tabular-nums; }
 .below { margin-top: 1rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.tabs a { padding: .4rem 0; text-decoration: none; }
+.tabs a[aria-current] { font-weight: 600; box-shadow: 0 2px 0 var(--accent); }
+.figures { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin-bottom: 1rem; }
+.figures dd { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dense th, .dense td { padding: .45rem .6rem; font-size: .925rem; }

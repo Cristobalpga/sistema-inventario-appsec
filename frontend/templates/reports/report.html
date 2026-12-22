@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ spec.title }}{% endblock %}
+{% block content %}
+{% if spec.area == "audit" %}
+<h1>Auditoría</h1>
+{% else %}
+<h1>Reportes</h1>
+<nav class="tabs" aria-label="Reportes">
+  {% for tab in tabs %}<a href="{% url tab.view_name %}"{% if tab.slug == spec.slug %} aria-current="page"{% endif %}>{{ tab.title }}</a>{% endfor %}
+</nav>
+{% endif %}
+<form method="get" action="{% url spec.view_name %}" class="filters">
+  {{ form.as_div }}
+  <button>Consultar</button>
+  {% if can_export %}<button class="secondary" formaction="{% url spec.export_name %}">Exportar CSV</button>{% endif %}
+</form>
+{% if report.totals and cells %}
+<dl class="figures">{% for label, value in report.totals %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+{% endif %}
+{% if cells %}
+<div class="scroll">
+<table class="dense">
+  <thead><tr>{% for column in report.columns %}<th{% if column.css %} class="{{ column.css }}"{% endif %}>{{ column.label }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in cells %}<tr>{% for text, css in row %}<td{% if css %} class="{{ css }}"{% endif %}>{{ text }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+</div>
+{% include "includes/pages.html" %}
+{% elif report %}
+<p>No hay datos para estos filtros.</p>
+{% endif %}
+{% endblock %}
