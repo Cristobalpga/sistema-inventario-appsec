@@ -4,7 +4,7 @@
 - Ningún fallo ni punto de seguridad sin resolver en todo el código. No se aplica a los pull
   requests, donde solo cuenta lo que cambia.
 
-Uso, después del análisis: python deploy/scripts/sonar_gate.py [.scannerwork/report-task.txt]
+Uso, después del análisis: python deploy/scripts/sonar_gate.py
 Lee SONAR_HOST_URL y SONAR_TOKEN.
 """
 
@@ -61,7 +61,7 @@ def failures(measures: list[dict]) -> list[str]:
 
 
 def main() -> int:
-    path = Path(sys.argv[1] if len(sys.argv) > 1 else ".scannerwork/report-task.txt")
+    path = Path(".scannerwork/report-task.txt")
     lines = path.read_text(encoding="utf-8").splitlines()
     report = dict(line.split("=", 1) for line in lines if "=" in line)
     task = finished_task(report["ceTaskId"])
