@@ -1,9 +1,7 @@
 # Pipeline completo. Solo publica si pasan todas las comprobaciones anteriores.
-# SonarQube necesita en GitHub, en Settings > Secrets and variables > Actions:
-#   secreto  SONAR_TOKEN
-#   variable SONAR_HOST_URL      dirección del servidor; vacía para SonarQube Cloud
-#   variable SONAR_ORGANIZATION  solo en SonarQube Cloud
-#   variable SONAR_PROJECT_KEY   solo si difiere de sonar-project.properties
+# El SAST se hace en SonarQube Cloud. Necesita el secreto SONAR_TOKEN en GitHub, en
+# Settings > Secrets and variables > Actions. La organización y el proyecto están en
+# sonar-project.properties.
 name: Pipeline
 
 on:
@@ -56,23 +54,19 @@ jobs:
         with: { name: cobertura, path: reports, retention-days: 1 }
 
   sonarqube:
-    name: SAST con SonarQube
+    name: SAST con SonarQube Cloud
     needs: tests
-    # Los pull requests solo se analizan en SonarQube Cloud: la edición Community admite una rama.
-    # Los de Dependabot y de otros repositorios no reciben el token.
+    # Los pull requests de Dependabot y de otros repositorios no reciben el token.
     if: >
-      github.event_name != 'pull_request' ||
-      (vars.SONAR_HOST_URL == '' && github.actor != 'dependabot[bot]' &&
+      github.event_name != 'pull_request' || (github.actor != 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || 'https://sonarcloud.io' }}
-      SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
-      SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY || 'sistema-inventario-ventas' }}
+      SONAR_HOST_URL: https://sonarcloud.io
     steps:
-      - name: Comprobar la configuración
+      - name: Comprobar que existe el token
         run: |
           if [ -z "$SONAR_TOKEN" ]; then
             echo "::error::Falta el secreto SONAR_TOKEN. Consulta «Pipeline» en el README."
@@ -82,13 +76,17 @@ jobs:
         with: { persist-credentials: false, fetch-depth: 0 }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: cobertura, path: reports }
+      # El plan gratuito solo analiza main y sus pull requests. Una etiqueta se analiza como main,
+      # y por eso debe apuntar a un commit que ya esté en main.
+      - name: La etiqueta pertenece a main
+        if: github.ref_type == 'tag'
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
       - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         with:
           args: >
-            -Dsonar.projectKey=${{ env.SONAR_PROJECT_KEY }}
-            ${{ env.SONAR_ORGANIZATION && format('-Dsonar.organization={0}', env.SONAR_ORGANIZATION) }}
-      - name: Sin vulnerabilidades, errores ni puntos de seguridad pendientes
-        if: github.event_name != 'pull_request'
+            -Dsonar.working.directory=.scannerwork
+            ${{ github.ref_type == 'tag' && '-Dsonar.branch.name=main' || '' }}
+      - name: Umbral de calidad y fallos pendientes
         run: python3 deploy/scripts/sonar_gate.py
 
   secrets:
