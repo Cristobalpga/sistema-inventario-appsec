@@ -1,0 +1,17 @@
+{% load money %}<div class="scroll">
+<table>
+  <thead><tr><th>Producto</th><th class="number">Precio</th><th class="number">Cantidad</th><th class="number">Descuento</th><th class="number">Impuesto</th><th class="number">Total</th></tr></thead>
+  <tbody>
+  {% for line in lines %}
+    <tr>
+      <td>{{ line.name }}<br><small>{{ line.sku }}</small></td>
+      <td class="number">{{ line.unit_price|money }}</td>
+      <td class="number">{{ line.quantity }}</td>
+      <td class="number">{{ line.discount|money }}</td>
+      <td class="number">{{ line.tax|money }}<br><small>{{ line.tax_rate }} %</small></td>
+      <td class="number">{{ line.total|money }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

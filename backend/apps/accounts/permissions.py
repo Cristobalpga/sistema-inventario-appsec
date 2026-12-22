@@ -1,6 +1,7 @@
 """Catálogo cerrado de permisos. Los roles se guardan en la base; el catálogo, en el código."""
 
 ADMIN = "admin"
+CUSTOMER = "cliente"
 
 # Nunca se pueden conceder a un rol distinto de Administrador.
 ADMIN_ONLY = {
@@ -15,6 +16,7 @@ ADMIN_ONLY = {
     "audit.view": "Consultar la auditoría",
     "audit.export": "Exportar la auditoría",
     "customers.view": "Consultar los datos de clientes",
+    "customers.grant_access": "Dar acceso a los clientes",
 }
 
 DELEGABLE = {
@@ -46,4 +48,10 @@ ADMIN_PERMISSIONS = frozenset(ADMIN_ONLY) | (
     frozenset(DELEGABLE) - {"sales.create", "movements.create", "adjustments.create"}
 )
 
-ALL = ADMIN_ONLY | DELEGABLE
+# Solo para cuentas de clientes. El personal no puede recibirlo, ni un cliente otro permiso.
+CUSTOMER_ONLY = {"portal.view": "Consultar sus propias compras y datos"}
+
+# Roles que no se editan ni leen sus permisos de la base.
+FIXED = {ADMIN: ADMIN_PERMISSIONS, CUSTOMER: frozenset(CUSTOMER_ONLY)}
+
+ALL = ADMIN_ONLY | DELEGABLE | CUSTOMER_ONLY

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Compra {{ sale.pk }}{% endblock %}
+{% block content %}
+<h1>Compra {{ sale.pk }}{% if sale.void %} <span class="tag">Anulada</span>{% endif %}</h1>
+<p>{{ sale.created_at|date:"SHORT_DATETIME_FORMAT" }}</p>
+{% include "sales/lines.html" %}
+<section class="card summary">
+  <h2>Importes</h2>
+  {% include "sales/totals.html" with amounts=sale %}
+  {% if sale.transfer_number %}<p>Transferencia: {{ sale.transfer_number }}</p>{% endif %}
+  <p><a href="{% url 'purchase-list' %}">Volver a mis compras</a></p>
+</section>
+{% endblock %}

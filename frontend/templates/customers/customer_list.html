@@ -6,7 +6,7 @@
 {% if customers %}
 <div class="scroll">
 <table class="dense">
-  <thead><tr><th>Cliente</th><th>Cédula</th><th>Teléfono</th><th>Dirección</th><th>Tarjeta</th></tr></thead>
+  <thead><tr><th>Cliente</th><th>Cédula</th><th>Teléfono</th><th>Dirección</th><th>Tarjeta</th><th>Acceso</th></tr></thead>
   <tbody>
   {% for customer in customers %}
     <tr>
@@ -15,6 +15,7 @@
       <td class="code">{{ customer.phone }}</td>
       <td>{{ customer.address }}</td>
       <td>{% for card in customer.cards.all %}{{ card.brand }}<br><span class="code">•••• {{ card.last_four }}</span><br><small>Vence {{ card.expiry }}</small>{% endfor %}</td>
+      <td>{% if customer.user_id %}<a class="code" href="{% url 'user-detail' customer.user_id %}">Ver cuenta</a>{% else %}<form method="post" action="{% url 'customer-access' customer.pk %}">{% csrf_token %}<button class="secondary" aria-label="Dar acceso a {{ customer.name }}">Dar acceso</button></form>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>

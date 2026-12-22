@@ -4,6 +4,7 @@ flowchart LR
     U2["E2 Supervisor"]
     U3["E3 Inventario"]
     U4["E4 Cajero"]
+    U5["E6 Cliente"]
   end
   subgraph TB1["Límite 1: red de borde"]
     P0("P0 Proxy TLS")
@@ -18,6 +19,7 @@ flowchart LR
     P7("P7 Reportes y exportación")
     P8("P8 Auditoría")
     P9("P9 Clientes y tarjetas")
+    P10("P10 Portal de clientes")
   end
   subgraph TB3["Límite 3: red de datos"]
     D1[("D1 Usuarios, roles y sesiones")]
@@ -30,7 +32,7 @@ flowchart LR
     OP["E5 Operador"]
     BK[("D5 Respaldos cifrados")]
   end
-  U1 & U2 & U3 & U4 -->|"F1 HTTPS: credenciales, formularios, cookie"| P0
+  U1 & U2 & U3 & U4 & U5 -->|"F1 HTTPS: credenciales, formularios, cookie"| P0
   P0 -->|"F2 HTTP interno"| P1
   P1 -->|"F3 credenciales y sesión"| D1
   P1 -->|"F4 identidad verificada"| P2
@@ -49,7 +51,10 @@ flowchart LR
   P7 --> D2
   P2 -->|"F17 consulta de clientes"| P9
   P9 --> D6
-  P1 & P3 & P4 & P5 & P6 & P7 & P9 -->|"F13 eventos"| P8
+  P2 -->|"F18 compras y datos propios"| P10
+  P10 --> D3
+  P10 --> D6
+  P1 & P3 & P4 & P5 & P6 & P7 & P9 & P10 -->|"F13 eventos"| P8
   P8 -->|"F14 INSERT"| D4
   OP -->|"F15 migraciones y respaldo"| D3
   D1 & D2 & D3 & D4 & D6 -->|"F16 volcado"| BK

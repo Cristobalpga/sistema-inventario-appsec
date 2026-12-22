@@ -2,6 +2,15 @@
 
 Solo se registran ejecuciones reales. Una prueba sin ejecutar figura como pendiente.
 
+## Portal de clientes — 2026-12-22
+
+| Comprobación | Resultado |
+|---|---|
+| `pytest --cov` | 365 aprobadas, 0 fallidas; cobertura de 97 % |
+| SEC-16 | Un cliente no puede ver compras ni datos ajenos, usar rutas del personal, cambiar de rol ni recibir otros permisos |
+| Actualización desde la versión anterior | Migraciones y datos de demostración aplicados sobre una base con datos; se conservaron |
+| `coverage_gate.py` y Ruff | Sin hallazgos |
+
 ## Clientes, transferencias e interfaz — 2026-12-22
 
 | Comprobación | Resultado |

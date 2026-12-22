@@ -19,4 +19,6 @@
 - ZAP explora sin iniciar sesión; las pantallas internas dependen de las pruebas automáticas.
 - No ha habido auditoría independiente ni prueba de penetración.
 - Quien controle el servicio `web` puede descifrar los datos de clientes, porque ahí está la clave. No hay rotación de claves ni un gestor externo de secretos.
+- El portal abre el inicio de sesión a personas ajenas a la empresa. Para usarlo en Internet con datos reales hacen falta MFA, recuperación de contraseña y una revisión legal sobre datos personales.
+- Quien cobra puede comprobar si existe un usuario de cliente y vincular una venta al cliente equivocado. Queda registrado quién hizo la venta; una venta registrada no se corrige, se anula.
 - El módulo de clientes no se ha evaluado contra PCI DSS. No debe usarse con tarjetas reales: para eso conviene una pasarela de pago que guarde los datos.

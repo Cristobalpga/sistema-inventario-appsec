@@ -10,6 +10,7 @@ from apps.accounts.access import authorize
 from apps.audit.services import record
 from apps.catalog.models import Product
 from apps.core.db import save_unique
+from apps.customers.models import Customer
 from apps.inventory.models import StockMovement
 from apps.inventory.services import apply_change, lock_stocks
 
@@ -40,7 +41,9 @@ def _validate(actor, quantities: dict, discount_rate: Decimal) -> None:
         )
 
 
-def _previous(actor, request_key, quantities, discount_rate, transfer_number) -> Sale | None:
+def _previous(
+    actor, request_key, quantities, discount_rate, transfer_number, customer
+) -> Sale | None:
     sale = Sale.objects.filter(cashier=actor, request_key=request_key).first()
     if sale is None:
         return None
@@ -48,6 +51,7 @@ def _previous(actor, request_key, quantities, discount_rate, transfer_number) ->
         dict(sale.lines.values_list("product_id", "quantity")) != quantities
         or sale.discount_rate != discount_rate
         or sale.transfer_number != transfer_number
+        or sale.customer_id != (customer.pk if customer else None)
     ):
         raise ValidationError(REUSED_KEY)
     return sale
@@ -62,6 +66,7 @@ def register_sale(
     expected_total,
     request_key,
     transfer_number: str | None = None,
+    customer: Customer | None = None,
 ) -> Sale:
     """Registra una venta de {id de producto: cantidad}.
 
@@ -72,7 +77,7 @@ def register_sale(
     transfer_number = transfer_number or None
     _validate(actor, quantities, discount_rate)
     stocks = lock_stocks(quantities)
-    previous = _previous(actor, request_key, quantities, discount_rate, transfer_number)
+    previous = _previous(actor, request_key, quantities, discount_rate, transfer_number, customer)
     if previous is not None:
         return previous
 
@@ -94,6 +99,7 @@ def register_sale(
 
     sale = Sale(
         cashier=actor,
+        customer=customer,
         discount_rate=discount_rate,
         subtotal=amounts.subtotal,
         discount=amounts.discount,

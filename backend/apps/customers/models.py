@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.db import models
 
 from apps.core.encryption import EncryptedTextField
@@ -9,6 +10,10 @@ class Customer(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField("nombre", max_length=100)
     username = models.CharField("usuario", max_length=50, unique=True)
+    # NULL mientras no se le dé acceso al portal.
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT, related_name="customer"
+    )
     national_id = EncryptedTextField("cédula")
     phone = EncryptedTextField("teléfono")
     address = EncryptedTextField("dirección")

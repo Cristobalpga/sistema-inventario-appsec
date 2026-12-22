@@ -197,6 +197,7 @@ def user_detail(request, user_id):
         "form": form,
         "role_form": RoleForm(initial={"role": account.role_id}),
         "is_self": account.pk == request.user.pk,
+        "is_customer": account.role_id == permissions.CUSTOMER,
     }
     return render(request, "accounts/user_detail.html", context, status=form_status(form))
 
@@ -264,7 +265,7 @@ def role_list(request):
 @form_view
 def role_detail(request, code):
     role = get_object_or_404(Role, pk=code)
-    editable = role.pk != permissions.ADMIN
+    editable = role.pk not in permissions.FIXED
     # El widget solo reconoce listas: con otro tipo de colección no marcaría ninguna casilla.
     form = RolePermissionsForm(initial={"codenames": list(role.codenames)})
     if request.method == "POST":

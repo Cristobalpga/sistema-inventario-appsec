@@ -6,6 +6,10 @@ from .models import Role, User
 PASSWORD_MAX_LENGTH = 128
 
 
+def staff_roles():
+    return Role.objects.exclude(pk=permissions.CUSTOMER)
+
+
 class LoginForm(forms.Form):
     identifier = forms.CharField(
         label="Usuario o correo",
@@ -78,9 +82,13 @@ class CreateUserForm(forms.ModelForm):
             "email": "Opcional. También sirve para iniciar sesión.",
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["role"].queryset = staff_roles()
+
 
 class RoleForm(forms.Form):
-    role = forms.ModelChoiceField(Role.objects.all(), label="Rol", empty_label=None)
+    role = forms.ModelChoiceField(staff_roles(), label="Rol", empty_label=None)
 
 
 class UserFilterForm(forms.Form):

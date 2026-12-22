@@ -29,6 +29,8 @@ Los identificadores de flujo y proceso corresponden a [`dfd.mmd`](../diagrams/df
 | A17 | F5, P3 | E | Se agrega `role` o `is_active` a un formulario | Permisos; control administrativo | 2×3 | Alto |
 | A18 | F2–F15 | E | Una dependencia comprometida ejecuta código en `web` | Aplicación y datos; control del servicio | 2×3 | Alto |
 | A19 | F17, D6 | I | Se copia la base de datos y se leen tarjetas o datos de clientes | Datos personales y de pago; fraude | 2×3 | Alto |
+| A20 | F18, P10 | I | Un cliente cambia un ID o un parámetro para ver compras o datos de otro | Datos personales; divulgación | 3×3 | Crítico |
+| A21 | F5, P10 | E | Una cuenta de cliente obtiene permisos del personal | Todo el sistema; control interno | 2×3 | Alto |
 
 ### Tratamiento y verificación
 
@@ -53,3 +55,5 @@ Los identificadores de flujo y proceso corresponden a [`dfd.mmd`](../diagrams/df
 | A17 | Aceptar solo campos previstos | Campos explícitos y servicio exclusivo para roles | SEC-14: enviar campos privilegiados adicionales |
 | A18 | Reducir entrada y alcance | Versiones con hash, escaneo, contenedor sin privilegios y cuenta limitada | OPS-02: revisar análisis, usuario y permisos |
 | A19 | Cifrar cada columna y mostrar lo mínimo | AES-256-GCM con la clave fuera de la base, tarjeta enmascarada, sin CVV y consulta auditada | SEC-15: leer las columnas directamente en la base |
+| A20 | Partir siempre de la cuenta de la sesión | Consultas filtradas por la cuenta; lo ajeno responde 404 | SEC-16: pedir compras y datos de otro cliente |
+| A21 | Separar los dos tipos de cuenta | Rol fijo en el código, sin cambios de rol ni permisos leídos de la base | SEC-16: intentar cambiar el rol y añadir permisos |

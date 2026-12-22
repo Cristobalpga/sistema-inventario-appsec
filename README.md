@@ -125,13 +125,17 @@ Antes de usarlo con datos reales, completa lo pendiente en los [criterios de ace
 - Requiere `TLS_CERT_DIR`, con `tls.crt` y `tls.key` legibles por el usuario 101.
 - Usa el dominio real en `DJANGO_ALLOWED_HOSTS` y `DJANGO_HSTS_SECONDS=31536000` cuando HTTPS esté verificado.
 
+## Portal de clientes
+
+Los clientes entran por la misma página que el personal y solo ven **Mis compras** y **Mis datos**. Para darles acceso, un Administrador pulsa **Dar acceso** en **Clientes** y les entrega el código de un solo uso. Para que una compra aparezca en su cuenta, quien cobra escribe el usuario del cliente al registrar la venta.
+
 ## Datos de demostración
 
 ```bash
 docker compose exec -e ALLOW_DEMO_DATA=1 web python manage.py seed_demo
 ```
 
-Crea `demo.admin`, `demo.supervisor`, `demo.inventario` y `demo.cajero` con contraseñas aleatorias, que solo se muestran una vez, cuatro productos, seis ventas y cinco clientes ficticios. No lo uses en producción. Si se repite, solo añade lo que falte.
+Crea `demo.admin`, `demo.supervisor`, `demo.inventario` y `demo.cajero` con contraseñas aleatorias, que solo se muestran una vez, cuatro productos y cinco clientes ficticios, cada uno con su cuenta y dos compras. No lo uses en producción. Si se repite, solo añade lo que falte.
 
 ## Retención de la auditoría
 

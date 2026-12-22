@@ -116,12 +116,24 @@ No incluyo Redis, Celery, JWT, SPA ni microservicios: ningún requisito los just
 
 | Decisión | Motivo |
 |---|---|
-| Se añaden clientes y tarjetas, que el diseño inicial excluía | Lo pidió la persona responsable. Son cinco registros ficticios, solo de consulta |
+| Se añaden clientes y tarjetas, que el diseño inicial excluía | Lo pidió la persona responsable. Son cinco registros ficticios; el personal solo puede consultarlos |
 | Todos los datos de la tarjeta se cifran con AES-256-GCM, y también cédula, teléfono, dirección y número de transferencia | Quien copie la base o un respaldo no puede leerlos sin la clave |
 | La clave está en `FIELD_ENCRYPTION_KEY` y solo la recibe `web` | Datos y clave nunca están en el mismo lugar |
 | El CVV no se guarda y la pantalla muestra solo los cuatro últimos dígitos | Es lo que exige PCI DSS; el número completo no se descifra para mostrarlo |
 | Solo el Administrador consulta clientes, y cada consulta se audita | Mínimo privilegio y trazabilidad |
 | El número de transferencia pertenece a la venta, es opcional y se escribe al registrarla | Identifica un pago, no a una persona. Lo ve quien puede ver la venta |
+
+## Decisiones del portal de clientes
+
+| Decisión | Motivo |
+|---|---|
+| Los clientes usan el mismo inicio de sesión que el personal | Un solo punto que proteger, con el mismo bloqueo, contraseñas y sesiones |
+| El rol Cliente es fijo, con un único permiso, y ninguna cuenta puede entrar o salir de él | Un error de configuración no puede dar a un cliente acceso interno |
+| Las páginas parten de la cuenta que inició sesión y no reciben el identificador del cliente | No hay un ID de cliente que se pueda cambiar por otro |
+| El portal es solo de consulta, con la cédula y la tarjeta enmascaradas | Limita lo que obtiene quien robe una sesión |
+| El Administrador crea la cuenta y entrega un código de un solo uso | Nadie más conoce la contraseña y no hay registro público |
+| Quien cobra escribe el usuario del cliente al registrar la venta | La venta se vincula sin mostrarle los datos del cliente |
+| La cuenta de la aplicación solo puede modificar el vínculo del cliente con su cuenta | Mínimo privilegio en la base de datos |
 
 ## Decisiones de la interfaz
 

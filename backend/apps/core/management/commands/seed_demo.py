@@ -3,10 +3,12 @@ import secrets
 import uuid
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from apps.accounts.models import Role, User
+from apps.accounts.permissions import CUSTOMER
 from apps.catalog.models import Category, Product
 from apps.catalog.services import create_category, create_product
 from apps.customers.models import Card, Customer
@@ -28,7 +30,6 @@ DEMO_PRODUCTS = [
     ("DEMO-CUA-A5", "Cuaderno A5", "Demostración: papelería", "3.20", "21", 25),
 ]
 
-DEMO_TRANSFERS = 5
 # Datos inventados. Las cédulas y los teléfonos usan prefijos que no se asignan, y las tarjetas son
 # los números de prueba que publican las propias marcas: no pertenecen a nadie.
 DEMO_CUSTOMERS = [
@@ -67,8 +68,9 @@ class Command(BaseCommand):
             User.objects.get(username="demo.admin"), User.objects.get(username="demo.inventario")
         )
         self._sale(User.objects.get(username="demo.cajero"))
-        self._transfers(User.objects.get(username="demo.cajero"))
         self._customers()
+        self._accounts()
+        self._purchases(User.objects.get(username="demo.cajero"))
 
     def _products(self, actor, stock_keeper):
         for sku, name, category_name, price, tax_rate, quantity in DEMO_PRODUCTS:
@@ -112,24 +114,48 @@ class Command(BaseCommand):
         )
         self.stdout.write(f"{sale}: creada")
 
-    def _transfers(self, cashier):
-        product = Product.objects.get(sku="DEMO-ARR-1K")
-        for number in range(1, DEMO_TRANSFERS + 1):
-            transfer = f"TRF-DEMO-{number:06}"
-            # Clave fija: repetir el comando no repite la venta.
-            key = uuid.uuid5(uuid.NAMESPACE_URL, transfer)
-            if cashier.sales.filter(request_key=key).exists():
+    def _purchases(self, cashier):
+        """Dos compras por cliente: una en efectivo y otra por transferencia."""
+        products = list(Product.objects.filter(sku__in=["DEMO-ARR-1K", "DEMO-CAF-250"]))
+        for number, (_, username, *_) in enumerate(DEMO_CUSTOMERS, start=1):
+            customer = Customer.objects.get(username=username)
+            for transfer in (None, f"TRF-DEMO-{100 + number:06}"):
+                # Clave fija: repetir el comando no repite la compra.
+                key = uuid.uuid5(uuid.NAMESPACE_URL, f"compra:{username}:{transfer}")
+                if cashier.sales.filter(request_key=key).exists():
+                    continue
+                items = products if transfer else products[:1]
+                quantities = {product.pk: 1 for product in items}
+                try:
+                    sale = register_sale(
+                        cashier,
+                        quantities,
+                        discount_rate=Decimal(0),
+                        expected_total=quote(items, quantities, Decimal(0)).total,
+                        request_key=key,
+                        transfer_number=transfer,
+                        customer=customer,
+                    )
+                except ValidationError as error:
+                    self.stdout.write(f"Compra de {username} omitida: {' '.join(error.messages)}")
+                else:
+                    self.stdout.write(f"{sale}: compra de {username}")
+
+    def _accounts(self):
+        role = Role.objects.get(pk=CUSTOMER)
+        for customer in Customer.objects.filter(
+            username__in=[entry[1] for entry in DEMO_CUSTOMERS], user=None
+        ):
+            if User.objects.filter(username=customer.username).exists():
+                self.stdout.write(f"{customer.username}: el usuario ya existe; no se vincula")
                 continue
-            quantities = {product.pk: number}
-            sale = register_sale(
-                cashier,
-                quantities,
-                discount_rate=Decimal(0),
-                expected_total=quote([product], quantities, Decimal(0)).total,
-                request_key=key,
-                transfer_number=transfer,
-            )
-            self.stdout.write(f"{sale}: creada con transferencia")
+            password = secrets.token_urlsafe(12)
+            user = User(username=customer.username, display_name=customer.name, role=role)
+            user.set_password(password)
+            user.save()
+            customer.user = user
+            customer.save(update_fields=["user"])
+            self.stdout.write(f"{customer.username}: {password}")
 
     def _customers(self):
         for name, username, national_id, phone, address, *card in DEMO_CUSTOMERS:

@@ -37,8 +37,8 @@ class Role(models.Model):
 
     @cached_property
     def codenames(self) -> frozenset[str]:
-        if self.code == permissions.ADMIN:
-            return permissions.ADMIN_PERMISSIONS
+        if self.code in permissions.FIXED:
+            return permissions.FIXED[self.code]
         granted = self.grants.values_list("codename", flat=True)
         # Una fila insertada a mano no puede convertir a otro rol en administrador.
         return frozenset(granted) & permissions.DELEGABLE.keys()

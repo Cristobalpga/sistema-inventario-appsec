@@ -19,6 +19,8 @@ ACTIONS = {
     "categories.created": "Categoría creada",
     "categories.deactivated": "Categoría desactivada",
     "categories.updated": "Categoría modificada",
+    "customers.access_granted": "Acceso de cliente creado",
+    "customers.own_data_viewed": "Datos propios consultados",
     "customers.viewed": "Datos de clientes consultados",
     "inventory.minimum_changed": "Mínimo modificado",
     "inventory.movement": "Entrada o salida",

@@ -77,6 +77,7 @@ def sale_create(request):
                         expected_total=cleaned["expected_total"],
                         request_key=cleaned["request_key"],
                         transfer_number=cleaned["transfer_number"],
+                        customer=cleaned["customer"],
                     )
                 except ValidationError as error:
                     problems += error.messages
@@ -109,7 +110,12 @@ def sale_create(request):
 
 
 def _sale(request, sale_id):
-    sales = services.visible_sales(request.user).select_related("cashier", "void__voided_by")
+    # Del cliente solo hace falta el usuario: sus datos cifrados no se leen.
+    sales = (
+        services.visible_sales(request.user)
+        .select_related("cashier", "customer", "void__voided_by")
+        .defer("customer__national_id", "customer__phone", "customer__address")
+    )
     return get_object_or_404(sales, public_id=sale_id)
 
 

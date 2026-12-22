@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load access money %}
+{% load access %}
 {% block title %}{{ sale }}{% endblock %}
 {% block content %}
 <div class="heading">
@@ -7,28 +7,13 @@
   {% if request.user|can:"sales.create" %}<a class="button" href="{% url 'sale-create' %}">Nueva venta</a>{% endif %}
 </div>
 <p>{{ sale.created_at|date:"SHORT_DATETIME_FORMAT" }} · {{ sale.cashier }}</p>
-<div class="scroll">
-<table>
-  <thead><tr><th>Producto</th><th class="number">Precio</th><th class="number">Cantidad</th><th class="number">Descuento</th><th class="number">Impuesto</th><th class="number">Total</th></tr></thead>
-  <tbody>
-  {% for line in lines %}
-    <tr>
-      <td>{{ line.name }}<br><small>{{ line.sku }}</small></td>
-      <td class="number">{{ line.unit_price|money }}</td>
-      <td class="number">{{ line.quantity }}</td>
-      <td class="number">{{ line.discount|money }}</td>
-      <td class="number">{{ line.tax|money }}<br><small>{{ line.tax_rate }} %</small></td>
-      <td class="number">{{ line.total|money }}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-</div>
+{% include "sales/lines.html" %}
 <div class="grid below">
   <section class="card">
     <h2>Importes</h2>
     {% include "sales/totals.html" with amounts=sale %}
     <p>Descuento aplicado: {{ sale.discount_rate }} %</p>
+    {% if sale.customer %}<p>Cliente: {{ sale.customer.username }}</p>{% endif %}
     {% if sale.transfer_number %}<p>Transferencia: {{ sale.transfer_number }}</p>{% endif %}
     <p><a href="{% url 'sale-list' %}">Volver a ventas</a></p>
   </section>

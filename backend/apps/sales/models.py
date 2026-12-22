@@ -23,6 +23,10 @@ class Sale(models.Model):
     cashier = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="sales"
     )
+    # NULL en las ventas sin cliente identificado.
+    customer = models.ForeignKey(
+        "customers.Customer", null=True, on_delete=models.PROTECT, related_name="purchases"
+    )
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     discount_rate = _rate("descuento (%)")
     subtotal = _amount("subtotal")

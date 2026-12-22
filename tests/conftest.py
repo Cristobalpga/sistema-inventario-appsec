@@ -9,6 +9,7 @@ from django.test import Client
 
 from apps.accounts.models import Role, User
 from apps.catalog.models import Category, Product
+from apps.customers.models import Card, Customer
 from apps.inventory import services as inventory
 from apps.inventory.models import Stock
 from apps.sales.pricing import quote
@@ -92,7 +93,7 @@ def expected_total(quantities, discount_rate=Decimal(0)):
 
 @pytest.fixture
 def make_sale(make_user):
-    def create(product, quantity=1, cashier=None, discount_rate=Decimal(0)):
+    def create(product, quantity=1, cashier=None, discount_rate=Decimal(0), **extra):
         quantities = {product.pk: quantity}
         return register_sale(
             cashier or make_user("cajero"),
@@ -100,7 +101,36 @@ def make_sale(make_user):
             discount_rate=discount_rate,
             expected_total=expected_total(quantities, discount_rate),
             request_key=uuid.uuid4(),
+            **extra,
         )
+
+    return create
+
+
+@pytest.fixture
+def make_customer():
+    """Cliente ficticio con una tarjeta de prueba."""
+    sequence = count(1)
+
+    def create(user=None):
+        number = next(sequence)
+        customer = Customer.objects.create(
+            name=f"Cliente {number}",
+            username=user.username if user else f"comprador{number}",
+            user=user,
+            national_id=f"0-900-000{number}",
+            phone=f"+507 0000-000{number}",
+            address=f"Calle Ficticia {number}",
+        )
+        Card.objects.create(
+            customer=customer,
+            brand="Visa",
+            holder=customer.name,
+            number="4111111111111111",
+            last_four=f"111{number}",
+            expiry="12/30",
+        )
+        return customer
 
     return create
 

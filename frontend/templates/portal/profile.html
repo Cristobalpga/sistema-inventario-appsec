@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Mis datos{% endblock %}
+{% block content %}
+<h1>Mis datos</h1>
+<div class="grid">
+  <section class="card">
+    <h2>Datos personales</h2>
+    <dl>
+      <dt>Nombre</dt><dd>{{ customer.name }}</dd>
+      <dt>Usuario</dt><dd>{{ customer.username }}</dd>
+      <dt>Cédula</dt><dd>•••• {{ customer.national_id|slice:"-4:" }}</dd>
+      <dt>Teléfono</dt><dd>{{ customer.phone }}</dd>
+      <dt>Dirección</dt><dd>{{ customer.address }}</dd>
+    </dl>
+    <p class="helptext">Si algún dato no es correcto, avisa a la tienda.</p>
+  </section>
+  <section class="card">
+    <h2>Mis tarjetas</h2>
+    {% for card in cards %}
+    <dl>
+      <dt>Marca</dt><dd>{{ card.brand }}</dd>
+      <dt>Número</dt><dd>•••• {{ card.last_four }}</dd>
+      <dt>Titular</dt><dd>{{ card.holder }}</dd>
+      <dt>Vence</dt><dd>{{ card.expiry }}</dd>
+    </dl>
+    {% empty %}
+    <p>No hay tarjetas guardadas.</p>
+    {% endfor %}
+    <p class="helptext">Por seguridad, nunca se muestra el número completo.</p>
+  </section>
+</div>
+{% endblock %}

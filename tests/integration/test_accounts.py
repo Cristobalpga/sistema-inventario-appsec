@@ -155,7 +155,7 @@ def test_demo_data_needs_confirmation(monkeypatch):
     monkeypatch.setenv("ALLOW_DEMO_DATA", "1")
     call_command("seed_demo")
     call_command("seed_demo")
-    assert User.objects.count() == 4
+    assert User.objects.count() == 9
 
 
 def test_the_last_admin_cannot_be_removed(admin, make_user):

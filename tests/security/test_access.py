@@ -58,6 +58,7 @@ def url_of(entry, account, product, adjustment, sale):
         "category_id": product.category_id,
         "adjustment_id": adjustment.pk,
         "sale_id": sale.public_id,
+        "customer_id": sale.customer_id,
     }
     names = entry.pattern.converters
     return reverse(entry.name, kwargs={name: values[name] for name in names})
@@ -68,7 +69,8 @@ def test_approved_matrix():
         assert Role.objects.get(pk=role).codenames == expected
     admin = Role.objects.get(pk="admin").codenames
     assert admin >= permissions.ADMIN_ONLY.keys()
-    assert not admin & {"sales.create", "movements.create", "adjustments.create"}
+    assert not admin & {"sales.create", "movements.create", "adjustments.create", "portal.view"}
+    assert Role.objects.get(pk="cliente").codenames == {"portal.view"}
 
 
 def test_every_route_declares_its_access():
@@ -78,15 +80,18 @@ def test_every_route_declares_its_access():
     assert public == {"login", "redeem-code", "health-live", "health-ready"}
 
 
-@pytest.mark.parametrize("role", [None, *ROLES])
+@pytest.mark.parametrize("role", [None, *ROLES, "cliente"])
 @pytest.mark.parametrize("method", ["get", "post"])
-def test_role_by_route(make_user, make_product, make_adjustment, make_sale, sign_in, role, method):
+def test_role_by_route(
+    make_user, make_product, make_adjustment, make_sale, make_customer, sign_in, role, method
+):
     product = make_product(quantity=5)
     adjustment = make_adjustment(product)
     target = make_user("cajero")
     user = make_user(role) if role else None
+    customer = make_customer(user if role == "cliente" else None)
     # El cajero recorre una venta suya; las ajenas se prueban en SEC-09.
-    sale = make_sale(product, cashier=user if role == "cajero" else target)
+    sale = make_sale(product, cashier=user if role == "cajero" else target, customer=customer)
     client = sign_in(user) if user else Client()
     allowed = Role.objects.get(pk=role).codenames if role else frozenset()
     for entry in routes():

@@ -11,6 +11,7 @@ from django.utils import timezone
 from apps.accounts.models import Role
 from apps.audit.models import AuditEvent
 from apps.catalog.models import Product
+from apps.customers.models import Customer
 from apps.inventory.models import Stock, StockMovement
 from apps.sales import services
 from apps.sales.models import Sale, SaleLine, SaleVoid
@@ -287,7 +288,9 @@ def test_demo_data(monkeypatch, capsys):
     monkeypatch.setenv("ALLOW_DEMO_DATA", "1")
     call_command("seed_demo")
     call_command("seed_demo")
-    assert Sale.objects.count() == 6
+    assert Sale.objects.count() == 11
+    assert Customer.objects.filter(user=None).count() == 0
+    assert all(customer.purchases.count() == 2 for customer in Customer.objects.all())
     call_command("check_stock")
     assert "4 saldos correctos" in capsys.readouterr().out
 

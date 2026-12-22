@@ -14,11 +14,13 @@
     <p>Otro administrador debe cambiar tu rol o tu estado. Tu contraseña se cambia en <a href="{% url 'change-password' %}">Contraseña</a>.</p>
   </section>
   {% else %}
+  {% if not is_customer %}
   <section class="card">
     <h2>Rol</h2>
     <p>Cambiarlo cierra las sesiones de la persona.</p>
     <form method="post" action="{% url 'user-role' account.pk %}">{% csrf_token %}{{ role_form.as_div }}<button>Guardar rol</button></form>
   </section>
+  {% endif %}
   <section class="card">
     <h2>Acceso</h2>
     {% if account.is_active %}

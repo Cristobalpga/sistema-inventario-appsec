@@ -8,6 +8,7 @@ from django.utils.formats import number_format
 
 from apps.accounts.models import User
 from apps.core.forms import RangeForm
+from apps.customers.models import Customer
 from apps.inventory.forms import MAX_QUANTITY
 
 from .models import Sale
@@ -45,6 +46,13 @@ class SaleForm(forms.Form):
     discount_rate = forms.DecimalField(
         label="Descuento (%)", decimal_places=2, min_value=0, initial=0, required=False
     )
+    customer = forms.CharField(
+        label="Usuario del cliente (opcional)",
+        max_length=50,
+        required=False,
+        help_text="La compra aparecerá en su cuenta.",
+        widget=forms.TextInput(attrs={"autocomplete": "off"}),
+    )
     transfer_number = forms.CharField(
         label="Número de transferencia (opcional)",
         max_length=40,
@@ -70,6 +78,16 @@ class SaleForm(forms.Form):
 
     def clean_discount_rate(self):
         return self.cleaned_data["discount_rate"] or Decimal(0)
+
+    def clean_customer(self):
+        username = self.cleaned_data["customer"].lower()
+        if not username:
+            return None
+        # Quien cobra solo sabe si el usuario existe; no recibe sus datos.
+        customer = Customer.objects.only("username").filter(username=username).first()
+        if customer is None:
+            raise ValidationError("No hay ningún cliente con ese usuario.")
+        return customer
 
 
 class VoidForm(forms.Form):

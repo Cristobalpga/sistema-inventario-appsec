@@ -6,7 +6,7 @@ from django.db import DatabaseError, connection
 from django.db.models import Count, Sum
 from django.db.models.functions import Coalesce
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_safe
 
@@ -22,6 +22,8 @@ logger = logging.getLogger(__name__)
 @authenticated
 @require_safe
 def home(request):
+    if request.user.can("portal.view"):
+        return redirect("purchase-list")
     context = {}
     if request.user.can("sales.view_own"):
         midnight = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)

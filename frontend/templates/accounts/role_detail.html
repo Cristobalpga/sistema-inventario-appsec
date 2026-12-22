@@ -9,7 +9,7 @@
   <hr>
   <form method="post" class="checks">{% csrf_token %}{{ form.as_div }}<button>Guardar permisos</button></form>
   {% else %}
-  <p>Los permisos de este rol son fijos, para que nadie pueda quedarse sin administración.</p>
+  <p>Los permisos de este rol son fijos y no se pueden cambiar.</p>
   <ul>{% for label in granted %}<li>{{ label }}</li>{% endfor %}</ul>
   {% endif %}
 </section>

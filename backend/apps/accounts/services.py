@@ -35,6 +35,12 @@ def _reject_self(actor: User, user: User) -> None:
         raise PermissionDenied
 
 
+def _reject_customer_role(*roles: str) -> None:
+    """Una cuenta de cliente nace vinculada a su ficha y nunca pasa a ser del personal."""
+    if permissions.CUSTOMER in roles:
+        raise ValidationError("Las cuentas de clientes no pueden cambiar de rol.")
+
+
 def _keep_an_admin(user: User) -> None:
     """Bloquea a todos los administradores, para que dos retiros simultáneos se serialicen."""
     admins = list(User.objects.select_for_update().filter(role_id=permissions.ADMIN).order_by("pk"))
@@ -76,7 +82,16 @@ def _create(username, display_name, email, role, actor) -> tuple[User, str]:
 @transaction.atomic
 def create_user(actor, *, username, display_name, email, role) -> tuple[User, str]:
     authorize(actor, "users.create")
+    _reject_customer_role(role.pk)
     return _create(username, display_name, email, role, actor)
+
+
+@transaction.atomic
+def create_customer_account(actor, username: str, display_name: str) -> tuple[User, str]:
+    """Solo la usa el módulo de clientes, que vincula la cuenta en la misma transacción."""
+    authorize(actor, "customers.grant_access")
+    role = Role.objects.get(pk=permissions.CUSTOMER)
+    return _create(username, display_name, None, role, actor)
 
 
 @transaction.atomic
@@ -108,6 +123,7 @@ def change_role(actor, user, role: Role) -> None:
     if role.pk != permissions.ADMIN:
         _keep_an_admin(user)
     user = _lock(user)
+    _reject_customer_role(role.pk, user.role_id)
     previous = user.role_id
     if previous == role.pk:
         return
@@ -198,7 +214,7 @@ def _redeem(code: str, new_password: str) -> User | None:
 @transaction.atomic
 def set_role_permissions(actor, role: Role, codenames: set[str]) -> None:
     authorize(actor, "roles.update")
-    if role.pk == permissions.ADMIN or not codenames <= permissions.DELEGABLE.keys():
+    if role.pk in permissions.FIXED or not codenames <= permissions.DELEGABLE.keys():
         raise PermissionDenied
     role = Role.objects.select_for_update().get(pk=role.pk)
     current = set(role.grants.values_list("codename", flat=True))
@@ -219,7 +235,7 @@ def set_role_permissions(actor, role: Role, codenames: set[str]) -> None:
 @transaction.atomic
 def set_role_discount(actor, role: Role, max_discount) -> None:
     authorize(actor, "roles.update")
-    if role.pk == permissions.ADMIN:
+    if role.pk in permissions.FIXED:
         raise PermissionDenied
     role = Role.objects.select_for_update().get(pk=role.pk)
     before = role.max_discount
