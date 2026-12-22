@@ -7,7 +7,6 @@ from django.test import Client
 from apps.accounts.models import RolePermission
 from apps.audit.models import AuditEvent
 from apps.reports import engine, views
-from apps.reports.engine import Report
 from conftest import ROLES
 
 pytestmark = pytest.mark.django_db
@@ -150,19 +149,16 @@ def test_sec_12_large_exports_are_rejected(admin_client, monkeypatch):
     assert admin_client.get("/auditoria/exportar/").status_code == 400
 
 
-def test_sec_12_slow_reports_are_cancelled(admin, rf, monkeypatch):
-    def slow(form):
+def test_sec_12_slow_reports_are_cancelled(admin_client, monkeypatch):
+    def slow(self):
         with connection.cursor() as cursor:
             cursor.execute("SELECT pg_sleep(5)")
-        return Report([], [])
 
     monkeypatch.setattr(views, "TIMEOUT", "50ms")
-    spec = views.Spec("lento", "Lento", "audit", views.AUDIT.form, slow)
-    request = rf.get("/auditoria/")
-    request.user = admin
-    response = views._view(spec, export=False)(request)
+    monkeypatch.setattr(views.AUDIT.form, "clean", slow)
+    response = admin_client.get("/auditoria/")
     assert response.status_code == 503
-    assert "tardó demasiado" in response.content.decode()
+    assert "Tardó demasiado" in response.content.decode()
 
 
 def test_texts_are_escaped(admin_client, make_product, make_sale):

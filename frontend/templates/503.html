@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}No se pudo completar{% endblock %}
+{% block content %}
+<h1>No se pudo completar la operación</h1>
+{% if slow %}<p>Tardó demasiado y se canceló para no afectar a los demás. Si es un reporte, elige un periodo más corto o más filtros.</p>
+{% else %}<p>El sistema está ocupado o no responde. Espera unos segundos y vuelve a intentarlo.</p>{% endif %}
+<p><a href="/">Volver al inicio</a></p>
+{% endblock %}

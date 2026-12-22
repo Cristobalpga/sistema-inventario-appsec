@@ -6,4 +6,5 @@
 {% if request.user|can:"sales.create" %}<p><a class="button" href="{% url 'sale-create' %}">Nueva venta</a></p>{% endif %}
 {% if low_stock %}<p class="notice warning"><a href="{% url 'stock-list' %}?low=on">{{ low_stock }} producto{{ low_stock|pluralize }} con inventario bajo</a></p>{% endif %}
 {% if pending_adjustments %}<p class="notice"><a href="{% url 'adjustment-list' %}?status=pending">{{ pending_adjustments }} ajuste{{ pending_adjustments|pluralize }} por resolver</a></p>{% endif %}
+{% if failures or denials %}<p class="notice warning">Últimas 24 horas: <a href="{% url 'report-auditoria' %}?outcome=failure">{{ failures }} intento{{ failures|pluralize }} fallido{{ failures|pluralize }}</a> y <a href="{% url 'report-auditoria' %}?outcome=denied">{{ denials }} acceso{{ denials|pluralize }} denegado{{ denials|pluralize }}</a>.</p>{% endif %}
 {% endblock %}

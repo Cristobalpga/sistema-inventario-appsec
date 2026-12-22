@@ -207,3 +207,23 @@ def test_audit_never_contains_secrets(admin_client, make_user):
     assert typed not in content
     assert PASSWORD not in content
     assert OneTimeCode.objects.get().digest not in content
+
+
+def test_unknown_permissions_fail_loudly(make_user):
+    """Una errata en un permiso no puede convertirse en un acceso ni pasar inadvertida."""
+    with pytest.raises(ValueError, match="desconocido"):
+        access.requires("sales.crear")
+    with pytest.raises(ValueError, match="desconocido"):
+        make_user("admin").can("sales.crear")
+
+
+def test_admin_home_warns_about_recent_failures(make_user, sign_in, admin_client):
+    assert "Últimas 24 horas" not in admin_client.get("/").content.decode()
+    cashier = make_user()
+    Client().post("/entrar/", {"identifier": cashier.username, "password": "incorrecta"})
+    client = sign_in(cashier)
+    client.get("/usuarios/")
+    body = admin_client.get("/").content.decode()
+    assert "1 intento fallido" in body
+    assert "1 acceso denegado" in body
+    assert "Últimas 24 horas" not in client.get("/").content.decode()

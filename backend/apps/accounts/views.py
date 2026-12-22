@@ -1,5 +1,6 @@
 import time
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.core.exceptions import ValidationError
@@ -30,6 +31,8 @@ from .forms import (
 )
 from .middleware import STARTED_AT
 from .models import Role, User, UserSession
+
+FAILED_CHANGES = "failed_changes"
 
 # Un solo mensaje para cuenta inexistente, inactiva, contraseña errónea y bloqueo.
 LOGIN_ERROR = (
@@ -111,6 +114,13 @@ def change_password(request):
     if request.method == "POST" and form.is_valid():
         if not request.user.check_password(form.cleaned_data["current_password"]):
             record("auth.password_change_failed", actor=request.user, outcome=Outcome.FAILURE)
+            failures = request.session.get(FAILED_CHANGES, 0) + 1
+            if failures >= settings.AXES_FAILURE_LIMIT:
+                # Quien se siente ante una sesión ajena no puede probar contraseñas sin límite.
+                record("auth.session_revoked", actor=request.user, resource=request.user)
+                logout(request)
+                return redirect("login")
+            request.session[FAILED_CHANGES] = failures
             form.add_error("current_password", "La contraseña actual no es correcta.")
         else:
             try:
@@ -121,6 +131,7 @@ def change_password(request):
                         session_key=request.session.session_key,
                     )
                     update_session_auth_hash(request, request.user)
+                    request.session.pop(FAILED_CHANGES, None)
             except ValidationError as error:
                 form.add_error("new_password", error)
             else:

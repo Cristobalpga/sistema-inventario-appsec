@@ -32,6 +32,7 @@ Diseño aprobado el 2026-12-22.
 | Duración absoluta | `SessionLifetimeMiddleware` |
 | Bloqueo tras 5 fallos durante 15 minutos, por usuario e IP | django-axes |
 | 10 envíos por minuto e IP, con ráfaga de 10, en formularios con contraseña o código | Nginx, zona `auth` |
+| Cierre de la sesión tras 5 contraseñas actuales erróneas al cambiarla | `apps/accounts/views.py` |
 | Registro de solo inserción | `apps/audit` y permisos de PostgreSQL |
 
 **Consulta y retención (fase 4e):** solo el Administrador consulta y exporta la auditoría. Cada exportación queda registrada con sus filtros y número de filas. `purge_audit` elimina lo anterior a 12 meses y deja constancia; la cuenta de la aplicación no puede ejecutarlo.

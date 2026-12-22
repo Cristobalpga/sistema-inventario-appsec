@@ -217,3 +217,39 @@ def test_check_stock_detects_differences(keeper_client, make_product, capsys):
     with pytest.raises(CommandError):
         call_command("check_stock")
     assert "saldo 99, movimientos 5" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [{"reason": "count"}, {"reason": "other"}, {"quantity": 0}, {"kind": "adjustment"}],
+)
+def test_the_service_repeats_the_form_rules(keeper, make_product, changes):
+    values = {"kind": "entry", "quantity": 1, "reason": "purchase", "request_key": uuid.uuid4()}
+    with pytest.raises(ValidationError):
+        services.register_movement(keeper, make_product(), **values | changes)
+
+
+def test_unchanged_minimum_is_not_audited(keeper_client, make_product):
+    product = make_product(minimum=4)
+    keeper_client.post(f"/existencias/{product.pk}/minimo/", {"minimum": "4"})
+    assert not AuditEvent.objects.filter(action="inventory.minimum_changed").exists()
+
+
+def test_stock_and_adjustment_filters(keeper_client, make_product, make_adjustment):
+    first, second = make_product(quantity=5), make_product(quantity=5)
+    adjustment = make_adjustment(first)
+    query = {"category": second.category_id, "q": second.sku}
+    page = keeper_client.get("/existencias/", query).context["page"]
+    assert [stock.product for stock in page] == [second]
+    assert not list(keeper_client.get("/existencias/", {"category": "x"}).context["page"])
+    for status, expected in (("pending", [adjustment]), ("approved", []), ("x", [])):
+        page = keeper_client.get("/ajustes/", {"status": status}).context["page"]
+        assert list(page) == expected
+
+
+def test_oversized_decision_note_is_rejected(make_product, make_adjustment, make_user, sign_in):
+    adjustment = make_adjustment(make_product(quantity=5))
+    client = sign_in(make_user("supervisor"))
+    client.post(f"/ajustes/{adjustment.pk}/aprobar/", {"note": "x" * 501})
+    adjustment.refresh_from_db()
+    assert adjustment.status == "pending"

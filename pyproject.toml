@@ -7,7 +7,14 @@ addopts = "--strict-markers --import-mode=importlib"
 [tool.coverage.run]
 source = ["backend"]
 branch = true
+parallel = true
+relative_files = true
 omit = ["*/migrations/*", "backend/manage.py", "backend/healthcheck.py", "backend/gunicorn.conf.py", "backend/config/wsgi.py"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
 
 [tool.ruff]
 target-version = "py313"

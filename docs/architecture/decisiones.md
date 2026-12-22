@@ -97,3 +97,17 @@ No incluyo Redis, Celery, JWT, SPA ni microservicios: ningún requisito los just
 | CSV con punto y coma, coma decimal y marca UTF-8 | Es lo que abre bien un Excel en español |
 | Los reportes respetan lo que cada persona puede ver | Un permiso mal concedido no descubre ventas ajenas ni productos inactivos |
 | Catálogo cerrado de acciones de auditoría | Una acción mal escrita falla en las pruebas en vez de perderse entre los registros |
+
+## Decisiones de las fases 5 y 6
+
+| Decisión | Motivo |
+|---|---|
+| Tres reportes simultáneos como máximo entre todos los usuarios; el resto recibe 429 | Reservar capacidad para las ventas. Con cuatro hilos por proceso, siempre queda uno libre |
+| La sesión se cierra tras cinco contraseñas actuales erróneas | No bloquea la cuenta: nadie puede dejar sin acceso a otra persona por esa vía |
+| Aviso de fallos en la portada del Administrador, no por correo | El sistema no envía correo |
+| Playwright para Python, solo en desarrollo | Las pruebas de navegador comparten datos y ejecución con las demás |
+| Respaldo mediante un script dentro del contenedor `db`, no un servicio `backup` | `pg_dump` y `gpg` ya están en esa imagen; evita otro servicio y otra copia de las credenciales |
+| Cifrado simétrico con GnuPG (AES-256) | Detecta alteraciones, a diferencia de `openssl enc` |
+| Solo se restaura en una base vacía | Una restauración nunca sobrescribe datos existentes |
+| Se publican las mismas imágenes que se analizaron | Reconstruirlas podría dar un resultado distinto |
+| Dependabot no gestiona Python | No sabe regenerar el bloqueo con hashes; pip-audit revisa las dependencias cada semana |

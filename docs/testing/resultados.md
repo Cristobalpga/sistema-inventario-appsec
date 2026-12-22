@@ -2,6 +2,25 @@
 
 Solo se registran ejecuciones reales. Una prueba sin ejecutar figura como pendiente.
 
+## Fases 5 a 7 — 2026-12-22
+
+**Entorno:** el mismo de las fases anteriores, con Chromium 159 y Playwright 1.63.0.
+
+| Comprobación | Resultado |
+|---|---|
+| `pytest -n 4 --cov` | 355 aprobadas, 0 fallidas; cobertura de 97 % |
+| `coverage_gate.py` | 100 % de ramas en ventas, inventario y permisos |
+| Ruff, Bandit, pip-audit y Gitleaks | Sin hallazgos |
+| Compose y `smoke.py` | Servicios sanos; 7 de 7 |
+| Pruebas de navegador | 11: flujo por rol, descarga, XSS almacenado, CSP, volver atrás tras salir y uso en pantalla de móvil |
+| Caja durante 20 reportes anuales, con 365 000 ventas | Antes, hasta 18 s; después, hasta 0,1 s. Nginx rechazó 17 reportes con 429 |
+| OPS-01 | Respaldo de 365 001 ventas en 7 s y restauración en otra base en 14 s: coinciden ventas, importe total, movimientos y eventos; ninguna sesión copiada. Se rechazan una clave errónea y una base con datos. La aplicación restaurada pasa `smoke.py` |
+| OPS-02 | El contenedor `web` usa el usuario 10001, sin capacidades y con disco de solo lectura. La cuenta de la aplicación no puede alterar la auditoría, borrar ventas ni crear tablas. **Falta el análisis de imágenes** |
+
+Los hallazgos corregidos están en la [revisión OWASP](../security/owasp-top10-2025.md).
+
+**Sin ejecutar:** el pipeline en GitHub y, con él, Trivy, Semgrep y ZAP. Este entorno no pudo descargar Trivy ni ZAP, y Semgrep necesita reglas de una dirección bloqueada.
+
 ## Fase 4e — 2026-12-22
 
 **Entorno:** el mismo de las fases anteriores.
@@ -178,10 +197,9 @@ La cobertura no contabiliza `prod.py`, porque sus pruebas lo cargan en procesos 
 | Pruebas | Estado |
 |---|---|
 | SEC-01, 02, 03, 07, 11, 13 y 14 | Aprobadas en la fase 4a, para los módulos existentes |
-| SEC-06 | Aprobada en la fase 4b, para usuarios y catálogo. En la 4c se añadió la prueba de escape del inventario, sin repetirla en navegador |
+| SEC-06 | Aprobada en la fase 4b, para usuarios y catálogo. Ampliada en la 5 a todos los módulos, en navegador |
 | SEC-08 | Aprobada en la fase 4c |
 | SEC-04, SEC-09, INT-01 e INT-02 | Aprobadas en la fase 4d |
 | SEC-05, 10 y 12 | Aprobadas en la fase 4e |
-| OPS-01, OPS-02 | Pendientes |
-
-SEC-03, 07, 11 y 14 se ampliarán con cada módulo nuevo.
+| OPS-01 | Aprobada en la fase 6 |
+| OPS-02 | Parcial: falta el análisis de imágenes en GitHub |

@@ -29,4 +29,4 @@ Prueba solo en instalaciones propias. Solo recibe correcciones la última versi�
 
 ## Estado
 
-El proyecto está en desarrollo y no es apto para producción. Consulta los [riesgos residuales](docs/security/riesgos-residuales.md) y los [resultados de pruebas](docs/testing/resultados.md).
+El proyecto no ha pasado una auditoría independiente. Consulta la [revisión OWASP](docs/security/owasp-top10-2025.md), los [riesgos residuales](docs/security/riesgos-residuales.md) y los [resultados de pruebas](docs/testing/resultados.md).

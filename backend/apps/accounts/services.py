@@ -46,16 +46,20 @@ def revoke_sessions(user: User, *, keep: str | None = None) -> None:
     UserSession.objects.filter(user=user).exclude(session_key=keep).delete()
 
 
+def _expire_codes(user: User) -> None:
+    now = timezone.now()
+    OneTimeCode.objects.filter(user=user, used_at=None, expires_at__gt=now).update(expires_at=now)
+
+
 def _issue_code(user: User, issued_by: User | None) -> str:
     code = secrets.token_urlsafe(24)
-    now = timezone.now()
     # Emitir un código invalida los anteriores.
-    OneTimeCode.objects.filter(user=user, used_at=None, expires_at__gt=now).update(expires_at=now)
+    _expire_codes(user)
     OneTimeCode.objects.create(
         user=user,
         digest=_digest(code),
         issued_by=issued_by,
-        expires_at=now + settings.ONE_TIME_CODE_LIFETIME,
+        expires_at=timezone.now() + settings.ONE_TIME_CODE_LIFETIME,
     )
     return code
 
@@ -126,7 +130,7 @@ def set_active(actor, user, active: bool) -> None:
     user.save(update_fields=["is_active"])
     if not active:
         revoke_sessions(user)
-        OneTimeCode.objects.filter(user=user, used_at=None).update(expires_at=timezone.now())
+        _expire_codes(user)
     record("users.activated" if active else "users.deactivated", actor=actor, resource=user)
 
 
@@ -156,6 +160,8 @@ def change_own_password(user, new_password: str, *, session_key: str) -> None:
     user.set_password(new_password)
     user.save(update_fields=["password"])
     revoke_sessions(user, keep=session_key)
+    # Un código pendiente permitiría deshacer el cambio a quien lo tuviera.
+    _expire_codes(user)
     record("auth.password_changed", actor=user, resource=user)
 
 

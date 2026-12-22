@@ -14,7 +14,9 @@ Diseño aprobado el 2026-12-22.
 - **OWASP:** uso el [Top 10:2025](https://owasp.org/Top10/2025/), con evidencia, fecha y resultado por categoría.
 - **Regresión:** cada vulnerabilidad corregida deja una prueba.
 
-## CI/CD previsto (fase 6)
+## CI/CD
+
+Definido en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
 
 | Etapa | Herramienta | Bloquea si |
 |---|---|---|

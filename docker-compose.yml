@@ -6,6 +6,9 @@ x-hardening: &hardening
   read_only: true
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
+  # Un fallo o un ataque en un servicio no puede agotar la máquina.
+  pids_limit: 200
+  mem_limit: 256m
 
 x-app-env: &app-env
   DJANGO_SETTINGS_MODULE: config.settings.prod
@@ -21,6 +24,7 @@ services:
   db:
     image: postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
     <<: *hardening
+    mem_limit: 1g
     # El punto de entrada oficial prepara el volumen y luego cambia al usuario postgres.
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     environment:
@@ -61,6 +65,7 @@ services:
     image: inventario-ventas/web:local
     build: { context: ., dockerfile: backend/Dockerfile, target: web }
     <<: *hardening
+    mem_limit: 2g
     environment:
       <<: *app-env
       DB_USER: inventario_app

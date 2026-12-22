@@ -14,6 +14,7 @@ __pycache__/
 .hypothesis/
 .ruff_cache/
 .coverage
+.coverage.*
 htmlcov/
 backend/staticfiles/
 

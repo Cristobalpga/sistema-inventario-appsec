@@ -290,3 +290,9 @@ def test_demo_data(monkeypatch, capsys):
     assert Sale.objects.count() == 1
     call_command("check_stock")
     assert "4 saldos correctos" in capsys.readouterr().out
+
+
+def test_the_service_requires_a_reason_to_void(make_product, make_sale, make_user):
+    sale = make_sale(make_product(quantity=5))
+    with pytest.raises(ValidationError):
+        services.void_sale(make_user("supervisor"), sale, reason="")

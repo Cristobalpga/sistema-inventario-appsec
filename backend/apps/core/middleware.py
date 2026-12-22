@@ -1,6 +1,14 @@
+import logging
+
 from django.conf import settings
+from django.db import OperationalError
+from django.http import HttpResponse
+from django.template.loader import render_to_string
+from psycopg.errors import QueryCanceled
 
 from . import context
+
+logger = logging.getLogger(__name__)
 
 CONTENT_SECURITY_POLICY = "; ".join(
     [
@@ -50,4 +58,27 @@ class SecurityHeadersMiddleware:
         response["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
         response["Permissions-Policy"] = "camera=(), geolocation=(), microphone=(), payment=()"
         response.headers.setdefault("Cache-Control", "no-store")
+        return response
+
+
+class DatabaseBusyMiddleware:
+    """Un bloqueo o una consulta que agota su tiempo es pasajero: se explica y se puede repetir.
+
+    La transacción ya se revirtió. La plantilla no consulta la base, que puede no responder.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_exception(self, request, exception):
+        if not isinstance(exception, OperationalError):
+            return None
+        cause = exception.__cause__
+        logger.error("Operación de base de datos interrumpida: %s", type(cause).__name__)
+        slow = isinstance(cause, QueryCanceled)
+        response = HttpResponse(render_to_string("503.html", {"slow": slow}), status=503)
+        response["Retry-After"] = "5"
         return response

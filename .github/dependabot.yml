@@ -1,0 +1,13 @@
+version: 2
+# Las dependencias de Python llevan un bloqueo propio (deploy/scripts/lock.py), que Dependabot no
+# sabe regenerar. pip-audit las revisa en cada ejecución y cada semana.
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directory: /backend
+    schedule: { interval: weekly }
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly }

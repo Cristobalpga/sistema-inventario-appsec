@@ -19,7 +19,6 @@ Módulos: `accounts`, `catalog`, `inventory`, `sales`, `reports`, `audit` y `cor
 | `db` | datos | Ninguno |
 | `migrate` (ejecución única) | datos | Ninguno |
 | `dev-certs` (ejecución única, solo local) | ninguna | Ninguno |
-| `backup` (previsto para la fase 6) | datos | Ninguno |
 
 **Flujo crítico de una venta:**
 

@@ -199,3 +199,29 @@ def test_proxy_address_is_used_only_when_trusted(make_user, settings):
     attempt(user.username, **{"X-Forwarded-For": "203.0.113.9"})
     addresses = AuditEvent.objects.filter(action="auth.login_failed").order_by("id")
     assert [e.ip_address for e in addresses] == ["192.0.2.1", "203.0.113.9"]
+
+
+def test_changing_the_password_expires_pending_codes(admin, make_user, sign_in):
+    """Regresión: un código emitido antes permitía deshacer el cambio y tomar la cuenta."""
+    user = make_user()
+    code = services.issue_code(admin, user)
+    new = "Otra-Clave-Larga-77"
+    data = {"current_password": PASSWORD, "new_password": new, "confirmation": new}
+    assert sign_in(user).post("/mi-cuenta/contrasena/", data).status_code == 302
+    stolen = "Clave-Del-Intruso-99"
+    data = {"code": code, "new_password": stolen, "confirmation": stolen}
+    assert Client().post("/restablecer/", data).status_code == 400
+    user.refresh_from_db()
+    assert user.check_password(new)
+
+
+def test_guessing_the_current_password_closes_the_session(make_user, sign_in):
+    """Regresión: desde una sesión abierta se podían probar contraseñas sin límite."""
+    user = make_user()
+    client = sign_in(user)
+    new = "Otra-Clave-Larga-77"
+    data = {"current_password": "incorrecta", "new_password": new, "confirmation": new}
+    statuses = [client.post("/mi-cuenta/contrasena/", data).status_code for _ in range(5)]
+    assert statuses == [400] * 4 + [302]
+    assert client.get("/").url.startswith("/entrar/")
+    assert AuditEvent.objects.filter(action="auth.session_revoked", actor=user).count() == 1

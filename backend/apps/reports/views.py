@@ -3,10 +3,9 @@ from dataclasses import dataclass
 from functools import wraps
 
 from django.core.paginator import Paginator
-from django.db import OperationalError, connection, transaction
+from django.db import connection, transaction
 from django.shortcuts import render
 from django.views.decorators.http import require_safe
-from psycopg.errors import QueryCanceled
 
 from apps.accounts.access import requires
 from apps.audit.services import record
@@ -49,15 +48,10 @@ def bounded(view):
 
     @wraps(view)
     def wrapper(request):
-        try:
-            with transaction.atomic():
-                with connection.cursor() as cursor:
-                    cursor.execute("SELECT set_config('statement_timeout', %s, true)", [TIMEOUT])
-                return view(request)
-        except OperationalError as error:
-            if not isinstance(error.__cause__, QueryCanceled):
-                raise
-            return render(request, "reports/timeout.html", status=503)
+        with transaction.atomic():
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT set_config('statement_timeout', %s, true)", [TIMEOUT])
+            return view(request)
 
     return wrapper
 

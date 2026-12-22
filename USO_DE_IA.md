@@ -1,6 +1,6 @@
 # Uso de inteligencia artificial
 
-Última actualización: 2026-12-22 (fase 4e).
+Última actualización: 2026-12-22 (fases 5 a 7).
 
 ## Herramientas y tareas
 
@@ -17,6 +17,7 @@ Fragmentos literales:
 1. «Antes de implementar, analiza los requisitos y presenta una propuesta técnica. No empieces a programar en la primera respuesta.»
 2. «Elabora una matriz STRIDE con al menos 12 amenazas concretas, relacionadas con los componentes y flujos reales de esta aplicación.»
 3. «Aprobar diseño» y «Comenzar fase 4a»
+4. «Enfócate en terminar el proyecto sin realizar muchas pruebas ya que se esta haciendo tarde.»
 
 ## Contenido generado que se corrigió
 
@@ -32,6 +33,8 @@ Estas correcciones las hizo la propia herramienta al revisar o probar su trabajo
 | Líneas de una venta | Se guardaban en un orden arbitrario, distinto del que veía quien cobra. Las pruebas pasaban y se detectó en una captura de pantalla | Se conserva el orden del formulario; se añadió una prueba | El comprobante debe coincidir con lo que se cobró |
 | `.gitignore` | La regla `reports/`, para informes generados, ocultaba también el módulo de reportes. Todo pasaba en el equipo de trabajo, pero faltaba en el commit | La regla se limitó a la raíz | Lo que cuenta es lo que hay en el repositorio; por eso se prueba desde un clon limpio |
 | Reporte «Más vendidos» | Repetía la consulta más costosa para paginar. Funcionaba, pero con un año de datos rozaba el tiempo límite | Se lee una sola vez; se midió antes y después | Las pruebas con pocos datos no revelan problemas de rendimiento |
+| Capacidad de los reportes | El límite por IP de la fase 4e parecía suficiente, pero 20 reportes a la vez hacían esperar 18 s a la caja | Límite de reportes simultáneos y más hilos; medido de nuevo en 0,1 s | La prueba anterior comprobó que las ventas respondían, no cuánto tardaban |
+| Cambio de contraseña | No anulaba los códigos de restablecimiento pendientes | Se anulan; prueba de regresión | Quien tuviera un código podía deshacer el cambio |
 | Configuración de Ruff | No reconocía `backend/` como código propio y ordenaba mal las importaciones | Se declaró la ruta en `pyproject.toml` | Un aviso falso habitual acaba por ignorarse |
 
 ## Revisión y validación humana

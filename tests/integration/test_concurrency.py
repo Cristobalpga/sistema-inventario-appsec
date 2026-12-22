@@ -4,11 +4,11 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
-from threading import Barrier
+from threading import Barrier, Event
 
 import pytest
 from django.core.exceptions import ValidationError
-from django.db import connection
+from django.db import connection, transaction
 
 from apps.accounts import services
 from apps.accounts.models import Role, User
@@ -255,3 +255,36 @@ def test_sales_and_catalog_changes_do_not_deadlock(admin, make_user, make_produc
     for sale in Sale.objects.prefetch_related("lines"):
         assert sale.total == sum(line.total for line in sale.lines.all())
     assert Stock.objects.get(product=product).quantity == 50 - Sale.objects.count()
+
+
+def test_a_busy_database_answers_503_and_saves_nothing(make_user, make_product, sign_in):
+    """Regresión: esperar demasiado un bloqueo terminaba en un error 500."""
+    product, keeper = make_product(quantity=5), make_user("inventario")
+    client = sign_in(keeper)
+    data = {"quantity": "1", "reason": "damaged", "request_key": uuid.uuid4()}
+    url = f"/existencias/{product.pk}/salida/"
+    with connection.cursor() as cursor:
+        cursor.execute("SET lock_timeout = '100ms'")
+    try:
+        held, release = Event(), Event()
+
+        def hold():
+            with transaction.atomic():
+                Stock.objects.select_for_update().get(product=product)
+                held.set()
+                release.wait(10)
+            connection.close()
+
+        with ThreadPoolExecutor(1) as pool:
+            pool.submit(hold)
+            assert held.wait(10)
+            response = client.post(url, data)
+            release.set()
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute("RESET lock_timeout")
+    assert (response.status_code, response["Retry-After"]) == (503, "5")
+    assert "ocupado" in response.content.decode()
+    assert Stock.objects.get(product=product).quantity == 5
+    # Repetir el mismo formulario funciona.
+    assert client.post(url, data).status_code == 302

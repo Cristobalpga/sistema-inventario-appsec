@@ -2,7 +2,7 @@
 
 Aplicación web para que una pequeña empresa administre usuarios, productos, existencias, ventas, reportes y auditoría.
 
-> **Estado: fase 4e.** Están todas las funciones previstas: acceso, usuarios, roles, catálogo, inventario, ventas, reportes y auditoría. Faltan el endurecimiento, el pipeline, los respaldos y el despliegue. Consulta el [plan](docs/plan.md).
+> **Estado:** todas las fases están implementadas. Falta comprobar el pipeline en GitHub y la revisión humana. Consulta los [criterios de aceptación](docs/aceptacion.md).
 
 ## Tecnologías
 
@@ -98,13 +98,14 @@ python backend/manage.py runserver
 
 ## Pruebas y análisis
 
-Requieren la base de datos desechable del paso anterior.
+Requieren la base de datos desechable del paso anterior. Las de navegador necesitan `playwright install chromium`; sin él se omiten.
 
 | Comprobación | Comando |
 |---|---|
 | Pruebas y cobertura | `pytest -n auto --cov` |
+| Cobertura de módulos críticos | `python deploy/scripts/coverage_gate.py` |
 | Estilo y errores | `ruff check .` y `ruff format --check .` |
-| Análisis de seguridad | `bandit -q -r backend deploy/scripts` |
+| Análisis de seguridad | `bandit -q -c pyproject.toml -r backend deploy/scripts` |
 | Dependencias vulnerables | `pip-audit --disable-pip --require-hashes -r Requirements.txt` |
 
 Consulta los [resultados reales](docs/testing/resultados.md).
@@ -118,7 +119,7 @@ Ambos se generan. Para cambiarlos, sigue las [convenciones](docs/convenciones.md
 
 ## Producción
 
-Aún no es apto para producción. La configuración prevista:
+Antes de usarlo con datos reales, completa lo pendiente en los [criterios de aceptación](docs/aceptacion.md) y lee los [riesgos residuales](docs/security/riesgos-residuales.md). La configuración:
 
 - Se combina con `docker-compose.prod.yml`, que publica los puertos 80 y 443.
 - Requiere `TLS_CERT_DIR`, con `tls.crt` y `tls.key` legibles por el usuario 101.
@@ -148,7 +149,29 @@ No se ejecuta sola: hay que programarla, por ejemplo una vez al mes. Antes, conf
 
 ## Respaldo y restauración
 
-Pendientes para la fase 6.
+```bash
+python deploy/scripts/backup.py create
+```
+
+Guarda en `backups/` un archivo cifrado con `BACKUP_PASSPHRASE`, sin sesiones. Prográmalo a diario, copia los archivos a otro lugar y **guarda la clave fuera del servidor**.
+
+Solo se restaura en una base vacía, por ejemplo en un equipo nuevo con su `.env` y la misma `BACKUP_PASSPHRASE`:
+
+```bash
+docker compose up -d --wait db
+```
+
+```bash
+python deploy/scripts/backup.py restore backups/ARCHIVO.dump.gpg
+```
+
+```bash
+docker compose up -d --wait
+```
+
+## Pipeline
+
+[`ci.yml`](.github/workflows/ci.yml) se ejecuta en cada pull request, en `main`, en las etiquetas `v*` y cada semana. Si todo pasa en `main` o en una etiqueta, publica las imágenes en GHCR. Los informes de Trivy y ZAP quedan como artefactos de la ejecución.
 
 ## Estructura
 
@@ -158,10 +181,8 @@ frontend/    Plantillas y archivos estáticos
 database/    Cuentas de base de datos, migraciones y datos de prueba
 deploy/      Nginx y scripts de operación
 docs/        Arquitectura, seguridad, amenazas, diagramas y pruebas
-tests/       Pruebas unitarias, de integración y de seguridad
+tests/       Pruebas unitarias, de integración, de seguridad y de navegador
 ```
-
-`.github/workflows/` se añadirá en la fase 6.
 
 ## Limitaciones conocidas
 

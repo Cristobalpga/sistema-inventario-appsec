@@ -14,6 +14,7 @@ ACTIONS = {
     "auth.password_change_failed": "Cambio de contraseña fallido",
     "auth.password_changed": "Contraseña cambiada",
     "auth.session_expired": "Sesión caducada",
+    "auth.session_revoked": "Sesión cerrada por contraseñas erróneas",
     "categories.activated": "Categoría activada",
     "categories.created": "Categoría creada",
     "categories.deactivated": "Categoría desactivada",
