@@ -2,20 +2,36 @@
 
 Solo se registran ejecuciones reales. Una prueba sin ejecutar figura como pendiente.
 
-## Tarjetas, sesión única y SAST — 2026-12-22
+## SonarQube y análisis de las imágenes — 2026-12-22
+
+Se ejecutaron en local las herramientas y los comandos de `pipeline.yml`. **El pipeline todavía no se ha ejecutado en GitHub.**
+
+| Comprobación | Resultado |
+|---|---|
+| `pytest --cov` | 400 aprobadas, 0 fallidas; cobertura de 97 % |
+| SonarQube Community 26.12 | 0 errores, 0 vulnerabilidades y 0 puntos de seguridad en 6881 líneas; cobertura de 97,0 %. Queda un aviso de accesibilidad |
+| `sonar_gate.py` | Rechazó el primer análisis, con 6 vulnerabilidades, y aprobó el segundo |
+| Trivy, imágenes | Primer análisis: vulnerabilidades altas y críticas con corrección en `web` y `proxy`. Tras corregirlas, 0 en ambas. Sin secretos |
+| Trivy, `Dockerfile` | 0 hallazgos altos o críticos |
+| Gitleaks 8.30.0, en todo el historial | Sin hallazgos |
+| pip-audit | Sin vulnerabilidades conocidas |
+| OWASP ZAP | 58 comprobaciones superadas, ninguna alerta alta ni media. Una baja: falta HSTS, que en local está desactivado a propósito |
+| Despliegue, `smoke.py` y restauración de un respaldo | 7 de 7; coinciden ventas, importe, auditoría y tarjetas |
+| Publicación en un registro local | Lo publicado coincide con lo analizado; una imagen alterada se rechaza |
+
+**SonarQube** señaló seis vulnerabilidades, todas falsos positivos: tres textos con la palabra «password» en el catálogo de auditoría, la memoria compartida propia del contenedor y dos por el certificado autofirmado que consulta `smoke.py`. Están excluidas una por una, con su motivo, en `sonar-project.properties`.
+
+**Trivy** sí encontró problemas reales: Nginx 1.30.6 y paquetes de su imagen base sin actualizar, y bibliotecas que `pip` lleva dentro. Se cambió a la imagen oficial de Nginx (1.30.9), que se actualiza más a menudo, y se retiró `pip` de la imagen final.
+
+## Tarjetas y sesión única — 2026-12-22
 
 | Comprobación | Resultado |
 |---|---|
 | `pytest --cov` | 399 aprobadas, 0 fallidas; cobertura de 97 % |
 | SEC-19 | Un acceso nuevo cierra la sesión anterior; con cuatro accesos a la vez queda una sola |
 | SEC-20 | Un cliente no puede ver, cambiar ni borrar tarjetas ajenas; un número inválido se rechaza sin repetirlo en la página |
-| Semgrep 1.190.0, con las reglas de `pipeline.yml` | 0 hallazgos de nivel ERROR y 9 avisos, revisados abajo. El fallo de prueba se detecta |
 | Bandit 1.9 y Gitleaks 8.30.0 | Sin hallazgos en el código ni en el historial. Bandit detecta el fallo de prueba |
 | Actualización desde la versión anterior | Migración aplicada sobre una base con datos; se conservaron |
-
-**Semgrep** marcó además cuatro ERROR en `deploy/scripts`: tres ejecutan comandos fijos, sin datos de usuarios ni intérprete de órdenes, y `smoke.py` acepta el certificado autofirmado porque solo consulta el equipo local. Se excluyeron en su línea con `nosemgrep`. Los nueve avisos no corresponden a fallos: contraseñas aleatorias de demostración, consultas a la propia aplicación, la cabecera `Host`, que valida `DJANGO_ALLOWED_HOSTS`, y el CSV, que ya neutraliza las fórmulas.
-
-El guion de Semgrep se ejecutó fuera de GitHub, con el programa instalado en lugar de la imagen de Docker. `pipeline.yml` completo todavía no se ha ejecutado en GitHub.
 
 ## Registro de clientes y transferencias — 2026-12-22
 
@@ -62,7 +78,7 @@ El guion de Semgrep se ejecutó fuera de GitHub, con el programa instalado en lu
 
 Los hallazgos corregidos están en la [revisión OWASP](../security/owasp-top10-2025.md).
 
-**Sin ejecutar:** el pipeline en GitHub y, con él, Trivy y ZAP, que este entorno no pudo descargar. Semgrep se ejecutó después; consulta «Tarjetas, sesión única y SAST».
+**Sin ejecutar:** el pipeline en GitHub y, con él, Trivy y ZAP. Se ejecutaron después en local; consulta «SonarQube y análisis de las imágenes».
 
 ## Fase 4e — 2026-12-22
 
@@ -233,7 +249,6 @@ La cobertura no contabiliza `prod.py`, porque sus pruebas lo cargan en procesos 
 - Para construir las imágenes en el entorno de desarrollo remoto se usó una imagen base de Python con el certificado de su proxy de red añadido. La construcción sin ese cambio no se ha probado.
 - No se probó en macOS. La persona responsable instaló y usó en Windows, con Docker, las versiones anteriores a este cambio; no se ejecutaron allí las pruebas automáticas.
 - `check --deploy` avisa de que HSTS no incluye subdominios ni precarga. Es intencional: depende del dominio de producción.
-- El escaneo con Trivy y ZAP está pendiente (fase 6).
 
 ## Estado de las pruebas de amenazas
 
@@ -246,4 +261,4 @@ La cobertura no contabiliza `prod.py`, porque sus pruebas lo cargan en procesos 
 | SEC-05, 10 y 12 | Aprobadas en la fase 4e |
 | SEC-15 | Aprobada al añadir clientes |
 | OPS-01 | Aprobada en la fase 6 |
-| OPS-02 | Parcial: falta el análisis de imágenes en GitHub |
+| OPS-02 | Parcial en esa fecha; el análisis de imágenes se completó después |

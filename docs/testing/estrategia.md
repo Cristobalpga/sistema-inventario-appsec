@@ -16,18 +16,18 @@ Diseño aprobado el 2026-12-22.
 
 ## CI/CD
 
-Definido en [`ci.yml`](../../.github/workflows/ci.yml). El SAST está en [`pipeline.yml`](../../.github/workflows/pipeline.yml): `ci.yml` lo ejecuta en cada cambio y no publica si falla.
+Definido en [`pipeline.yml`](../../.github/workflows/pipeline.yml).
 
 | Etapa | Herramienta | Bloquea si |
 |---|---|---|
 | Calidad | Ruff | Hay errores |
 | Pruebas | pytest y coverage | Falla una prueba o baja la cobertura |
-| SAST | Bandit y Semgrep | Hay hallazgos altos sin resolver, o la herramienta no detecta un fallo de prueba |
+| SAST | SonarQube, con el informe de Bandit | No supera el umbral, o queda algún error, vulnerabilidad o punto de seguridad en todo el código |
 | Secretos | Gitleaks | Detecta un secreto |
 | Dependencias | pip-audit | Hay una vulnerabilidad conocida sin excepción aprobada |
-| Imagen y SBOM | Trivy | Hay vulnerabilidades críticas o altas con corrección |
+| Imagen y SBOM | Trivy | Hay vulnerabilidades críticas o altas con corrección, o un secreto dentro de una imagen |
 | DAST | OWASP ZAP sobre Compose temporal | Hay alertas altas |
-| Publicación | GHCR | Falla cualquier etapa; solo desde `main` protegida o etiquetas |
+| Publicación | GHCR | Falla cualquier etapa o lo publicado no coincide con lo analizado; solo desde `main` protegida o etiquetas |
 
 - Permisos `contents: read` por defecto y `packages: write` solo al publicar.
 - Actions fijadas a SHA completo y actualizadas con Dependabot.

@@ -6,6 +6,7 @@ import pytest
 from apps.core import context
 from apps.core.logging import JsonFormatter
 from init_env import render
+from sonar_gate import METRICS, failures
 
 
 def test_request_id_accepts_proxy_format():
@@ -32,3 +33,14 @@ def test_generated_env_has_distinct_secrets_and_no_placeholders():
     assert values["C"] == "fijo"
     assert values["A"] != values["B"]
     assert min(len(values["A"]), len(values["B"])) >= 50
+
+
+def test_sonar_gate_blocks_any_open_finding():
+    def measured(**values):
+        return [{"metric": name, "value": str(values.get(name, 0))} for name in METRICS]
+
+    assert failures(measured()) == []
+    assert failures(measured(vulnerabilities=2)) == ["Vulnerabilidades: 2"]
+    assert failures(measured(security_hotspots=1))
+    # Una respuesta incompleta no cuenta como aprobada.
+    assert failures([])

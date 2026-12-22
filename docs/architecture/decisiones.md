@@ -153,8 +153,11 @@ Referencias consultadas: [seguridad de la lógica de negocio, de OWASP](https://
 | La inactividad pasa de 30 a 15 minutos | El sistema muestra datos personales y de pago, y las cajas son equipos compartidos |
 | La pantalla sin uso se sustituye por un archivo estático | Sin JavaScript, y recargar una página de la aplicación mantendría viva la sesión |
 | Las contraseñas de desarrollo se generan en `.env.dev`, y la de las pruebas en cada ejecución | No queda ninguna credencial escrita en el código |
-| SAST en `pipeline.yml`, separado y reutilizado por `ci.yml` | Se puede lanzar solo, y sigue siendo obligatorio para publicar |
-| Reglas de Semgrep fijadas a una revisión de su repositorio | El resultado es reproducible y el análisis se ejecuta sin red |
+| SAST con SonarQube, elegido por la persona responsable; sustituye a Semgrep | Un solo panel para seguridad, calidad y cobertura. Bandit se conserva como entrada adicional |
+| Comprobación propia además del umbral de SonarQube | El umbral por defecto solo mira el código nuevo: aprobó un análisis con seis vulnerabilidades |
+| Los falsos positivos se excluyen por regla y archivo, con su motivo | Una exclusión general ocultaría fallos reales |
+| Imagen oficial de Nginx, con configuración propia para funcionar sin privilegios | La variante sin privilegios llevaba dos meses sin actualizar y tenía fallos críticos en HTTP/2 |
+| `pip` se retira de la imagen `web` | No hace falta para ejecutar y añadía bibliotecas vulnerables |
 
 ## Decisiones de la interfaz
 

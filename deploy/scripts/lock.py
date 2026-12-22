@@ -25,7 +25,7 @@ def main() -> int:
         if index:
             # El bloqueo de ejecución usa exactamente las versiones ya probadas.
             command += ["--constraint", "Requirements.txt"]
-        subprocess.run(command, cwd=ROOT, check=True)  # nosec B603  # nosemgrep
+        subprocess.run(command, cwd=ROOT, check=True)  # nosec B603
     return 0
 
 

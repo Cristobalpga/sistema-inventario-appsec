@@ -185,7 +185,59 @@ docker compose up -d --wait
 
 ## Pipeline
 
-[`ci.yml`](.github/workflows/ci.yml) se ejecuta en cada pull request, en `main`, en las etiquetas `v*` y cada semana. Si todo pasa en `main` o en una etiqueta, publica las imágenes en GHCR. El análisis estático (SAST) está en [`pipeline.yml`](.github/workflows/pipeline.yml): Bandit, Semgrep y Gitleaks. `ci.yml` lo ejecuta siempre; también se puede lanzar a mano en **Actions > SAST > Run workflow**. Los informes de Trivy y ZAP quedan como artefactos de la ejecución.
+[`pipeline.yml`](.github/workflows/pipeline.yml) se ejecuta en cada pull request, en `main`, en las etiquetas `v*`, cada semana y a mano desde **Actions**. Publica las imágenes en GHCR solo si todo pasa en `main` o en una etiqueta.
+
+| Etapa | Herramienta |
+|---|---|
+| Calidad, pruebas y cobertura | Ruff, pytest y coverage |
+| SAST | SonarQube, que recibe también la cobertura y el informe de Bandit |
+| Secretos en todo el historial | Gitleaks |
+| Dependencias | pip-audit |
+| Dockerfile e imágenes: configuración, vulnerabilidades, secretos y SBOM | Trivy |
+| Despliegue, respaldo y restauración | Docker Compose |
+| Análisis dinámico | OWASP ZAP |
+| Publicación | Descarga lo publicado y comprueba que es lo analizado |
+
+### Configurar SonarQube en GitHub
+
+En **Settings > Secrets and variables > Actions**:
+
+| Tipo | Nombre | Valor |
+|---|---|---|
+| Secreto | `SONAR_TOKEN` | Token creado en SonarQube |
+| Variable | `SONAR_HOST_URL` | Dirección del servidor. No la crees si usas SonarQube Cloud |
+| Variable | `SONAR_ORGANIZATION` | Solo en SonarQube Cloud |
+| Variable | `SONAR_PROJECT_KEY` | Solo en SonarQube Cloud, si la clave no es `sistema-inventario-ventas` |
+
+En SonarQube Cloud, desactiva **Automatic Analysis** en **Administration > Analysis Method**: no puede convivir con el pipeline. GitHub no puede llegar a un SonarQube instalado en tu equipo; ese se usa como se explica a continuación.
+
+### SonarQube en tu equipo
+
+```bash
+docker compose -f docker-compose.sonar.yml up -d --wait
+```
+
+Abre <http://localhost:9000>, entra con `admin` y `admin` y cambia la contraseña. En **My Account > Security**, crea un token de tipo **Global Analysis Token**. En PowerShell:
+
+```powershell
+$env:SONAR_TOKEN = "TU_TOKEN"
+```
+
+```bash
+docker compose -f docker-compose.sonar.yml run --rm scanner
+```
+
+El resultado aparece en el panel. Para incluir la cobertura, genera antes los informes con las pruebas:
+
+```bash
+coverage xml -o reports/coverage.xml
+```
+
+Para detenerlo:
+
+```bash
+docker compose -f docker-compose.sonar.yml down
+```
 
 ## Estructura
 

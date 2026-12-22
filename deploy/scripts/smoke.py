@@ -11,7 +11,7 @@ import urllib.request
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "https://localhost:8443"
 # El certificado local es autofirmado; este script no debe usarse contra producción.
-CONTEXT = ssl._create_unverified_context()  # noqa: S323  # nosec B323  # nosemgrep
+CONTEXT = ssl._create_unverified_context()  # noqa: S323  # nosec B323
 
 
 def fetch(path, **headers):

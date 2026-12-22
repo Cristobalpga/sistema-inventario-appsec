@@ -1,13 +1,15 @@
 # syntax=docker/dockerfile:1
 # Contexto de construcción: raíz del repositorio.
 ARG PYTHON_IMAGE=python:3.13.18-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
-ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:stable-trixie@sha256:ec0f7ecb1fbd84959ac114e65fb36074ffc97d4d51db0f18ee925162d889dcef
+ARG NGINX_IMAGE=nginx:stable-trixie@sha256:3365b0811db5367912f2591c660ec6b4ec3795f3a9e02f675104d1bd25bbb652
 
 FROM ${PYTHON_IMAGE} AS web
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DJANGO_SETTINGS_MODULE=config.settings.prod
 WORKDIR /app/backend
 COPY backend/requirements.lock ./
-RUN pip install --no-cache-dir --no-deps --require-hashes -r requirements.lock
+# pip solo hace falta aquí. Quitarlo retira también las bibliotecas que trae dentro.
+RUN pip install --no-cache-dir --no-deps --require-hashes -r requirements.lock \
+    && pip uninstall --yes pip
 COPY backend/ ./
 COPY frontend/ /app/frontend/
 # Valores ficticios que existen solo durante esta instrucción; no quedan en la imagen final.
@@ -20,6 +22,7 @@ HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=5 CMD ["pyt
 CMD ["gunicorn", "config.wsgi:application"]
 
 FROM ${NGINX_IMAGE} AS proxy
+COPY deploy/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY deploy/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=web /app/backend/staticfiles /srv/static
 # El volumen de certificados locales hereda este propietario al crearse.

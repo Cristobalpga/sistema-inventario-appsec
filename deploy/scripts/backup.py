@@ -54,7 +54,7 @@ def read_passphrase() -> str:
 
 def run_in_database(script: str, passphrase: str, source=None, target=None) -> None:
     command = ["docker", "compose", "exec", "-T", "db", "bash", "-c", PREPARE + script]
-    process = subprocess.Popen(  # nosec B603  # nosemgrep
+    process = subprocess.Popen(  # nosec B603
         command, cwd=ROOT, stdin=subprocess.PIPE, stdout=target
     )
     try:
