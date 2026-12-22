@@ -15,16 +15,22 @@ TARGETS = {
 
 
 def main() -> int:
+    # Los argumentos nunca llegan al comando: solo deciden si se añade una opción fija.
+    upgrade = sys.argv[1:] == ["--upgrade"]
+    if sys.argv[1:] and not upgrade:
+        raise SystemExit("Uso: python deploy/scripts/lock.py [--upgrade]")
     for index, (source, output) in enumerate(TARGETS.items()):
         command = [
             sys.executable, "-m", "uv", "pip", "compile", source,
             "--universal", "--python-version", "3.13", "--generate-hashes",
             "--custom-compile-command", "python deploy/scripts/lock.py",
-            "--output-file", output, "--quiet", *sys.argv[1:],
+            "--output-file", output, "--quiet",
         ]  # fmt: skip
         if index:
             # El bloqueo de ejecución usa exactamente las versiones ya probadas.
             command += ["--constraint", "Requirements.txt"]
+        if upgrade:
+            command.append("--upgrade")
         subprocess.run(command, cwd=ROOT, check=True)  # nosec B603
     return 0
 

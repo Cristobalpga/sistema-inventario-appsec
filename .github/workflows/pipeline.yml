@@ -35,7 +35,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.13", cache: pip, cache-dependency-path: Requirements.txt }
-      - run: pip install --require-hashes -r Requirements.txt
+      - run: "pip install --only-binary :all: --require-hashes -r Requirements.txt"
       - run: ruff check . && ruff format --check .
       - run: playwright install --with-deps chromium
       - run: python deploy/scripts/init_env.py --dev
@@ -107,7 +107,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.13", cache: pip, cache-dependency-path: Requirements.txt }
-      - run: pip install --require-hashes -r Requirements.txt
+      - run: "pip install --only-binary :all: --require-hashes -r Requirements.txt"
       - run: pip-audit --disable-pip --require-hashes -r Requirements.txt
 
   image:
@@ -161,12 +161,13 @@ jobs:
           python3 deploy/scripts/smoke.py https://localhost:9443
       - name: OWASP ZAP, exploración pasiva sin iniciar sesión
         run: |
-          chmod 777 reports
-          docker run --rm --network host -v "$PWD/reports:/zap/wrk" "$ZAP" \
+          # ZAP funciona con el usuario 1000: solo se le da esta carpeta.
+          sudo install -d -o 1000 -g 1000 -m 755 reports/zap
+          docker run --rm --network host -v "$PWD/reports/zap:/zap/wrk" "$ZAP" \
             zap-baseline.py -t https://localhost:8443/entrar/ -I -J zap.json -r zap.html
           python3 -c "
           import json
-          sites = json.load(open('reports/zap.json'))['site']
+          sites = json.load(open('reports/zap/zap.json'))['site']
           high = [a['name'] for s in sites for a in s['alerts'] if a['riskcode'] == '3']
           raise SystemExit(f'Alertas altas: {high}' if high else 0)"
       - if: failure()
