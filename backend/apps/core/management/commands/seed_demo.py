@@ -31,7 +31,8 @@ DEMO_PRODUCTS = [
 # Datos inventados. Las cédulas y los teléfonos usan prefijos que no se asignan, y las tarjetas son
 # los números de prueba que publican las propias marcas: no pertenecen a nadie.
 DEMO_CUSTOMERS = [
-    ("María Pérez", "maria.perez", "0-900-0001", "+507 0000-0001", "Calle Ficticia 1, Ciudad Ejemplo",
+    ("María Pérez", "maria.perez", "0-900-0001", "+507 0000-0001",
+     "Calle Ficticia 1, Ciudad Ejemplo",
      "TRF-DEMO-000001", "Visa", "4111111111111111", "12/30"),
     ("José González", "jose.gonzalez", "0-900-0002", "+507 0000-0002",
      "Avenida Imaginaria 22, Ciudad Ejemplo", "TRF-DEMO-000002", "Mastercard", "5555555555554444",
