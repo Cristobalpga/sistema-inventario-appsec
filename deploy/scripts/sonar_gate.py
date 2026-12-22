@@ -1,21 +1,22 @@
-"""Falla si SonarQube tiene algún fallo o punto de seguridad sin resolver en todo el código.
+"""Espera el análisis de SonarQube y falla si no se cumple alguna de estas condiciones:
 
-El umbral por defecto de SonarQube solo mira el código nuevo: el primer análisis lo supera
-siempre, aunque haya vulnerabilidades.
+- El umbral de calidad, que solo mira el código nuevo. En el primer análisis todavía no existe.
+- Ningún fallo ni punto de seguridad sin resolver en todo el código. No se aplica a los pull
+  requests, donde solo cuenta lo que cambia.
 
-Uso, después del análisis: python deploy/scripts/sonar_gate.py
-Lee SONAR_HOST_URL, SONAR_TOKEN y, si hace falta, SONAR_PROJECT_KEY.
+Uso, después del análisis: python deploy/scripts/sonar_gate.py [.scannerwork/report-task.txt]
+Lee SONAR_HOST_URL y SONAR_TOKEN.
 """
 
 import json
 import os
-import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+TIMEOUT = 300
 METRICS = {
     "vulnerabilities": "Vulnerabilidades",
     "bugs": "Errores",
@@ -23,10 +24,33 @@ METRICS = {
 }
 
 
-def project_key() -> str:
-    properties = (ROOT / "sonar-project.properties").read_text(encoding="utf-8")
-    declared = re.search(r"^sonar\.projectKey=(.+)$", properties, re.M)[1].strip()
-    return os.environ.get("SONAR_PROJECT_KEY") or declared
+def api(path: str, **query) -> dict:
+    # El token solo se envía al servidor configurado, nunca a una dirección leída del informe.
+    host = os.environ["SONAR_HOST_URL"].rstrip("/")
+    if not host.startswith(("https://", "http://")):
+        raise SystemExit("SONAR_HOST_URL debe empezar por https:// o http://")
+    request = urllib.request.Request(
+        f"{host}/api/{path}?{urllib.parse.urlencode(query)}",
+        headers={"Authorization": f"Bearer {os.environ['SONAR_TOKEN']}"},
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:  # nosec B310
+        return json.load(response)
+
+
+def finished_task(task_id: str) -> dict:
+    deadline = time.monotonic() + TIMEOUT
+    while time.monotonic() < deadline:
+        task = api("ce/task", id=task_id)["task"]
+        if task["status"] == "SUCCESS":
+            return task
+        if task["status"] not in {"PENDING", "IN_PROGRESS"}:
+            raise SystemExit(f"SonarQube no terminó el análisis: {task['status']}")
+        time.sleep(3)
+    raise SystemExit("SonarQube no terminó el análisis a tiempo.")
+
+
+def gate_failures(status: str) -> list[str]:
+    return [] if status in {"OK", "NONE"} else [f"Umbral de calidad: {status}"]
 
 
 def failures(measures: list[dict]) -> list[str]:
@@ -37,16 +61,23 @@ def failures(measures: list[dict]) -> list[str]:
 
 
 def main() -> int:
-    host = os.environ["SONAR_HOST_URL"].rstrip("/")
-    if not host.startswith(("https://", "http://")):
-        raise SystemExit("SONAR_HOST_URL debe empezar por https:// o http://")
-    query = urllib.parse.urlencode({"component": project_key(), "metricKeys": ",".join(METRICS)})
-    request = urllib.request.Request(
-        f"{host}/api/measures/component?{query}",
-        headers={"Authorization": f"Bearer {os.environ['SONAR_TOKEN']}"},
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:  # nosec B310
-        found = failures(json.load(response)["component"]["measures"])
+    path = Path(sys.argv[1] if len(sys.argv) > 1 else ".scannerwork/report-task.txt")
+    lines = path.read_text(encoding="utf-8").splitlines()
+    report = dict(line.split("=", 1) for line in lines if "=" in line)
+    task = finished_task(report["ceTaskId"])
+    gate = api("qualitygates/project_status", analysisId=task["analysisId"])["projectStatus"]
+    print(f"Umbral de calidad: {gate['status']}")
+    found = gate_failures(gate["status"])
+    if "pullRequest" not in task:
+        branch = {"branch": task["branch"]} if "branch" in task else {}
+        found += failures(
+            api(
+                "measures/component",
+                component=report["projectKey"],
+                metricKeys=",".join(METRICS),
+                **branch,
+            )["component"]["measures"]
+        )
     print("\n".join(found) or "Sin fallos ni puntos de seguridad pendientes.")
     return 1 if found else 0
 
