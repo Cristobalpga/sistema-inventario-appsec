@@ -7,7 +7,7 @@ Fecha: 2026-12-22. La hizo la misma herramienta de IA que escribió el código, 
 | A01 Control de acceso | Rutas cerradas por defecto, permisos por rol, alcance por objeto y CSRF | `test_access.py`, SEC-03, 07, 08, 09 y 10 | Sin hallazgos abiertos |
 | A02 Configuración insegura | CSP sin scripts, cabeceras, arranque rechazado con valores de ejemplo, contenedores sin privilegios ni escritura | `test_http.py`, `test_configuration.py`, OPS-02 | Corregido: faltaban límites de memoria y procesos |
 | A03 Cadena de suministro | Dependencias con hash, imágenes y Actions fijadas, SBOM y análisis en el pipeline | pip-audit sin vulnerabilidades conocidas | **Parcial:** Trivy se ejecuta por primera vez en GitHub |
-| A04 Fallos criptográficos | Argon2id, TLS, códigos guardados como huella y respaldos con AES-256 | `test_sessions.py`, OPS-01 | Sin hallazgos abiertos |
+| A04 Fallos criptográficos | Argon2id, TLS, códigos guardados como huella, datos sensibles con AES-256-GCM y respaldos con AES-256 | `test_sessions.py`, SEC-15, OPS-01 | Sin hallazgos abiertos |
 | A05 Inyección | ORM y consultas parametrizadas, escape automático, CSP y neutralización de fórmulas en CSV | SEC-05, SEC-06 y `tests/e2e/test_browser_security.py` | Sin hallazgos abiertos |
 | A06 Diseño inseguro | STRIDE, segregación de funciones, importes calculados en el servidor y límites de reportes | SEC-04, SEC-12, INT-01 e INT-02 | Corregido: los reportes podían detener las cajas |
 | A07 Fallos de autenticación | Bloqueo por intentos, respuesta uniforme, rotación y revocación de sesiones | SEC-01, 02, 11 y 13 | Corregidos dos hallazgos. Sin MFA: riesgo aceptado |

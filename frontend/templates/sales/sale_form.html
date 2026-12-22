@@ -43,6 +43,7 @@
   </div>
   <div class="summary card">
     {% if max_discount %}<div>{{ form.discount_rate.as_field_group }}</div>{% endif %}
+    <div>{{ form.transfer_number.as_field_group }}</div>
     {% include "sales/totals.html" with amounts=quote %}
     <button name="register" value="1">Registrar venta</button>
   </div>

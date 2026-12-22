@@ -76,6 +76,7 @@ def sale_create(request):
                         discount_rate=discount_rate,
                         expected_total=cleaned["expected_total"],
                         request_key=cleaned["request_key"],
+                        transfer_number=cleaned["transfer_number"],
                     )
                 except ValidationError as error:
                     problems += error.messages

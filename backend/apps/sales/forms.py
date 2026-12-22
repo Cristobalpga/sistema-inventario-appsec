@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from django import forms
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator
+from django.core.validators import MaxValueValidator, RegexValidator
 from django.utils.formats import number_format
 
 from apps.accounts.models import User
@@ -44,6 +44,13 @@ class SaleForm(forms.Form):
     pick = forms.UUIDField(required=False)
     discount_rate = forms.DecimalField(
         label="Descuento (%)", decimal_places=2, min_value=0, initial=0, required=False
+    )
+    transfer_number = forms.CharField(
+        label="Número de transferencia (opcional)",
+        max_length=40,
+        required=False,
+        validators=[RegexValidator(r"\A[A-Za-z0-9-]+\Z", "Usa solo letras, números y guiones.")],
+        widget=forms.TextInput(attrs={"autocomplete": "off"}),
     )
     expected_total = forms.DecimalField(max_digits=20, decimal_places=2, required=False)
     request_key = forms.UUIDField(

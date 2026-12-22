@@ -1,15 +1,17 @@
-"""SEC-04 y SEC-09: importes alterados y ventas ajenas."""
+"""SEC-04, SEC-09 y SEC-15: importes alterados, ventas ajenas y datos cifrados."""
 
 import uuid
 from decimal import Decimal
 
 import pytest
+from cryptography.exceptions import InvalidTag
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.db.utils import IntegrityError, ProgrammingError
 
 from apps.accounts.models import RolePermission
 from apps.audit.models import AuditEvent
+from apps.customers.models import Card, Customer
 from apps.inventory.models import Stock
 from apps.sales import services
 from apps.sales.models import Sale, SaleLine, SaleVoid
@@ -190,3 +192,42 @@ def test_the_admin_connection_is_not_used():
     with connection.cursor() as cursor:
         cursor.execute("SELECT current_user")
         assert cursor.fetchone() == ("inventario_app",)
+
+
+def test_sec_15_sensitive_data_is_encrypted_at_rest(make_user, make_product, sign_in):
+    product = make_product(quantity=5)
+    client = sign_in(make_user("cajero"))
+    data = {
+        f"quantity-{product.pk}": "1",
+        "transfer_number": "TRF-SECRETA-1",
+        "expected_total": expected_total({product.pk: 1}),
+        "request_key": uuid.uuid4(),
+        "register": "1",
+    }
+    assert client.post("/ventas/nueva/", data | {"transfer_number": "<b>"}).status_code == 400
+    assert client.post("/ventas/nueva/", data).status_code == 302
+    # Repetir el envío no repite la venta.
+    assert client.post("/ventas/nueva/", data).status_code == 302
+    assert Sale.objects.count() == 1
+    assert "TRF-SECRETA-1" in client.get("/ventas/").content.decode()
+
+    customer = Customer.objects.create(
+        name="Ficticia", username="ficticia", national_id="0-900", phone="0000", address="Calle"
+    )
+    card = {"brand": "Visa", "holder": "Ficticia", "last_four": "1111", "expiry": "12/30"}
+    Card.objects.create(customer=customer, number="4111111111111111", **card)
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT s.transfer_number, c.national_id, c.phone, c.address,"
+            " k.number, k.holder, k.brand, k.last_four, k.expiry"
+            " FROM sales_sale s, customers_customer c, customers_card k"
+        )
+        assert all(value.startswith("v1:") for value in cursor.fetchone())
+        # Un cifrado copiado a otra columna no se puede leer allí.
+        cursor.execute(
+            "INSERT INTO customers_customer (id, name, username, national_id, phone, address)"
+            " SELECT gen_random_uuid(), 'Copia', 'copia', phone, phone, address"
+            " FROM customers_customer"
+        )
+    with pytest.raises(InvalidTag):
+        Customer.objects.get(username="copia")

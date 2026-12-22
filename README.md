@@ -131,7 +131,7 @@ Antes de usarlo con datos reales, completa lo pendiente en los [criterios de ace
 docker compose exec -e ALLOW_DEMO_DATA=1 web python manage.py seed_demo
 ```
 
-Crea `demo.admin`, `demo.supervisor`, `demo.inventario` y `demo.cajero` con contraseñas aleatorias, que solo se muestran una vez, cuatro productos y cinco clientes ficticios. No lo uses en producción. Si se repite, solo añade lo que falte.
+Crea `demo.admin`, `demo.supervisor`, `demo.inventario` y `demo.cajero` con contraseñas aleatorias, que solo se muestran una vez, cuatro productos, seis ventas y cinco clientes ficticios. No lo uses en producción. Si se repite, solo añade lo que falte.
 
 ## Retención de la auditoría
 

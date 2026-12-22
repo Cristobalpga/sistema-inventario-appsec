@@ -2,15 +2,14 @@
 
 Solo se registran ejecuciones reales. Una prueba sin ejecutar figura como pendiente.
 
-## Clientes e interfaz — 2026-12-22
+## Clientes, transferencias e interfaz — 2026-12-22
 
 | Comprobación | Resultado |
 |---|---|
-| `pytest -n 4 --cov` | 355 aprobadas, 0 fallidas; cobertura de 97 % |
+| `pytest -n 4 --cov` | 356 aprobadas, 0 fallidas; cobertura de 97 % |
+| SEC-15 | Las tarjetas, los datos de clientes y el número de transferencia están cifrados en la base; un valor copiado a otra columna no se descifra |
 | `coverage_gate.py` y Ruff | Sin hallazgos |
 | Capturas en Chromium, en escritorio y móvil | Sin errores de consola ni de CSP |
-
-El módulo de clientes no tiene pruebas propias: solo se comprobaron su acceso por rol, la carga de datos y la pantalla. El cifrado no se probó aparte.
 
 ## Fases 5 a 7 — 2026-12-22
 
@@ -198,7 +197,7 @@ La cobertura no contabiliza `prod.py`, porque sus pruebas lo cargan en procesos 
 **Limitaciones:**
 
 - Para construir las imágenes en el entorno de desarrollo remoto se usó una imagen base de Python con el certificado de su proxy de red añadido. La construcción sin ese cambio no se ha probado.
-- No se probó en Windows ni macOS.
+- No se probó en macOS. La persona responsable instaló y usó en Windows, con Docker, las versiones anteriores a este cambio; no se ejecutaron allí las pruebas automáticas.
 - `check --deploy` avisa de que HSTS no incluye subdominios ni precarga. Es intencional: depende del dominio de producción.
 - El escaneo de imágenes con Trivy, Semgrep y ZAP está pendiente (fase 6).
 
@@ -211,5 +210,6 @@ La cobertura no contabiliza `prod.py`, porque sus pruebas lo cargan en procesos 
 | SEC-08 | Aprobada en la fase 4c |
 | SEC-04, SEC-09, INT-01 e INT-02 | Aprobadas en la fase 4d |
 | SEC-05, 10 y 12 | Aprobadas en la fase 4e |
+| SEC-15 | Aprobada al añadir clientes |
 | OPS-01 | Aprobada en la fase 6 |
 | OPS-02 | Parcial: falta el análisis de imágenes en GitHub |

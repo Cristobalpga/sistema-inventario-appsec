@@ -17,12 +17,14 @@ flowchart LR
     P6("P6 Ventas")
     P7("P7 Reportes y exportación")
     P8("P8 Auditoría")
+    P9("P9 Clientes y tarjetas")
   end
   subgraph TB3["Límite 3: red de datos"]
     D1[("D1 Usuarios, roles y sesiones")]
     D2[("D2 Productos y existencias")]
     D3[("D3 Ventas y movimientos")]
     D4[("D4 Auditoría, solo inserción")]
+    D6[("D6 Clientes y tarjetas, cifrados")]
   end
   subgraph TB4["Límite 4: operación"]
     OP["E5 Operador"]
@@ -45,7 +47,9 @@ flowchart LR
   P6 --> D2
   P7 -->|"F12 solo lectura"| D3
   P7 --> D2
-  P1 & P3 & P4 & P5 & P6 & P7 -->|"F13 eventos"| P8
+  P2 -->|"F17 consulta de clientes"| P9
+  P9 --> D6
+  P1 & P3 & P4 & P5 & P6 & P7 & P9 -->|"F13 eventos"| P8
   P8 -->|"F14 INSERT"| D4
   OP -->|"F15 migraciones y respaldo"| D3
-  D1 & D2 & D3 & D4 -->|"F16 volcado"| BK
+  D1 & D2 & D3 & D4 & D6 -->|"F16 volcado"| BK

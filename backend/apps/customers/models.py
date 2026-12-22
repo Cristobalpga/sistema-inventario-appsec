@@ -12,7 +12,6 @@ class Customer(models.Model):
     national_id = EncryptedTextField("cédula")
     phone = EncryptedTextField("teléfono")
     address = EncryptedTextField("dirección")
-    transfer_number = EncryptedTextField("número de transferencia")
 
     class Meta:
         ordering = ["name"]

@@ -4,6 +4,8 @@ from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 
+from apps.core.encryption import EncryptedTextField
+
 
 def _amount(label):
     return models.DecimalField(label, max_digits=20, decimal_places=2)
@@ -27,6 +29,8 @@ class Sale(models.Model):
     discount = _amount("descuento")
     tax = _amount("impuesto")
     total = _amount("total")
+    # NULL si no se pagó por transferencia: así esas ventas no dependen de la clave de cifrado.
+    transfer_number = EncryptedTextField("número de transferencia", null=True)
     # Identifica el formulario: repetir el envío no repite la venta.
     request_key = models.UUIDField()
 

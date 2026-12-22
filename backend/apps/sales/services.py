@@ -40,29 +40,39 @@ def _validate(actor, quantities: dict, discount_rate: Decimal) -> None:
         )
 
 
-def _previous(actor, request_key, quantities, discount_rate) -> Sale | None:
+def _previous(actor, request_key, quantities, discount_rate, transfer_number) -> Sale | None:
     sale = Sale.objects.filter(cashier=actor, request_key=request_key).first()
     if sale is None:
         return None
     if (
         dict(sale.lines.values_list("product_id", "quantity")) != quantities
         or sale.discount_rate != discount_rate
+        or sale.transfer_number != transfer_number
     ):
         raise ValidationError(REUSED_KEY)
     return sale
 
 
 @transaction.atomic
-def register_sale(actor, quantities: dict, *, discount_rate, expected_total, request_key) -> Sale:
+def register_sale(
+    actor,
+    quantities: dict,
+    *,
+    discount_rate,
+    expected_total,
+    request_key,
+    transfer_number: str | None = None,
+) -> Sale:
     """Registra una venta de {id de producto: cantidad}.
 
     `expected_total` es lo que vio quien cobra. Solo sirve para detenerse si difiere del
     importe calculado aquí; nunca se guarda.
     """
     authorize(actor, "sales.create")
+    transfer_number = transfer_number or None
     _validate(actor, quantities, discount_rate)
     stocks = lock_stocks(quantities)
-    previous = _previous(actor, request_key, quantities, discount_rate)
+    previous = _previous(actor, request_key, quantities, discount_rate, transfer_number)
     if previous is not None:
         return previous
 
@@ -89,6 +99,7 @@ def register_sale(actor, quantities: dict, *, discount_rate, expected_total, req
         discount=amounts.discount,
         tax=amounts.tax,
         total=amounts.total,
+        transfer_number=transfer_number,
         request_key=request_key,
     )
     save_unique(sale, REUSED_KEY, force_insert=True)

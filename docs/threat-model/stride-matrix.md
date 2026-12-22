@@ -28,6 +28,7 @@ Los identificadores de flujo y proceso corresponden a [`dfd.mmd`](../diagrams/df
 | A16 | F1, P1 | D | Se bloquean cuentas de cajeros con intentos fallidos | Disponibilidad; no se puede vender | 2×2 | Medio |
 | A17 | F5, P3 | E | Se agrega `role` o `is_active` a un formulario | Permisos; control administrativo | 2×3 | Alto |
 | A18 | F2–F15 | E | Una dependencia comprometida ejecuta código en `web` | Aplicación y datos; control del servicio | 2×3 | Alto |
+| A19 | F17, D6 | I | Se copia la base de datos y se leen tarjetas o datos de clientes | Datos personales y de pago; fraude | 2×3 | Alto |
 
 ### Tratamiento y verificación
 
@@ -51,3 +52,4 @@ Los identificadores de flujo y proceso corresponden a [`dfd.mmd`](../diagrams/df
 | A16 | Evitar el bloqueo global | Bloqueo temporal por usuario e IP; desbloqueo administrativo | SEC-13: entrar desde otra IP durante el bloqueo |
 | A17 | Aceptar solo campos previstos | Campos explícitos y servicio exclusivo para roles | SEC-14: enviar campos privilegiados adicionales |
 | A18 | Reducir entrada y alcance | Versiones con hash, escaneo, contenedor sin privilegios y cuenta limitada | OPS-02: revisar análisis, usuario y permisos |
+| A19 | Cifrar cada columna y mostrar lo mínimo | AES-256-GCM con la clave fuera de la base, tarjeta enmascarada, sin CVV y consulta auditada | SEC-15: leer las columnas directamente en la base |

@@ -287,7 +287,7 @@ def test_demo_data(monkeypatch, capsys):
     monkeypatch.setenv("ALLOW_DEMO_DATA", "1")
     call_command("seed_demo")
     call_command("seed_demo")
-    assert Sale.objects.count() == 1
+    assert Sale.objects.count() == 6
     call_command("check_stock")
     assert "4 saldos correctos" in capsys.readouterr().out
 

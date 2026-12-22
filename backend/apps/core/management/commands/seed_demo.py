@@ -28,22 +28,22 @@ DEMO_PRODUCTS = [
     ("DEMO-CUA-A5", "Cuaderno A5", "Demostración: papelería", "3.20", "21", 25),
 ]
 
+DEMO_TRANSFERS = 5
 # Datos inventados. Las cédulas y los teléfonos usan prefijos que no se asignan, y las tarjetas son
 # los números de prueba que publican las propias marcas: no pertenecen a nadie.
 DEMO_CUSTOMERS = [
     ("María Pérez", "maria.perez", "0-900-0001", "+507 0000-0001",
-     "Calle Ficticia 1, Ciudad Ejemplo",
-     "TRF-DEMO-000001", "Visa", "4111111111111111", "12/30"),
+     "Calle Ficticia 1, Ciudad Ejemplo", "Visa", "4111111111111111", "12/30"),
     ("José González", "jose.gonzalez", "0-900-0002", "+507 0000-0002",
-     "Avenida Imaginaria 22, Ciudad Ejemplo", "TRF-DEMO-000002", "Mastercard", "5555555555554444",
+     "Avenida Imaginaria 22, Ciudad Ejemplo", "Mastercard", "5555555555554444",
      "08/29"),
     ("Ana Rodríguez", "ana.rodriguez", "0-900-0003", "+507 0000-0003",
-     "Calle Inventada 15, Villa Muestra", "TRF-DEMO-000003", "American Express", "378282246310005",
+     "Calle Inventada 15, Villa Muestra", "American Express", "378282246310005",
      "03/31"),
     ("Carlos Martínez", "carlos.martinez", "0-900-0004", "+507 0000-0004",
-     "Paseo Modelo 8, Villa Muestra", "TRF-DEMO-000004", "Visa", "4012888888881881", "05/28"),
+     "Paseo Modelo 8, Villa Muestra", "Visa", "4012888888881881", "05/28"),
     ("Laura Castillo", "laura.castillo", "0-900-0005", "+507 0000-0005",
-     "Vía Simulada 40, Puerto Prueba", "TRF-DEMO-000005", "Discover", "6011111111111117", "10/29"),
+     "Vía Simulada 40, Puerto Prueba", "Discover", "6011111111111117", "10/29"),
 ]  # fmt: skip
 
 
@@ -67,6 +67,7 @@ class Command(BaseCommand):
             User.objects.get(username="demo.admin"), User.objects.get(username="demo.inventario")
         )
         self._sale(User.objects.get(username="demo.cajero"))
+        self._transfers(User.objects.get(username="demo.cajero"))
         self._customers()
 
     def _products(self, actor, stock_keeper):
@@ -111,8 +112,27 @@ class Command(BaseCommand):
         )
         self.stdout.write(f"{sale}: creada")
 
+    def _transfers(self, cashier):
+        product = Product.objects.get(sku="DEMO-ARR-1K")
+        for number in range(1, DEMO_TRANSFERS + 1):
+            transfer = f"TRF-DEMO-{number:06}"
+            # Clave fija: repetir el comando no repite la venta.
+            key = uuid.uuid5(uuid.NAMESPACE_URL, transfer)
+            if cashier.sales.filter(request_key=key).exists():
+                continue
+            quantities = {product.pk: number}
+            sale = register_sale(
+                cashier,
+                quantities,
+                discount_rate=Decimal(0),
+                expected_total=quote([product], quantities, Decimal(0)).total,
+                request_key=key,
+                transfer_number=transfer,
+            )
+            self.stdout.write(f"{sale}: creada con transferencia")
+
     def _customers(self):
-        for name, username, national_id, phone, address, transfer, *card in DEMO_CUSTOMERS:
+        for name, username, national_id, phone, address, *card in DEMO_CUSTOMERS:
             if Customer.objects.filter(username=username).exists():
                 continue
             brand, number, expiry = card
@@ -122,7 +142,6 @@ class Command(BaseCommand):
                 national_id=national_id,
                 phone=phone,
                 address=address,
-                transfer_number=transfer,
             )
             Card.objects.create(
                 customer=customer,

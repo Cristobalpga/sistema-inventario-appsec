@@ -29,6 +29,7 @@
     <h2>Importes</h2>
     {% include "sales/totals.html" with amounts=sale %}
     <p>Descuento aplicado: {{ sale.discount_rate }} %</p>
+    {% if sale.transfer_number %}<p>Transferencia: {{ sale.transfer_number }}</p>{% endif %}
     <p><a href="{% url 'sale-list' %}">Volver a ventas</a></p>
   </section>
   {% if sale.void %}
