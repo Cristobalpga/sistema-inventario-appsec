@@ -3,6 +3,7 @@
 {% block content %}
 <section class="card narrow">
   <h1>Iniciar sesión</h1>
+  <p class="helptext">Usa la cuenta que te dio tu administrador.</p>
   <form method="post">
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">

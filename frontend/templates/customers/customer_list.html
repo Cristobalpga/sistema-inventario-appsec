@@ -2,27 +2,26 @@
 {% block title %}Clientes{% endblock %}
 {% block content %}
 <h1>Clientes</h1>
-<p>Cada consulta de esta página queda registrada en la auditoría.</p>
+<p class="helptext">Cada consulta de esta página queda registrada en la auditoría.</p>
 {% if customers %}
 <div class="scroll">
-<table>
-  <thead><tr><th>Nombre</th><th>Usuario</th><th>Cédula</th><th>Teléfono</th><th>Dirección</th><th>Transferencia</th><th>Tarjeta</th></tr></thead>
+<table class="dense">
+  <thead><tr><th>Cliente</th><th>Cédula</th><th>Teléfono</th><th>Dirección</th><th>Transferencia</th><th>Tarjeta</th></tr></thead>
   <tbody>
   {% for customer in customers %}
     <tr>
-      <td>{{ customer.name }}</td>
-      <td>{{ customer.username }}</td>
-      <td>{{ customer.national_id }}</td>
-      <td>{{ customer.phone }}</td>
+      <td>{{ customer.name }}<br><small>{{ customer.username }}</small></td>
+      <td class="code">{{ customer.national_id }}</td>
+      <td class="code">{{ customer.phone }}</td>
       <td>{{ customer.address }}</td>
-      <td>{{ customer.transfer_number }}</td>
-      <td>{% for card in customer.cards.all %}{{ card.brand }} •••• {{ card.last_four }}<br>{{ card.expiry }}{% endfor %}</td>
+      <td class="code">{{ customer.transfer_number }}</td>
+      <td>{% for card in customer.cards.all %}{{ card.brand }}<br><span class="code">•••• {{ card.last_four }}</span><br><small>Vence {{ card.expiry }}</small>{% endfor %}</td>
     </tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
 {% else %}
-<p>Todavía no hay clientes.</p>
+<p class="empty">Todavía no hay clientes.</p>
 {% endif %}
 {% endblock %}

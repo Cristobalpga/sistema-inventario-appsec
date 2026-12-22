@@ -15,13 +15,13 @@
     <tr>
       <td>{% if request.user|can:"catalog.update" %}<a href="{% url 'category-update' category.pk %}">{{ category }}</a>{% else %}{{ category }}{% endif %}</td>
       <td class="number"><a href="{% url 'product-list' %}?category={{ category.pk }}">{{ category.total }}</a></td>
-      <td>{% if category.is_active %}Activa{% else %}Inactiva{% endif %}</td>
+      <td>{% if category.is_active %}<span class="tag ok">Activa</span>{% else %}<span class="tag off">Inactiva</span>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
 {% else %}
-<p>Todavía no hay categorías.</p>
+<p class="empty">Todavía no hay categorías.</p>
 {% endif %}
 {% endblock %}

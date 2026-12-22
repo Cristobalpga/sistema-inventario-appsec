@@ -14,10 +14,10 @@
   <tbody>
   {% for sale in page %}
     <tr>
-      <td><a href="{% url 'sale-detail' sale.public_id %}">{{ sale }}</a></td>
+      <td class="code"><a href="{% url 'sale-detail' sale.public_id %}">{{ sale }}</a></td>
       <td class="code">{{ sale.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
       {% if sees_all %}<td>{{ sale.cashier }}</td>{% endif %}
-      <td>{% if sale.void %}<span class="tag">Anulada</span>{% else %}Vigente{% endif %}</td>
+      <td>{% if sale.void %}<span class="tag">Anulada</span>{% else %}<span class="tag ok">Vigente</span>{% endif %}</td>
       <td class="number">{{ sale.total|money }}</td>
     </tr>
   {% endfor %}
@@ -26,6 +26,6 @@
 </div>
 {% include "includes/pages.html" %}
 {% else %}
-<p>Ninguna venta coincide con los filtros.</p>
+<p class="empty">Ninguna venta coincide con los filtros.</p>
 {% endif %}
 {% endblock %}

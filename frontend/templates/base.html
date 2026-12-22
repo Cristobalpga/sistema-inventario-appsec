@@ -1,4 +1,4 @@
-{% load static access %}<!doctype html>
+{% load static access navigation %}<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -6,30 +6,33 @@
   <title>{% block title %}Inicio{% endblock %} · Inventario y ventas</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
-<body>
+<body class="{% if request.user.is_authenticated %}app{% else %}plain{% endif %}">
   <a class="skip" href="#contenido">Ir al contenido</a>
   {% if request.user.is_authenticated %}
   <header>
+    <p class="brand">Inventario y ventas</p>
     <nav aria-label="Principal">
-      <a class="brand" href="{% url 'home' %}">Inventario y ventas</a>
-      {% if request.user|can:"sales.view_own" %}<a href="{% url 'sale-list' %}">Ventas</a>{% endif %}
-      {% if request.user|can:"catalog.view" %}<a href="{% url 'product-list' %}">Productos</a>
-      <a href="{% url 'category-list' %}">Categorías</a>{% endif %}
-      {% if request.user|can:"stock.view" %}<a href="{% url 'stock-list' %}">Existencias</a>{% endif %}
-      {% if request.user|can:"movements.view" %}<a href="{% url 'movement-list' %}">Movimientos</a>{% endif %}
-      {% if request.user|can:"adjustments.view" %}<a href="{% url 'adjustment-list' %}">Ajustes</a>{% endif %}
-      {% if request.user|can:"reports_sales.view" %}<a href="{% url 'report-ventas' %}">Reportes</a>{% elif request.user|can:"reports_inventory.view" %}<a href="{% url 'report-inventario' %}">Reportes</a>{% endif %}
-      {% if request.user|can:"customers.view" %}<a href="{% url 'customer-list' %}">Clientes</a>{% endif %}
-      {% if request.user|can:"users.view" %}<a href="{% url 'user-list' %}">Usuarios</a>{% endif %}
-      {% if request.user|can:"roles.view" %}<a href="{% url 'role-list' %}">Roles</a>{% endif %}
-      {% if request.user|can:"audit.view" %}<a href="{% url 'report-auditoria' %}">Auditoría</a>{% endif %}
+      {% nav_link "home" "Inicio" "home" %}
+      {% if request.user|can:"sales.view_own" %}{% nav_link "sale-list" "Ventas" "sale" %}{% endif %}
+      {% if request.user|can:"catalog.view" %}{% nav_link "product-list" "Productos" "product" %}
+      {% nav_link "category-list" "Categorías" "category" %}{% endif %}
+      {% if request.user|can:"stock.view" %}{% nav_link "stock-list" "Existencias" "stock" %}{% endif %}
+      {% if request.user|can:"movements.view" %}{% nav_link "movement-list" "Movimientos" "movement" %}{% endif %}
+      {% if request.user|can:"adjustments.view" %}{% nav_link "adjustment-list" "Ajustes" "adjustment" %}{% endif %}
+      {% if request.user|can:"reports_sales.view" %}{% nav_link "report-ventas" "Reportes" "report" %}{% elif request.user|can:"reports_inventory.view" %}{% nav_link "report-inventario" "Reportes" "report" %}{% endif %}
+      {% if request.user|can:"customers.view" %}{% nav_link "customer-list" "Clientes" "customer" %}{% endif %}
+      {% if request.user|can:"users.view" %}{% nav_link "user-list" "Usuarios" "user" %}{% endif %}
+      {% if request.user|can:"roles.view" %}{% nav_link "role-list" "Roles" "role" %}{% endif %}
+      {% if request.user|can:"audit.view" %}{% nav_link "report-auditoria" "Auditoría" "audit" %}{% endif %}
     </nav>
     <div class="account">
-      <span>{{ request.user.display_name }} · {{ request.user.role }}</span>
+      <p><strong>{{ request.user.display_name }}</strong><span>{{ request.user.role }}</span></p>
       <a href="{% url 'change-password' %}">Contraseña</a>
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Salir</button></form>
     </div>
   </header>
+  {% else %}
+  <p class="brand">Inventario y ventas</p>
   {% endif %}
   <main id="contenido">
     {% for message in messages %}<p class="notice {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}

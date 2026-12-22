@@ -121,3 +121,11 @@ No incluyo Redis, Celery, JWT, SPA ni microservicios: ningún requisito los just
 | La clave está en `FIELD_ENCRYPTION_KEY` y solo la recibe `web` | Datos y clave nunca están en el mismo lugar |
 | El CVV no se guarda y la pantalla muestra solo los cuatro últimos dígitos | Es lo que exige PCI DSS; el número completo no se descifra para mostrarlo |
 | Solo el Administrador consulta clientes, y cada consulta se audita | Mínimo privilegio y trazabilidad |
+
+## Decisiones de la interfaz
+
+| Decisión | Motivo |
+|---|---|
+| Menú lateral en escritorio y franja deslizante en móvil | Con doce secciones, el menú superior ocupaba dos líneas |
+| Iconos dentro del HTML, sin bibliotecas ni JavaScript | La CSP no cambia y no hay dependencias nuevas |
+| La portada muestra las ventas de hoy según lo que cada persona puede ver | El cajero solo ve las suyas |

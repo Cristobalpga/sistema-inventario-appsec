@@ -19,7 +19,7 @@
       <td>{{ product.category }}</td>
       <td class="number">{{ product.price|money }}</td>
       <td class="number">{{ product.tax_rate }} %</td>
-      <td>{% if product.is_active %}Activo{% else %}Inactivo{% endif %}</td>
+      <td>{% if product.is_active %}<span class="tag ok">Activo</span>{% else %}<span class="tag off">Inactivo</span>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>
@@ -27,6 +27,6 @@
 </div>
 {% include "includes/pages.html" %}
 {% else %}
-<p>Ningún producto coincide con los filtros.</p>
+<p class="empty">Ningún producto coincide con los filtros.</p>
 {% endif %}
 {% endblock %}

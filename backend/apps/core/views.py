@@ -1,7 +1,10 @@
 import logging
 from datetime import timedelta
+from decimal import Decimal
 
 from django.db import DatabaseError, connection
+from django.db.models import Count, Sum
+from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
@@ -11,6 +14,7 @@ from apps.accounts.access import authenticated, public
 from apps.audit.models import AuditEvent
 from apps.audit.services import Outcome
 from apps.inventory.models import AdjustmentRequest, Stock
+from apps.sales.services import visible_sales
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +23,15 @@ logger = logging.getLogger(__name__)
 @require_safe
 def home(request):
     context = {}
+    if request.user.can("sales.view_own"):
+        midnight = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+        sales = visible_sales(request.user)
+        valid = sales.filter(created_at__gte=midnight, void=None)
+        context["today"] = valid.aggregate(
+            total=Coalesce(Sum("total"), Decimal(0)), count=Count("pk")
+        )
+        context["recent_sales"] = sales.select_related("cashier", "void").order_by("-pk")[:5]
+        context["sees_all"] = request.user.can("sales.view_all")
     if request.user.can("movements.view"):
         context["low_stock"] = Stock.objects.low().count()
     if request.user.can("adjustments.approve"):

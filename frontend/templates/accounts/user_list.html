@@ -18,7 +18,7 @@
       <td>{{ account.display_name }}</td>
       <td>{{ account.email|default:"—" }}</td>
       <td>{{ account.role }}</td>
-      <td>{% if account.is_active %}Activo{% else %}Inactivo{% endif %}</td>
+      <td>{% if account.is_active %}<span class="tag ok">Activo</span>{% else %}<span class="tag off">Inactivo</span>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>
@@ -26,6 +26,6 @@
 </div>
 {% include "includes/pages.html" %}
 {% else %}
-<p>Ningún usuario coincide con los filtros.</p>
+<p class="empty">Ningún usuario coincide con los filtros.</p>
 {% endif %}
 {% endblock %}

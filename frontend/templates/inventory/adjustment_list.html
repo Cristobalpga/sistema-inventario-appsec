@@ -14,7 +14,7 @@
       <td>{{ adjustment.product.name }}<br><small>{{ adjustment.product.sku }}</small></td>
       <td class="number">{% if adjustment.delta > 0 %}+{% endif %}{{ adjustment.delta }}</td>
       <td>{{ adjustment.requested_by }}</td>
-      <td>{{ adjustment.get_status_display }}</td>
+      <td><span class="tag{% if adjustment.status == "approved" %} ok{% elif adjustment.status == "rejected" %} off{% endif %}">{{ adjustment.get_status_display }}</span></td>
     </tr>
   {% endfor %}
   </tbody>
@@ -22,6 +22,6 @@
 </div>
 {% include "includes/pages.html" %}
 {% else %}
-<p>Ningún ajuste coincide con los filtros.</p>
+<p class="empty">Ningún ajuste coincide con los filtros.</p>
 {% endif %}
 {% endblock %}

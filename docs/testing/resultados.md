@@ -2,6 +2,16 @@
 
 Solo se registran ejecuciones reales. Una prueba sin ejecutar figura como pendiente.
 
+## Clientes e interfaz — 2026-12-22
+
+| Comprobación | Resultado |
+|---|---|
+| `pytest -n 4 --cov` | 355 aprobadas, 0 fallidas; cobertura de 97 % |
+| `coverage_gate.py` y Ruff | Sin hallazgos |
+| Capturas en Chromium, en escritorio y móvil | Sin errores de consola ni de CSP |
+
+El módulo de clientes no tiene pruebas propias: solo se comprobaron su acceso por rol, la carga de datos y la pantalla. El cifrado no se probó aparte.
+
 ## Fases 5 a 7 — 2026-12-22
 
 **Entorno:** el mismo de las fases anteriores, con Chromium 159 y Playwright 1.63.0.

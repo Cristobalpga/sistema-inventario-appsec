@@ -2,7 +2,7 @@
 {% block title %}{{ account.username }}{% endblock %}
 {% block content %}
 <h1>{{ account.username }}</h1>
-<p>{% if account.is_active %}Activo{% else %}Inactivo{% endif %} · Último acceso: {{ account.last_login|default:"nunca" }}</p>
+<p>{% if account.is_active %}<span class="tag ok">Activo</span>{% else %}<span class="tag off">Inactivo</span>{% endif %} · Último acceso: {{ account.last_login|default:"nunca" }}</p>
 <div class="grid">
   <section class="card">
     <h2>Datos</h2>
