@@ -42,3 +42,9 @@ Estas correcciones las hizo la propia herramienta al revisar o probar su trabajo
 
 - La persona responsable aprobó el diseño el 2026-12-22, con sus valores por defecto y sin MFA.
 - **Pendiente:** revisión humana del código. Debe completarla quien la realice, con fecha, alcance y resultado.
+
+
+
+## Asistencia adicional mediante ChatGPT
+
+Se utilizó ChatGPT como herramienta de apoyo para revisar y complementar el modelo de amenazas, la clasificación de activos, la valoración de riesgos mediante CVSS y la documentación de los controles de seguridad. Las propuestas están sujetas a revisión y validación técnica por los integrantes del equipo.

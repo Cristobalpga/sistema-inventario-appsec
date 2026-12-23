@@ -149,3 +149,34 @@ La evidencia de cada categoría está en la [revisión OWASP](security/owasp-top
 - No se hizo una prueba de penetración ni una revisión independiente.
 - El módulo de tarjetas no se ha evaluado contra PCI DSS y no debe usarse con tarjetas reales.
 - Los resultados valen para la versión y la fecha indicadas. El pipeline repite los análisis cada semana, porque aparecen vulnerabilidades nuevas en componentes ya publicados.
+
+## 8. Puntuación CVSS y priorización
+
+Se aplica **CVSS v3.1 base** (FIRST) de forma uniforme, por no exigir la consigna una versión concreta. Los seis primeros registros son escenarios de diseño concretos de la matriz STRIDE **antes de los controles**, no vulnerabilidades vigentes demostradas. R-07 corresponde a un hallazgo histórico informado en V-02. Se calculó la puntuación con la fórmula oficial y sus supuestos deben ser revisados por el equipo. Los CVE individuales de V-01 no están identificados en el documento y no se les inventa un vector agregado. CVSS mide severidad técnica; la prioridad P1/P2 incorpora impacto de negocio y exposición.
+
+| ID / origen | CWE | Escenario | Vector CVSS v3.1 completo | Puntaje | Severidad | Prioridad |
+|---|---|---|---|---:|---|---|
+| R-01 / A07 | [CWE-89](https://cwe.mitre.org/data/definitions/89.html) | Inyección SQL en filtros de reportes, si se concatenara entrada no validada | `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H` | 8.8 | Alta | P1 |
+| R-02 / A17 | [CWE-915](https://cwe.mitre.org/data/definitions/915.html) | Asignación masiva de rol o estado en formulario, si no se restringen sus campos | `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H` | 8.8 | Alta | P1 |
+| R-03 / A22 | [CWE-287](https://cwe.mitre.org/data/definitions/287.html) | Registro con identificación ajena, si la aplicación vinculara compras antes de verificar identidad | `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` | 7.5 | Alta | P1 |
+| R-04 / A20 | [CWE-639](https://cwe.mitre.org/data/definitions/639.html) | IDOR de compras o datos privados en portal de clientes, si se omite el filtro por propietario | `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` | 6.5 | Media | P1 |
+| R-05 / A11 | [CWE-639](https://cwe.mitre.org/data/definitions/639.html) | Consulta de ventas ajenas por un cajero, si se omite la autorización por objeto | `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N` | 6.5 | Media | P2 |
+| R-06 / A04 | [CWE-602](https://cwe.mitre.org/data/definitions/602.html) | Manipulación del importe de venta si el servidor aceptara el cálculo del cliente | `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N` | 6.5 | Media | P1 |
+| R-07 / V-02 | [CWE-400](https://cwe.mitre.org/data/definitions/400.html) | Agotamiento de recursos por reportes simultáneos (hallazgo histórico) | `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H` | 6.5 | Media | P2 |
+
+### Justificación y controles
+
+| ID | Supuesto del vector e impacto | Control a verificar |
+|---|---|---|
+| R-01 | El usuario con permiso de reportes podría leer y alterar información y afectar el servicio; supone consultas sin controles y el mismo ámbito de autorización. | ORM y filtros permitidos (SEC-05) |
+| R-02 | Usuario autenticado sin permisos suficientes modificaría su propio rol dentro del mismo sistema, con impacto en datos y operación. | Campos explícitos, autorización del servicio (SEC-14) |
+| R-03 | Registro público; se asume acceso a historial de compra ajeno sin interacción adicional. No se presume alteración ni caída. | Verificación por administrador; cuenta inicialmente sin acceso (SEC-17) |
+| R-04 | Cliente autenticado podría consultar datos ajenos; impacto alto de confidencialidad, sin modificación asumida. | Filtro por la cuenta autenticada y 404 (SEC-16) |
+| R-05 | Cajero autenticado accedería a datos comerciales de otra cuenta; no se infiere modificación. | visible_sales y 404 (SEC-09) |
+| R-06 | Cajero autenticado podría modificar los importes y causar fraude directo sin afectar C o D. | Cálculo en backend y límite de descuento (SEC-04) |
+| R-07 | Usuario con privilegios de reportes puede degradar significativamente la operación de caja. A:H supone indisponibilidad importante; se informó latencia de hasta 18 s, no una caída completa. | Límite de reportes y timeout; medición histórica antes y después |
+
+
+AV:N supone exposición a través del navegador; AC:L, ausencia de condiciones especiales en el escenario definido; UI:N, no se requiere intervención de otra persona; S:U, el impacto permanece en la aplicación y su dominio de autoridad. Los valores PR:N y PR:L distinguen registro público y acceso autenticado de privilegios bajos. Las prioridades P1 exigen regresión antes del despliegue por riesgo de fraude, exposición de información o elevación de privilegios; P2 requiere regresión y verificación operacional. El resultado de las pruebas de seguridad no constituye una garantía de ausencia de vulnerabilidades.
+
+Referencias oficiales: [OWASP Top 10:2025](https://top10.owasp.org/2025/), [FIRST CVSS v3.1 Specification](https://www.first.org/cvss/v3.1/specification-document), [MITRE CWE](https://cwe.mitre.org/).

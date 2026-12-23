@@ -19,14 +19,19 @@ Los datos de clientes y tarjetas son ficticios.
 
 ## 2. Qué se protege
 
-| Activo | Por qué importa |
-|---|---|
-| Cuentas y sesiones | Permiten actuar en nombre de otra persona |
-| Datos de clientes y tarjetas | Son datos personales y de pago |
-| Ventas y precios | Una alteración causa pérdidas directas |
-| Existencias | Un saldo falso oculta faltantes o detiene las ventas |
-| Auditoría | Es la prueba de quién hizo qué |
-| Claves y respaldos | Con ellos se accede a toda la información |
+La criticidad es una valoración del impacto de pérdida de confidencialidad (C), integridad (I) y disponibilidad (D): A = alto, M = medio, B = bajo. Crítico significa que comprometer el activo puede afectar varias funciones fundamentales del negocio; alto significa impacto significativo; medio, recuperable con impacto limitado. No equivale a CVSS.
+
+| Activo | C | I | D | Criticidad | Justificación |
+|---|---|---|---|---|---|
+| Cuentas, roles y sesiones | A | A | A | Crítica | Suplantación, acceso indebido y pérdida de control de la aplicación |
+| Datos ficticios de clientes y tarjetas | A | A | M | Crítica | Representan información personal y de pago; confidencialidad y exactitud |
+| Ventas, precios y descuentos | A | A | A | Crítica | Fraude, pérdida de ingresos y paralización de caja |
+| Productos y existencias | M | A | A | Alta | Saldo incorrecto, desabastecimiento o ventas imposibles |
+| Auditoría | A | A | M | Alta | Pérdida de trazabilidad y evidencia; puede incluir identificadores técnicos |
+| Claves de cifrado, secretos de Django y credenciales de BD | A | A | A | Crítica | Su compromiso permite descifrado, suplantación o acceso masivo |
+| Respaldos cifrados | A | A | A | Crítica | Filtración o imposibilidad de restaurar datos |
+| Código, dependencias, pipeline e imágenes GHCR | M | A | A | Crítica | Cambios maliciosos pueden comprometer la versión desplegada |
+| Proxy, Gunicorn y PostgreSQL | M | A | A | Alta | Interrupción de servicio, manipulación o acceso no autorizado |
 
 ## 3. Quién interactúa
 
@@ -43,6 +48,10 @@ Los datos de clientes y tarjetas son ficticios.
 La [matriz de permisos](security/rbac.md) detalla cada rol.
 
 ## 4. Diagrama de flujo de datos
+
+![DFD de la aplicación en Docker Compose, con fronteras de confianza](diagrams/dfd.png)
+
+La imagen corresponde al DFD existente del informe del equipo de 22 de diciembre de 2026. El Mermaid siguiente conserva su representación editable. El DFD debe actualizarse al aprobar el diseño de Render.
 
 ```mermaid
 flowchart LR
