@@ -48,3 +48,14 @@ Estas correcciones las hizo la propia herramienta al revisar o probar su trabajo
 ## Asistencia adicional mediante ChatGPT
 
 Se utilizó ChatGPT como herramienta de apoyo para revisar y complementar el modelo de amenazas, la clasificación de activos, la valoración de riesgos mediante CVSS y la documentación de los controles de seguridad. Las propuestas están sujetas a revisión y validación técnica por los integrantes del equipo.
+
+## Asistencia adicional mediante Claude (Anthropic)
+
+Se utilizó Claude, en modo chat, para redactar el borrador de `docs/04-sast.md` (check 4). Claude leyó los commits `f4bc4cc`, `d3cc362` y `3bdace2`, el archivo `sonar-project.properties` y el panel de SonarQube Cloud, y con eso armó la estructura del documento y los antes y después de cuatro hallazgos corregidos.
+
+Prompt representativo: «Haz el 04-sast.md con los hallazgos corregidos, sin inventar datos, usando el código real de los commits».
+
+Qué se corrigió de lo que generó la herramienta:
+- Claude atribuyó primero las correcciones de SonarQube al commit `efdce8e`. Al revisar el commit se comprobó que solo cambia `sonar_gate.py`; las correcciones reales están en los otros commits y el documento se rehízo con ellos.
+
+Verificación: Magdiel McNamee verificó el contenido del documento contra los commits en GitHub y contra el panel de SonarQube Cloud antes de subirlo.
