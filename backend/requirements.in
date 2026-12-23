@@ -1,5 +1,5 @@
 # Dependencias directas de ejecución. Regenerar los bloqueos con: python deploy/scripts/lock.py
-Django==5.2.20
+Django==6.1.4
 argon2-cffi==25.1.0
 cryptography==51.0.1
 django-axes==9.1.1
