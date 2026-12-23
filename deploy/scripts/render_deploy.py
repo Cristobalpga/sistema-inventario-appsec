@@ -6,6 +6,7 @@ import re
 import ssl
 import sys
 import time
+from urllib.error import HTTPError
 from urllib.request import HTTPSHandler, Request, build_opener
 
 from monitor import NoRedirect, app_url, probe
@@ -28,8 +29,15 @@ def api(path: str, payload: dict | None = None) -> dict:
         },
         method="POST" if payload is not None else "GET",
     )
-    with opener.open(request, timeout=30) as response:
-        return json.load(response)
+    try:
+        with opener.open(request, timeout=30) as response:
+            return json.load(response)
+    except HTTPError as exc:
+        detail = exc.read(4096).decode("utf-8", errors="replace")
+        token = os.environ.get("RENDER_API_KEY", "")
+        if token:
+            detail = detail.replace(token, "[REDACTED]")
+        raise SystemExit(f"Render API HTTP {exc.code}: {detail!r}") from None
 
 
 def main() -> int:
