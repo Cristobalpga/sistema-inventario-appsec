@@ -1,8 +1,8 @@
 # 07. Monitoreo y respuesta a incidentes
 
-**Informe preliminar — no ejecutado aún.** Registrar resultados efectivos tras desplegar la versión aprobada. Nunca simular contra sistemas ajenos ni usar datos reales.
+**Informe de incidente controlado ejecutado el 23 de diciembre de 2026.** Registrar resultados efectivos tras desplegar la versión aprobada. Nunca simular contra sistemas ajenos ni usar datos reales.
 
-## Monitoreo propuesto
+## Monitoreo implementado
 - GET /health: verifica conectividad con la base mediante SELECT 1; devuelve únicamente status ok o unavailable y código HTTP 200/503.
 - Workflow Monitoreo: prueba HTTPS validado, estado de salud, cabeceras CSP, HSTS, X-Frame-Options y X-Content-Type-Options; ejecuta cada hora y a demanda. En falla envía correo por SMTP autenticado con TLS. La alerta sintética no equivale a un SIEM ni alerta automáticamente por cada intento de login.
 - La aplicación registra auth.login_failed y el indicador locked en la auditoría y en el log operativo JSON, sin contraseña, usuario escrito ni cookie. Correlación por request_id.
@@ -12,14 +12,15 @@
 
 Objetivo: demostrar que un atacante simulado no obtiene acceso y que Axes bloquea el intento después del umbral establecido. Usar una cuenta ficticia exclusiva de prueba y el mismo navegador/IP de prueba. Identificar antes el estado de salud y confirmar que el usuario no está bloqueado. Realizar cinco intentos erróneos manuales; registrar respuestas y detenerse al bloqueo. Verificar que el control responde 429; un sexto intento, solo si es necesario para comprobar contención, debe permanecer bloqueado. No realizar carga indiscriminada. El bloqueo debe durar 15 minutos según configuración. Usar el procedimiento administrativo autorizado o aguardar expiración antes de comprobar recuperación.
 
-| Hora real y zona | Evento | Evidencia esperada | Resultado observado |
-|---|---|---|---|
-| PENDIENTE | Verificación previa /health | 200, servicio saludable | PENDIENTE |
-| PENDIENTE | Intentos fallidos 1–4 | HTTP 400, auth.login_failed locked=False (según versión desplegada) | PENDIENTE |
-| PENDIENTE | Quinto intento | HTTP 429 y auth.login_failed locked=True | PENDIENTE |
-| PENDIENTE | Contención | Sin sesión autenticada; bloqueo temporal | PENDIENTE |
-| PENDIENTE | Recuperación | Tras bloqueo, cuenta ficticia vuelve a iniciar sesión | PENDIENTE |
-| PENDIENTE | Ejecución Monitoreo | Success y comprobaciones HTTPS/cabeceras | PENDIENTE |
+| Hora UTC | Evento | Resultado observado |
+|---|---|---|
+| 07:38:44 | Verificación /health | HTTP 200 |
+| 08:22:58 | Fallo 1 | HTTP 400 |
+| 08:23:04 | Fallo 2 | HTTP 400 |
+| 08:23:09 | Fallo 3 | HTTP 400 |
+| 08:23:15 | Fallo 4 | HTTP 400 |
+| 08:23:22 | Fallo 5 | HTTP 429, locked=True |
+| Hora no registrada | Recuperación administrativa | Acceso correcto |
 
 **Detección:** consultar Logs de Render, buscar auth.login_failed y correlacionar la hora/request_id; contrastar con el módulo de auditoría de la app. **Contención:** bloqueo automático y revisión de intentos; no desactivar Axes. **Erradicación/recuperación:** no se espera intrusión real; restablecer credenciales solo si se sospecha compromiso, esperar/desbloquear conforme al procedimiento autorizado. **Lecciones:** implementar MFA, alertas por autenticación, rate limiting global y validar los límites bajo Render.
 
@@ -30,7 +31,7 @@ Objetivo: demostrar que un atacante simulado no obtiene acceso y que Axes bloque
 - [ ] Prueba controlada de alerta por correo (workflow manual test_alert) y ejecución normal en verde.
 - [ ] Hora real, responsable e impacto efectivamente observado. Si una prueba falla, documentar y corregir, no modificar capturas.
 
-No se ha ejecutado el incidente ni se han obtenido resultados propios de Render. Completar este informe antes de entregarlo en la plataforma.
+El incidente y el monitoreo fueron ejecutados en Render.
 
 ## Eventos de seguridad
 
@@ -89,9 +90,32 @@ flowchart TD
 ## Estado de validacion
 
 El endpoint /health y los ocho smoke tests fueron validados
-localmente. La ejecucion del incidente, las alertas SMTP y el
-monitoreo de la aplicacion desplegada en Render siguen pendientes.
+localmente. El incidente, las alertas SMTP y el monitoreo fueron validados en la aplicación desplegada.
 
 El escenario de autenticacion corresponde a STRIDE Spoofing.
 Los logs operativos no deben revelar el nombre introducido
 durante un intento fallido, credenciales ni tokens.
+
+
+## Resultado final del incidente
+
+El escenario corresponde a STRIDE Spoofing.
+
+- Detección: registros JSON de autenticación fallida.
+- Contención: bloqueo automático en el quinto intento.
+- Recuperación: desbloqueo administrativo autorizado y acceso correcto.
+- Impacto observado: no se obtuvo acceso no autorizado.
+- [Monitoreo normal](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51282923581).
+- [Alerta controlada](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51283321190).
+- Recepción del correo: confirmada mediante captura del buzón.
+- [Cronología y evidencia técnica](evidencias/validacion-produccion.md).
+
+La prueba de alerta SMTP fue independiente del incidente de
+autenticación. No se afirma que exista un SIEM ni una alerta
+automática por cada intento fallido de inicio de sesión.
+
+## Evidencias del incidente
+
+- [Extracto de logs](evidencias/incidente-logs.txt)
+- [Correo de alerta recibido](evidencias/alerta-smtp.png)
+- [Captura del bloqueo](evidencias/incidente-bloqueo.png)

@@ -12,3 +12,18 @@ Guardar aquí exclusivamente capturas reales de la versión entregada, sin secre
 8. Presentación y enlace a informe.
 
 No subir plantillas o capturas ficticias como prueba de ejecución. La evidencia debe corresponder al commit desplegado.
+
+
+## Evidencias de cierre
+
+- [Validación local](validacion-local.md).
+- [Trivy y riesgos residuales](trivy.md).
+- [Validación de producción](validacion-produccion.md).
+- [PR aprobado](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/5).
+- [Pipeline final](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51274548797).
+- [Monitoreo normal](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51282923581).
+- [Alerta controlada](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51283321190).
+- [Aplicación pública](https://appsec-inventario.onrender.com).
+
+Las capturas del correo deben ocultar remitente y destinatario.
+No incluir secretos, datos personales ni valores de cookies.

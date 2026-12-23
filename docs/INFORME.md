@@ -18,18 +18,23 @@ Se desarrolló una aplicación modular web con Django, PostgreSQL y Docker para 
 
 ## Evidencia y estado de los ocho checks
 
-| Check | Evidencia | Estado al cierre de la auditoría del 23/12 |
+| Check | Evidencia | Estado |
 |---|---|---|
-| 1 | [Modelo STRIDE](01-modelo-de-amenazas.md) | 26 amenazas; incorporar criticidad e imagen |
-| 2 | [Análisis](02-analisis-de-vulnerabilidades.md) | 10 hallazgos históricos; incorporar riesgos CVSS |
-| 3 | [Controles](03-controles.md) y [IA](../USO_DE_IA.md) | Enlaces permanentes; revisión humana pendiente |
-| 4 | [SAST](04-sast.md) | [Pipeline #12](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51022846690) exitoso; confirmar panel y triage |
-| 5 | [Pipeline #12](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51022846690) | Publicación GHCR exitosa; revisión de PR, ruleset, CODEOWNERS y production pendientes |
-| 6 | [Nube](06-nube.md) | Sin URL ni deploy real |
-| 7 | [Incidente](07-incidente.md) | Sin ejecución del incidente/alerta ni monitoreo |
-| 8 | Este informe | Presentación y aportes reales por completar |
+| 1 | [Modelo STRIDE](01-modelo-de-amenazas.md) | Documentado |
+| 2 | [Vulnerabilidades y CVSS](02-analisis-de-vulnerabilidades.md) | Documentado |
+| 3 | [Controles](03-controles.md) y [IA](../USO_DE_IA.md) | Implementados y con revisión cruzada |
+| 4 | [SAST](04-sast.md) | Pipeline exitoso; completar evidencia actual del panel |
+| 5 | [Pipeline de producción](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51274548797) | Publicación y despliegue exitosos |
+| 6 | [Nube](06-nube.md) | Render operativo |
+| 7 | [Incidente](07-incidente.md) | Simulación, bloqueo, recuperación y alerta comprobados |
+| 8 | Este informe | Pendiente cierre de presentación y entrega académica |
 
-Los 400 tests aprobados y 97 % de cobertura son resultados históricos reportados por el equipo; el run #12 fue verificado en GitHub, pero no se descargaron los logs ni se ejecutaron las pruebas nuevamente en esta auditoría. Los resultados se refieren a las versiones del 22 de diciembre. Los cambios posteriores deben analizarse y probarse nuevamente.
+La validación local de la rama del PR #5 registró 421
+pruebas aprobadas y 97.35% de cobertura global. Estos
+resultados locales no deben confundirse con una medición
+independiente sobre el servicio de producción.
+
+[Validación de producción](evidencias/validacion-produccion.md).
 
 ## Riesgos residuales y acciones
 
@@ -47,15 +52,39 @@ Los 400 tests aprobados y 97 % de cobertura son resultados históricos reportado
 
 La IA permitió acelerar el diseño, implementación, revisión y pruebas. El equipo sigue siendo responsable de comprender cada control, verificar paquetes, reconocer límites de análisis, revisar correcciones y validar el sistema. Clasificar una alerta no es equivalente a corregir una vulnerabilidad; un gate verde no es garantía de seguridad. La trazabilidad se conserva en USO_DE_IA.md.
 
-## Aportes individuales (completar con realidad, no atribuir automáticamente)
+## Aportes individuales
 
-| Integrante | Aporte verificable | Commit, PR o evidencia |
+| Integrante | Aporte verificable | Evidencia |
 |---|---|---|
-| Cristóbal González (autor visible del repositorio) | Confirmar aportes y revisión personal | [Historial](https://github.com/Cristobalpga/sistema-inventario-appsec/commits/main) |
-| Pendiente nombre | Pendiente describir actividad real | Pendiente |
-| Pendiente nombre si aplica | Pendiente | Pendiente |
-| Pendiente nombre si aplica | Pendiente | Pendiente |
+| Cristobalpga | Desarrollo inicial, arquitectura, pipeline y revisión | [Historial](https://github.com/Cristobalpga/sistema-inventario-appsec/commits/main) |
+| Utp-AE (Alcides Espinosa) | STRIDE, CVSS, revisión, despliegue seguro, pruebas, incidentes y monitoreo | [PR #4](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/4), [PR #5](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/5), [PR #12](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/12) |
+| magmcn | Documentación y evidencias SAST | [PR #6](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/6) |
+| sthefanyg21 | Documentación de monitoreo y respuesta a incidentes | [PR #7](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/7) |
+
+Los aportes se describen a partir de la actividad registrada
+en GitHub y deben ser ratificados por cada integrante.
 
 ## Demo y cierre
 
 La entrega debe acreditar un cambio pequeño aprobado por otro integrante, checks verdes, publicación con aprobación production, despliegue del digest exacto y funcionamiento en HTTPS. Incluir enlace de presentación, URL y ejecución de monitoreo tras comprobarlas. No sustituir pruebas o revisiones pendientes por afirmaciones no verificadas.
+
+
+## Conclusión operativa
+
+El proyecto integra controles preventivos, detectivos y de
+recuperación dentro de un proceso DevSecOps. El despliegue
+en Render, el mínimo privilegio en PostgreSQL, el bloqueo
+de autenticación y la recepción de alertas fueron probados.
+
+- [Aplicación](https://appsec-inventario.onrender.com).
+- [Pipeline](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51274548797).
+- [Monitoreo](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51282923581).
+- [Prueba de alerta](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51283321190).
+
+El éxito del pipeline no elimina el riesgo residual. Se
+mantiene el seguimiento de vulnerabilidades sin parche
+documentado en [Trivy](evidencias/trivy.md).
+
+## Presentacion de la defensa
+
+- [Presentacion final](Defensa_APL-SEC-UTP.pptx)
