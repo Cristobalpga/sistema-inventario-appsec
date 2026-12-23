@@ -1,6 +1,6 @@
 """Espera el análisis de SonarQube y falla si no se cumple alguna de estas condiciones:
 
-- El umbral de calidad, que solo mira el código nuevo. En el primer análisis todavía no existe.
+- El umbral de calidad, que mira el código nuevo, debe estar explícitamente en OK.
 - Ningún fallo ni punto de seguridad sin resolver en todo el código. No se aplica a los pull
   requests, donde solo cuenta lo que cambia.
 
@@ -50,7 +50,7 @@ def finished_task(task_id: str) -> dict:
 
 
 def gate_failures(status: str) -> list[str]:
-    return [] if status in {"OK", "NONE"} else [f"Umbral de calidad: {status}"]
+    return [] if status == "OK" else [f"Umbral de calidad: {status}"]
 
 
 def failures(measures: list[dict]) -> list[str]:

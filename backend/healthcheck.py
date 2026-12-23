@@ -5,7 +5,7 @@ import sys
 import urllib.request
 
 request = urllib.request.Request(
-    "http://127.0.0.1:8000/healthz/ready",
+    f"http://127.0.0.1:{int(os.environ.get('PORT', '8000'))}/healthz/ready",
     headers={
         "Host": os.environ["DJANGO_ALLOWED_HOSTS"].split(",")[0],
         "X-Forwarded-Proto": "https",

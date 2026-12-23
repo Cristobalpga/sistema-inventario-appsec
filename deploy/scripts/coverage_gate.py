@@ -22,7 +22,11 @@ CRITICAL = {
 
 
 def branch_coverage(files: dict, prefixes: tuple[str, ...]) -> float:
-    summaries = [data["summary"] for name, data in files.items() if name.startswith(prefixes)]
+    summaries = [
+        data["summary"]
+        for name, data in files.items()
+        if name.replace("\\", "/").startswith(prefixes)
+    ]
     total = sum(summary["num_branches"] for summary in summaries)
     if not total:
         raise SystemExit(f"Sin datos de cobertura para {prefixes}.")

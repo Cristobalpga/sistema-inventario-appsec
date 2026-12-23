@@ -78,7 +78,14 @@ def test_every_route_declares_its_access():
     undeclared_routes = [e.name for e in routes() if not hasattr(e.callback, "access")]
     assert undeclared_routes == []
     public = {e.name for e in routes() if e.callback.access == access.PUBLIC}
-    assert public == {"login", "redeem-code", "register", "health-live", "health-ready"}
+    assert public == {
+        "login",
+        "redeem-code",
+        "register",
+        "health-live",
+        "health-ready",
+        "health-public",
+    }
 
 
 @pytest.mark.parametrize("role", [None, *ROLES, "cliente"])

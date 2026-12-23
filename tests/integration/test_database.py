@@ -42,3 +42,10 @@ def test_app_role_can_only_read_and_insert_by_default():
         ):
             with pytest.raises(ProgrammingError), transaction.atomic():
                 cursor.execute(statement)
+
+
+def test_public_health_endpoint(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+    assert response.headers["Cache-Control"] == "no-store"

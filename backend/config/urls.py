@@ -11,6 +11,7 @@ urlpatterns = [
     path("", include("apps.portal.urls")),
     path("", include("apps.sales.urls")),
     path("", include("apps.reports.urls")),
+    path("health", views.ready, name="health-public"),
     path("healthz/live", views.live, name="health-live"),
     path("healthz/ready", views.ready, name="health-ready"),
 ]

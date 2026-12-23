@@ -106,3 +106,17 @@ def test_no_credentials_in_the_code():
         assert not python.search(path.read_text(encoding="utf-8")), path.name
     example = (ROOT / ".env.example").read_text(encoding="utf-8")
     assert not re.search(rf"^\w*{names}=(?!REEMPLAZAR$)", example, re.M)
+
+
+def test_render_settings_require_exact_host_and_secure_configuration():
+    code = (
+        "import config.settings.render as s; "
+        "assert not s.DEBUG and s.SECURE_SSL_REDIRECT; "
+        "assert s.SESSION_COOKIE_SECURE and s.CSRF_COOKIE_SECURE; "
+        "assert s.DATABASES['default']['OPTIONS']['sslmode']=='require'; "
+        "assert 'whitenoise.middleware.WhiteNoiseMiddleware' in s.MIDDLEWARE"
+    )
+    result = load_prod(code, DJANGO_ALLOWED_HOSTS="demo.onrender.com")
+    assert result.returncode == 0, result.stderr
+    assert load_prod(code, DJANGO_ALLOWED_HOSTS="*").returncode != 0
+    assert load_prod(code, DJANGO_ALLOWED_HOSTS="demo.example").returncode != 0

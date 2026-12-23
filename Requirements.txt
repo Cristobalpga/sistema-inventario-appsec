@@ -1240,3 +1240,6 @@ uv==0.14.0 \
     --hash=sha256:f995ddfbe13d7d9bd46ca922fba0166a983c322fba0b3ff3bdcf6e638eded0ac \
     --hash=sha256:facb765f1064d5831935155ff350e181a691aeb57671edac3df03e4fc19c43ee
     # via -r backend/requirements-dev.in
+whitenoise==6.12.0 \
+    --hash=sha256:fc5e8c572e33ebf24795b47b6a7da8da3c00cff2349f5b04c02f28d0cc5a3cc2
+    # via -r backend/requirements.in

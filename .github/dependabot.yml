@@ -1,7 +1,10 @@
 version: 2
-# Las dependencias de Python llevan un bloqueo propio (deploy/scripts/lock.py), que Dependabot no
-# sabe regenerar. pip-audit las revisa en cada ejecución y cada semana.
+# Revisar los PR de Dependabot y regenerar manualmente ambos locks con lock.py si es necesario.
+# pip-audit comprueba las dependencias en cada ejecución y cada semana.
 updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule: { interval: weekly }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

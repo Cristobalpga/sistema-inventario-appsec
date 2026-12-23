@@ -48,3 +48,11 @@ Estas correcciones las hizo la propia herramienta al revisar o probar su trabajo
 ## Asistencia adicional mediante ChatGPT
 
 Se utilizó ChatGPT como herramienta de apoyo para revisar y complementar el modelo de amenazas, la clasificación de activos, la valoración de riesgos mediante CVSS y la documentación de los controles de seguridad. Las propuestas están sujetas a revisión y validación técnica por los integrantes del equipo.
+
+## Validaciones técnicas adicionales
+
+Se utilizó ChatGPT para apoyar la implementación de mejoras del pipeline CI/CD, monitoreo, despliegue seguro y documentación técnica.
+
+El integrante Utp-AE ejecutó las pruebas locales de la aplicación, verificó la construcción de los contenedores y corrigió, con asistencia de IA, un problema de compatibilidad de rutas en Windows en el script de cobertura.
+
+Se obtuvieron 414 pruebas aprobadas, una cobertura global de 96.92%, cobertura de ramas críticas del 100% y ocho smoke tests satisfactorios. La revisión cruzada de las modificaciones técnicas y el despliegue en Render permanecen pendientes.

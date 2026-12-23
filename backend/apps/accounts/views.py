@@ -1,3 +1,4 @@
+import logging
 import time
 
 from django.contrib import messages
@@ -31,6 +32,8 @@ from .forms import (
 )
 from .middleware import STARTED_AT
 from .models import Role, User, UserSession
+
+logger = logging.getLogger(__name__)
 
 # Un solo mensaje para cuenta inexistente, inactiva, contraseña errónea y bloqueo.
 LOGIN_ERROR = (
@@ -68,6 +71,8 @@ def login_view(request):
             return redirect(_safe_next(request) or "home")
         locked = bool(getattr(request, "axes_locked_out", False))
         record("auth.login_failed", outcome=Outcome.FAILURE, resource=account, locked=locked)
+        # No incluir usuario, contraseña, cookie ni datos de formularios.
+        logger.warning("auth.login_failed locked=%s", locked)
         form.add_error(None, LOGIN_ERROR)
         status = 429 if locked else 400
     return render(

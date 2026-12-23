@@ -6,7 +6,8 @@ import pytest
 from apps.core import context
 from apps.core.logging import JsonFormatter
 from init_env import render
-from sonar_gate import METRICS, failures
+from smoke import local_origin
+from sonar_gate import METRICS, failures, gate_failures
 
 
 def test_request_id_accepts_proxy_format():
@@ -44,3 +45,33 @@ def test_sonar_gate_blocks_any_open_finding():
     assert failures(measured(security_hotspots=1))
     # Una respuesta incompleta no cuenta como aprobada.
     assert failures([])
+
+
+@pytest.mark.parametrize("status", ["NONE", "ERROR", "WARN", "UNKNOWN"])
+def test_sonar_quality_gate_fails_closed(status):
+    assert gate_failures(status)
+
+
+def test_sonar_quality_gate_requires_ok():
+    assert gate_failures("OK") == []
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "https://example.org:8443",
+        "https://localhost@example.org:8443",
+        "http://localhost:8443",
+        "https://localhost:8443/path",
+        "https://localhost:8443?key=1",
+        "https://localhost",
+    ],
+)
+def test_local_smoke_rejects_non_loopback_origin(value):
+    with pytest.raises(ValueError):
+        local_origin(value)
+
+
+def test_local_smoke_accepts_compose_ports():
+    assert local_origin("https://localhost:8443") == "https://localhost:8443"
+    assert local_origin("https://localhost:9443") == "https://localhost:9443"

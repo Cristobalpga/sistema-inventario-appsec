@@ -140,7 +140,7 @@ jobs:
             trivy --format json --input "/images/$name.tar" > "reports/trivy-$name.json"
           done
           for name in web proxy; do
-            trivy --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --input "/images/$name.tar"
+            trivy --severity HIGH,CRITICAL --exit-code 1 --input "/images/$name.tar"
           done
       - run: docker compose up -d --wait
       - run: python3 deploy/scripts/smoke.py
@@ -179,15 +179,37 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: imagenes, path: images, retention-days: 1 }
 
-  publish:
-    name: Publicar en GHCR
-    if: github.event_name == 'push'
+  required:
+    name: Controles obligatorios
+    if: always()
     needs: [tests, sonarqube, secrets, dependencies, image]
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    env:
+      TESTS: ${{ needs.tests.result }}
+      SAST: ${{ needs.sonarqube.result }}
+      SECRETS: ${{ needs.secrets.result }}
+      DEPS: ${{ needs.dependencies.result }}
+      IMAGE: ${{ needs.image.result }}
+    steps:
+      - name: Exigir éxito de todos los análisis (no aceptar skipped)
+        run: |
+          for result in "$TESTS" "$SAST" "$SECRETS" "$DEPS" "$IMAGE"; do
+            test "$result" = success || exit 1
+          done
+
+  publish:
+    name: Publicar en GHCR y desplegar
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: production
+    needs: [required]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
+      contents: read
       packages: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: imagenes, path: images }
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -197,7 +219,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publicar exactamente las imágenes analizadas
         env:
-          TAG: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+          TAG: ${{ github.sha }}
         run: |
           repository="ghcr.io/${GITHUB_REPOSITORY,,}"
           content() { docker image inspect --format '{{json .RootFS.Layers}} {{json .Config}}' "$1"; }
@@ -223,4 +245,11 @@ jobs:
             docker pull --quiet "$digest"
             test "$(content "$digest")" = "$analysed"
             echo "- \`$digest\`: coincide con la imagen analizada" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$name" = web ]; then echo "WEB_IMAGE=$digest" >> "$GITHUB_ENV"; fi
           done
+      - name: Desplegar el digest aprobado en Render y esperar estado live
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: python3 deploy/scripts/render_deploy.py
