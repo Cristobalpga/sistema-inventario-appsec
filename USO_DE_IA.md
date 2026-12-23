@@ -49,6 +49,14 @@ Estas correcciones las hizo la propia herramienta al revisar o probar su trabajo
 
 Se utilizó ChatGPT como herramienta de apoyo para revisar y complementar el modelo de amenazas, la clasificación de activos, la valoración de riesgos mediante CVSS y la documentación de los controles de seguridad. Las propuestas están sujetas a revisión y validación técnica por los integrantes del equipo.
 
+## Validaciones técnicas adicionales
+
+Se utilizó ChatGPT para apoyar la implementación de mejoras del pipeline CI/CD, monitoreo, despliegue seguro y documentación técnica.
+
+El integrante Utp-AE ejecutó las pruebas locales de la aplicación, verificó la construcción de los contenedores y corrigió, con asistencia de IA, un problema de compatibilidad de rutas en Windows en el script de cobertura.
+
+Se obtuvieron 414 pruebas aprobadas, una cobertura global de 96.92%, cobertura de ramas críticas del 100% y ocho smoke tests satisfactorios. La revisión cruzada de las modificaciones técnicas y el despliegue en Render permanecen pendientes.
+
 ## Asistencia adicional mediante Claude (Anthropic)
 
 Se utilizó Claude, en modo chat, para redactar el borrador de `docs/04-sast.md` (check 4). Claude leyó los commits `f4bc4cc`, `d3cc362` y `3bdace2`, el archivo `sonar-project.properties` y el panel de SonarQube Cloud, y con eso armó la estructura del documento y los antes y después de cuatro hallazgos corregidos.
@@ -59,3 +67,11 @@ Qué se corrigió de lo que generó la herramienta:
 - Claude atribuyó primero las correcciones de SonarQube al commit `efdce8e`. Al revisar el commit se comprobó que solo cambia `sonar_gate.py`; las correcciones reales están en los otros commits y el documento se rehízo con ellos.
 
 Verificación: Magdiel McNamee verificó el contenido del documento contra los commits en GitHub y contra el panel de SonarQube Cloud antes de subirlo.
+
+## Validaciones posteriores del PR #5
+
+Utp-AE incorporo siete pruebas de regresion y realizo
+validaciones de TLS y de la configuracion de Render con
+asistencia de ChatGPT. Resultados: 421 pruebas aprobadas,
+97.35% de cobertura global y 100% de cobertura en render.py.
+La comprobacion de SonarCloud del PR actualizado sigue pendiente.

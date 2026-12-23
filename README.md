@@ -185,7 +185,7 @@ docker compose up -d --wait
 
 ## Pipeline
 
-[`pipeline.yml`](.github/workflows/pipeline.yml) se ejecuta en cada pull request, en `main`, en las etiquetas `v*`, cada semana y a mano desde **Actions**. Publica las imágenes en GHCR solo si todo pasa en `main` o en una etiqueta.
+[`pipeline.yml`](.github/workflows/pipeline.yml) se ejecuta en cada pull request, en `main`, en las etiquetas `v*`, cada semana y a mano desde **Actions**. Publica las imágenes en GHCR exclusivamente tras un push a `main`, si todos los análisis pasan y un integrante aprueba el entorno `production`. A continuación, solicita a Render el despliegue del digest verificado de la imagen web. La configuración de Render y sus evidencias se describen en [docs/06-nube.md](docs/06-nube.md).
 
 | Etapa | Herramienta |
 |---|---|

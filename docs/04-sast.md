@@ -11,7 +11,7 @@ Repositorio: https://github.com/Cristobalpga/sistema-inventario-appsec
 - Configuración del análisis: `sonar-project.properties`.
 - El Quality Gate de SonarQube solo evalúa el código nuevo. Por eso el pipeline añade una comprobación propia sobre todo el código (`deploy/scripts/sonar_gate.py`): se detiene si queda una vulnerabilidad, un error o un punto de seguridad sin revisar.
 
-## 2. Resultado actual
+## 2. Resultado historico del 22 de diciembre de 2026
 
 Medido el 22 de diciembre de 2026, rama `main`, versión `e000c05`.
 
@@ -135,9 +135,38 @@ Cada exclusión se limita a una regla en un archivo, nunca a la regla completa. 
 
 ## 7. Conclusión
 
-- El Quality Gate está en verde, sin vulnerabilidades ni errores, y con 0 hotspots pendientes.
+- El Quality Gate de la version historica estaba en verde, sin vulnerabilidades ni errores, y con 0 hotspots pendientes.
 - Los hallazgos se corrigieron en el código, con commits que lo demuestran. Las exclusiones tienen justificación individual.
 - El análisis forma parte del pipeline: una vulnerabilidad o un punto de seguridad pendiente detiene la publicación.
 - Pendiente conocido: 1 aviso de accesibilidad abierto, que no afecta la seguridad.
 
 > Parte de este documento se redactó con ayuda de Claude (Anthropic). Está declarado en `USO_DE_IA.md`.
+
+
+## 8. Actualizacion del PR #5
+
+El analisis inicial del PR #5 reporto 22.2% de cobertura
+en codigo nuevo y Security Rating D, incluyendo tres alertas
+relacionadas con la verificacion TLS.
+
+Cambios realizados:
+
+- Verificacion explicita de certificados y hostname en los
+  scripts alert_email.py, monitor.py y render_deploy.py.
+- Siete pruebas adicionales de configuracion cloud y TLS.
+- 421 pruebas aprobadas, cobertura global de 97.35%.
+- Cobertura de render.py: 100%.
+- Cobertura de ramas criticas: 100%.
+
+[Pull Request #5](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/5)
+
+[Correccion TLS y cobertura](https://github.com/Cristobalpga/sistema-inventario-appsec/commit/a1e50c6)
+
+La validacion definitiva de SonarCloud sobre el nuevo merge
+permanece pendiente. Las capturas historicas no acreditan
+por si solas la seguridad de esta version.
+
+Las exclusiones existentes se limitan a reglas y archivos
+especificos; deben revisarse individualmente y no utilizarse
+para ocultar nuevos hallazgos. El smoke test con certificado
+autofirmado se limita al entorno local.

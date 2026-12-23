@@ -1,0 +1,37 @@
+name: Monitoreo
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: "Simulación controlada del aviso por correo (debe fallar)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    name: Salud y cabeceras HTTPS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verificar disponibilidad, TLS y cabeceras
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          TEST_ALERT: ${{ inputs.test_alert || false }}
+        run: python3 deploy/scripts/monitor.py
+      - name: Enviar alerta por correo si falla
+        if: failure()
+        env:
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT || '465' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+        run: python3 deploy/scripts/alert_email.py

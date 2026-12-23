@@ -164,3 +164,13 @@ El uso de inteligencia artificial está declarado en [`USO_DE_IA.md`](../USO_DE_
 ## Límites de estos controles
 
 Reducen el riesgo, pero no lo eliminan. No hay segundo factor de autenticación ni gestor externo de secretos, y nadie ajeno al proyecto lo ha auditado. Consulta los [riesgos residuales](security/riesgos-residuales.md).
+
+## 10. Controles nuevos propuestos para operación
+
+La versión de cierre agrega /health con respuesta mínima y prueba de conectividad, registro operativo de intentos fallidos y monitoreo externo. **Todavía no se ha ejecutado esta versión en GitHub ni en Render.** Sustituir estos enlaces relativos por permalinks al commit aprobado y a las líneas reales después del PR:
+
+- [URL y vista health](../backend/config/urls.py), [ready](../backend/apps/core/views.py), [prueba](../tests/integration/test_database.py).
+- [Registro de fallo y bloqueo](../backend/apps/accounts/views.py), [formato JSON](../backend/apps/core/logging.py).
+- [Configuración Render](../backend/config/settings/render.py), [workflow de monitoreo](../.github/workflows/monitoreo.yml).
+
+No se desactiva el control de rol, Axes, CSRF, las sesiones seguras ni el Quality Gate.
