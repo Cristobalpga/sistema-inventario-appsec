@@ -75,3 +75,20 @@ validaciones de TLS y de la configuracion de Render con
 asistencia de ChatGPT. Resultados: 421 pruebas aprobadas,
 97.35% de cobertura global y 100% de cobertura en render.py.
 La comprobacion de SonarCloud del PR actualizado sigue pendiente.
+
+
+## Validación y cierre — 23 de diciembre de 2026
+
+Utp-AE utilizó ChatGPT como asistencia para diagnosticar
+errores de GitHub Actions, configurar Render, validar permisos
+de PostgreSQL y organizar las evidencias.
+
+La ejecución efectiva fue realizada por Utp-AE. Se comprobaron
+el pipeline, las cabeceras HTTPS, el bloqueo de autenticación
+y la recepción de una alerta SMTP.
+
+La revisión cruzada quedó registrada en los PR
+[#4](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/4) y [#5](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/5).
+
+La documentación distingue resultados observados, resultados
+históricos y aspectos pendientes de comprobación.

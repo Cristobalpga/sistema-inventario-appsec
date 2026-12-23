@@ -14,7 +14,7 @@ Documentos relacionados: [modelo de amenazas](01-modelo-de-amenazas.md) y [anál
 | [Límite de intentos](#6-límite-de-intentos) | Implementado | A01, A15, A16, A24 |
 | [Errores sin detalles](#7-errores-sin-detalles) | Implementado | A13 |
 | [Secretos en variables de entorno](#8-secretos-en-variables-de-entorno) | Implementado | A19 |
-| [Uso de IA declarado](#9-uso-de-ia-declarado) | Declarado; falta la revisión humana | — |
+| [Uso de IA declarado](#9-uso-de-ia-declarado) | Declarado; revisión cruzada registrada | — |
 
 ## 1. Contraseñas con Argon2id
 
@@ -165,12 +165,25 @@ El uso de inteligencia artificial está declarado en [`USO_DE_IA.md`](../USO_DE_
 
 Reducen el riesgo, pero no lo eliminan. No hay segundo factor de autenticación ni gestor externo de secretos, y nadie ajeno al proyecto lo ha auditado. Consulta los [riesgos residuales](security/riesgos-residuales.md).
 
-## 10. Controles nuevos propuestos para operación
+## 10. Controles adicionales de operación
 
-La versión de cierre agrega /health con respuesta mínima y prueba de conectividad, registro operativo de intentos fallidos y monitoreo externo. **Todavía no se ha ejecutado esta versión en GitHub ni en Render.** Sustituir estos enlaces relativos por permalinks al commit aprobado y a las líneas reales después del PR:
+La versión de cierre agrega /health con respuesta mínima y prueba de conectividad, registro operativo de intentos fallidos y monitoreo externo. **Versión desplegada y validada el 23 de diciembre de 2026.** Referencias a la implementación:
 
 - [URL y vista health](../backend/config/urls.py), [ready](../backend/apps/core/views.py), [prueba](../tests/integration/test_database.py).
 - [Registro de fallo y bloqueo](../backend/apps/accounts/views.py), [formato JSON](../backend/apps/core/logging.py).
 - [Configuración Render](../backend/config/settings/render.py), [workflow de monitoreo](../.github/workflows/monitoreo.yml).
 
 No se desactiva el control de rol, Axes, CSRF, las sesiones seguras ni el Quality Gate.
+
+
+## 11. Validación operativa y revisión cruzada
+
+- [PR #4 aprobado](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/4).
+- [PR #5 integrado](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/5).
+- [Configuración Render](https://github.com/Cristobalpga/sistema-inventario-appsec/blob/2dd6f4cbfec5b64d8aaaa632a657d5b8e46d0488/backend/config/settings/render.py).
+- [Control de monitoreo](https://github.com/Cristobalpga/sistema-inventario-appsec/blob/2dd6f4cbfec5b64d8aaaa632a657d5b8e46d0488/.github/workflows/monitoreo.yml).
+- [Validación de producción](evidencias/validacion-produccion.md).
+
+Se validaron las cabeceras HTTPS, los permisos mínimos de la
+base de datos y el bloqueo por cinco intentos fallidos.
+La revisión cruzada no equivale a una auditoría independiente.

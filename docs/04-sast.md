@@ -162,11 +162,34 @@ Cambios realizados:
 
 [Correccion TLS y cobertura](https://github.com/Cristobalpga/sistema-inventario-appsec/commit/a1e50c6)
 
-La validacion definitiva de SonarCloud sobre el nuevo merge
-permanece pendiente. Las capturas historicas no acreditan
+La versión corregida superó el pipeline del PR #5 y la ejecución final de producción. Las capturas historicas no acreditan
 por si solas la seguridad de esta version.
 
 Las exclusiones existentes se limitan a reglas y archivos
 especificos; deben revisarse individualmente y no utilizarse
 para ocultar nuevos hallazgos. El smoke test con certificado
 autofirmado se limita al entorno local.
+
+
+## Validación posterior al despliegue
+
+El PR #5 fue integrado después de corregir los hallazgos TLS
+y agregar pruebas de regresión.
+
+Resultados locales registrados:
+
+- 421 pruebas aprobadas.
+- Cobertura global: 97.35%.
+- Cobertura de ramas críticas: 100%.
+- Cobertura de render.py: 100%.
+
+Evidencias:
+
+- [PR #5](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/5).
+- [Corrección TLS](https://github.com/Cristobalpga/sistema-inventario-appsec/commit/a1e50c6).
+- [Pipeline final](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51274548797).
+- [Análisis SonarQube Cloud](https://sonarcloud.io/dashboard?id=Cristobalpga_sistema-inventario-appsec).
+
+Las capturas históricas se conservan. El estado individual
+de los hotspots de la versión final debe quedar respaldado
+por el panel de SonarQube Cloud.
