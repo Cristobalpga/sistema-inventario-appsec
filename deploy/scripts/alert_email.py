@@ -20,10 +20,13 @@ def main() -> None:
         f"Review the GitHub Actions execution: {link}\n"
         "No credentials, customer data, cookies or security tokens are included.\n"
     )
+    context = ssl.create_default_context(purpose=ssl.Purpose.SERVER_AUTH)
+    context.verify_mode = ssl.CERT_REQUIRED
+    context.check_hostname = True
     with smtplib.SMTP_SSL(
         os.environ["SMTP_HOST"],
         int(os.environ.get("SMTP_PORT", "465")),
-        context=ssl.create_default_context(),
+        context=context,
         timeout=30,
     ) as smtp:
         smtp.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])

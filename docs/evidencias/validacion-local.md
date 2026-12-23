@@ -30,3 +30,13 @@ https://github.com/Cristobalpga/sistema-inventario-appsec/pull/4
 
 La validacion de GitHub Actions y Render de la nueva
 version tecnica permanece pendiente.
+
+## Correcciones posteriores al Quality Gate del PR #5
+
+- Se hizo explicita la verificacion de certificados y hostname TLS
+  en alert_email.py, monitor.py y render_deploy.py.
+- Se agregaron siete pruebas de regresion.
+- Pytest: 421 pruebas aprobadas.
+- Cobertura global: 97.35%.
+- Cobertura de ramas criticas: 100%.
+- Pendiente confirmar el nuevo Quality Gate en SonarCloud.

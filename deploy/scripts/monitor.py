@@ -31,7 +31,10 @@ def app_url(value: str) -> str:
 
 
 def probe(origin: str) -> None:
-    opener = build_opener(NoRedirect(), HTTPSHandler(context=ssl.create_default_context()))
+    context = ssl.create_default_context(purpose=ssl.Purpose.SERVER_AUTH)
+    context.verify_mode = ssl.CERT_REQUIRED
+    context.check_hostname = True
+    opener = build_opener(NoRedirect(), HTTPSHandler(context=context))
     with opener.open(Request(f"{origin}/health"), timeout=45) as response:
         if response.status != 200 or json.load(response) != {"status": "ok"}:
             raise ValueError("Health check failed.")

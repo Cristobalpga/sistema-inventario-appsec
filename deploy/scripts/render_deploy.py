@@ -14,7 +14,10 @@ API = "https://api.render.com/v1"
 
 
 def api(path: str, payload: dict | None = None) -> dict:
-    opener = build_opener(NoRedirect(), HTTPSHandler(context=ssl.create_default_context()))
+    context = ssl.create_default_context(purpose=ssl.Purpose.SERVER_AUTH)
+    context.verify_mode = ssl.CERT_REQUIRED
+    context.check_hostname = True
+    opener = build_opener(NoRedirect(), HTTPSHandler(context=context))
     request = Request(
         f"{API}{path}",
         data=json.dumps(payload).encode() if payload is not None else None,
