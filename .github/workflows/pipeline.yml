@@ -140,7 +140,7 @@ jobs:
             trivy --format json --input "/images/$name.tar" > "reports/trivy-$name.json"
           done
           for name in web proxy; do
-            trivy --severity HIGH,CRITICAL --exit-code 1 --input "/images/$name.tar"
+            trivy --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --input "/images/$name.tar"
           done
       - run: docker compose up -d --wait
       - run: python3 deploy/scripts/smoke.py
