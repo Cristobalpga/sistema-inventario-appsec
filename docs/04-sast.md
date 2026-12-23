@@ -1,35 +1,172 @@
-# 04. Análisis estático (SAST)
+# Check 4: Análisis estático (SAST) con SonarQube Cloud
 
-## Alcance y evidencia verificable
+Proyecto: https://sonarcloud.io/project/overview?id=Cristobalpga_sistema-inventario-appsec
 
-- Proyecto: [SonarQube Cloud](https://sonarcloud.io/summary/overall?id=Cristobalpga_sistema-inventario-appsec).
-- Ejecución [Pipeline #12](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51022846690) de main, commit [e000c05](https://github.com/Cristobalpga/sistema-inventario-appsec/commit/e000c055a5c00bca3de6c604af1a027adbf317c4), 22 de diciembre de 2026: GitHub muestra Success y el job [SAST con SonarQube Cloud](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51022846690/job/157528704001) completado correctamente. El job Publicar también terminó.
-- El informe del equipo consigna 0 vulnerabilidades, 0 errores, 0 puntos pendientes y 97 % de cobertura; la revisión directa del panel y sus estados individuales queda a cargo del equipo. Un pipeline verde no sustituye la revisión humana de cada hotspot.
-- Los análisis incluyen Bandit y SonarQube; el bloqueo se implementa en `deploy/scripts/sonar_gate.py`.
+Repositorio: https://github.com/Cristobalpga/sistema-inventario-appsec
 
-## Hallazgos corregidos
+## 1. Configuración
 
-Los siguientes cuatro casos derivan de los hallazgos V-05 a V-08 registrados en [02](02-analisis-de-vulnerabilidades.md). El **antes** se describe a partir del informe original; no se inventa código histórico. El **después** se verificó en el ZIP de main y se enlaza al commit documentado.
+- El repositorio está conectado a SonarQube Cloud con el proyecto público `Cristobalpga_sistema-inventario-appsec`.
+- El análisis corre dentro del pipeline de GitHub Actions (`.github/workflows/pipeline.yml`, job "SAST con SonarQube Cloud"). Recibe también la cobertura de pytest y el informe de Bandit.
+- Configuración del análisis: `sonar-project.properties`.
+- El Quality Gate de SonarQube solo evalúa el código nuevo. Por eso el pipeline añade una comprobación propia sobre todo el código (`deploy/scripts/sonar_gate.py`): se detiene si queda una vulnerabilidad, un error o un punto de seguridad sin revisar.
 
-| Hallazgo / CWE | Antes | Después (código) | Impacto reducido |
-|---|---|---|---|
-| V-05 / CWE-829 | Instalación permitía distribuciones fuente y ejecución durante el build | [Dockerfile](https://github.com/Cristobalpga/sistema-inventario-appsec/blob/7747c37daab275cdd00980bcb21f7acdc3fa4b92/backend/Dockerfile#L11-L12): wheels y hash obligatorio, sin dependencias transitivas no controladas | Reduce ejecución inesperada durante instalación; no elimina el riesgo de un wheel comprometido |
-| V-06 / CWE-732 | Directorio de informes podía escribirse por usuarios ajenos | [pipeline](https://github.com/Cristobalpga/sistema-inventario-appsec/blob/7747c37daab275cdd00980bcb21f7acdc3fa4b92/.github/workflows/pipeline.yml#L164-L165): directorio dedicado, propietario 1000 y modo 755 | Reduce manipulación de reportes por terceros |
-| V-07 / CWE-88 | Argumentos pasados al comando interno de bloqueo | [lock.py](https://github.com/Cristobalpga/sistema-inventario-appsec/blob/7747c37daab275cdd00980bcb21f7acdc3fa4b92/deploy/scripts/lock.py#L17-L35): solo acepta la opción prevista, argumento construido como lista | Reduce inyección de argumentos imprevistos |
-| V-08 / CWE-22 | Se aceptaba una ruta de informe arbitraria | [sonar_gate.py](https://github.com/Cristobalpga/sistema-inventario-appsec/blob/7747c37daab275cdd00980bcb21f7acdc3fa4b92/deploy/scripts/sonar_gate.py#L64): ruta fija | Evita lectura arbitraria por argumento |
+## 2. Resultado historico del 22 de diciembre de 2026
 
-Para cerrar el requisito exacto, adjuntar al menos tres capturas o permalinks de los diffs de las revisiones que corrigieron los hallazgos, con regla, archivo, línea, severidad del analizador y nueva ejecución. [PR #1](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/1) reúne el trabajo del pipeline; confirmar los commits específicos antes de entregar.
+Medido el 22 de diciembre de 2026, rama `main`, versión `e000c05`.
 
-## Triage de hotspots y exclusiones
+| Medida | Resultado |
+|---|---|
+| Quality Gate | Passed (todas las condiciones superadas) |
+| Vulnerabilidades | 0 |
+| Errores (bugs) | 0 |
+| Security Hotspots pendientes | 0 (Security Review Rating: A) |
+| Cobertura de pruebas | 97,0 % |
+| Duplicación | 0,0 % |
+| Issues abiertos | 1 (aviso de accesibilidad) |
 
-| Regla de la configuración | Justificación documentada | Revisión humana requerida |
+Evidencia: captura del panel en `docs/evidencias/sonar-quality-gate.png`.
+
+Ejecución del pipeline con el análisis en verde: https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51022846690
+
+## 3. Historial del análisis
+
+- El primer análisis en SonarQube Cloud detuvo el pipeline con 8 vulnerabilidades.
+- El análisis siguiente encontró una más.
+- Se corrigieron todas (sección 6 muestra cuatro de ellas con su antes y después).
+- Los falsos positivos se excluyeron uno por uno, con su motivo (sección 5).
+
+## 4. Triage de Security Hotspots
+
+El 22 de diciembre de 2026, en la rama `main`, SonarQube Cloud no reporta ningún Security Hotspot: ni pendientes de revisión ni revisados (los filtros *To review* y *Reviewed* salen vacíos, con el mensaje "There are no Security Hotspots to review") y el *Security Review Rating* es A. Por eso no hubo hotspots que marcar como seguros. Los riesgos que sí se detectaron salieron como vulnerabilidades (sección 6) o como falsos positivos (sección 5).
+
+El pipeline añade una comprobación propia (`deploy/scripts/sonar_gate.py`) que detiene la publicación si aparece un punto de seguridad sin revisar.
+
+Evidencia: captura de la pestaña *Security Hotspots* en `docs/evidencias/sonar-hotspots.png`.
+
+## 5. Falsos positivos excluidos
+
+Cada exclusión se limita a una regla en un archivo, nunca a la regla completa. Están declaradas en `sonar-project.properties`.
+
+| Regla | Archivo | Motivo |
 |---|---|---|
-| S2068 (3 avisos) | Etiquetas de acciones de auditoría contienen «password», no valores de contraseña | Confirmar cada línea y cambiar a False positive/Safe según corresponda en la UI |
-| S5443 | Uso de /dev/shm en contenedor para Gunicorn | Confirmar aislamiento y permisos |
-| S4830 / S5527 | Verificación TLS deshabilitada en smoke.py por certificado autofirmado local | La propuesta añade validación de origen loopback y restringe redirecciones al mismo origen; nunca usar para Render. Revisar cada regla. |
+| `python:S2068` (credencial en el código) | `backend/apps/audit/actions.py` | «password» es el nombre de una acción de auditoría y su texto visible, no una credencial. |
+| `python:S5443` (directorio de escritura pública) | `backend/gunicorn.conf.py` | `/dev/shm` es la memoria propia del contenedor; no la comparte con otros procesos. |
+| `python:S4830` (certificado no verificado) | `deploy/scripts/smoke.py` | El certificado local es autofirmado y el script solo consulta el propio equipo. |
+| `python:S5527` (nombre de host no verificado) | `deploy/scripts/smoke.py` | Mismo motivo: el script solo consulta el propio equipo. |
 
-Las exclusiones actuales se encuentran en [sonar-project.properties](https://github.com/Cristobalpga/sistema-inventario-appsec/blob/7747c37daab275cdd00980bcb21f7acdc3fa4b92/sonar-project.properties#L19-L31). Una exclusión por regla/archivo puede ocultar hallazgos futuros en ese archivo; no debe considerarse equivalente a una revisión individual. Preferir decisiones trazables de la UI con comentarios, retirar exclusiones solo cuando se haya confirmado la clasificación de cada alerta y repetir SAST. No quitar reglas para forzar un gate verde.
+## 6. Hallazgos corregidos (antes y después)
 
-**Pendientes de evidencia:** captura Quality Gate, pestaña Security Hotspots con 100 % revisado y estados Safe/Fixed justificados (o ningún hotspot), tres diffs de antes/después y enlace al análisis de la versión finalmente desplegada.
+### Hallazgo 1: instalación de dependencias que podía ejecutar código de terceros (CWE-829)
 
-Fuente: [SonarQube Cloud — Reviewing security hotspots](https://docs.sonarsource.com/sonarqube-cloud/managing-your-projects/issues/reviewing-security-hotspots).
+- **Riesgo:** instalar un paquete desde su código fuente puede ejecutar código ajeno durante la instalación.
+- **Antes** (`backend/Dockerfile`):
+  ```
+  RUN pip install --no-cache-dir --no-deps --require-hashes -r requirements.lock \
+  ```
+  y en `.github/workflows/pipeline.yml`:
+  ```
+  - run: pip install --require-hashes -r Requirements.txt
+  ```
+- **Después:**
+  ```
+  RUN pip install --no-cache-dir --no-deps --only-binary :all: --require-hashes -r requirements.lock \
+  ```
+  ```
+  - run: "pip install --only-binary :all: --require-hashes -r Requirements.txt"
+  ```
+- **Resultado:** solo se instalan paquetes ya compilados y con su huella (hash) verificada.
+- **Commits:** `f4bc4cc` (Dockerfile) y `d3cc362` (pipeline.yml).
+
+### Hallazgo 2: carpeta de informes con escritura para todos (CWE-732)
+
+- **Riesgo:** permisos 777 en una carpeta compartida con un contenedor.
+- **Antes** (`.github/workflows/pipeline.yml`):
+  ```
+  chmod 777 reports
+  docker run --rm --network host -v "$PWD/reports:/zap/wrk" "$ZAP" \
+  ```
+- **Después:**
+  ```
+  # ZAP funciona con el usuario 1000: solo se le da esta carpeta.
+  sudo install -d -o 1000 -g 1000 -m 755 reports/zap
+  docker run --rm --network host -v "$PWD/reports/zap:/zap/wrk" "$ZAP" \
+  ```
+- **Resultado:** ZAP recibe una carpeta propia, con permisos 755 y dueño fijo, en lugar de una carpeta abierta a todos.
+- **Commit:** `d3cc362`.
+
+### Hallazgo 3: argumentos de un script que llegaban a un comando (CWE-88)
+
+- **Riesgo:** los argumentos pasados por quien ejecuta el script se añadían tal cual al comando.
+- **Antes** (`deploy/scripts/lock.py`):
+  ```
+  "--output-file", output, "--quiet", *sys.argv[1:],
+  ```
+- **Después:**
+  ```
+  # Los argumentos nunca llegan al comando: solo deciden si se añade una opción fija.
+  upgrade = sys.argv[1:] == ["--upgrade"]
+  if sys.argv[1:] and not upgrade:
+      raise SystemExit("Uso: python deploy/scripts/lock.py [--upgrade]")
+  ...
+  "--output-file", output, "--quiet",
+  ...
+  if upgrade:
+      command.append("--upgrade")
+  ```
+- **Resultado:** el script solo admite una opción conocida y los argumentos nunca se copian al comando.
+- **Commit:** `d3cc362`.
+
+### Hallazgo 4: script que leía la ruta de archivo que se le indicara (CWE-22)
+
+- **Riesgo:** recorrido de rutas: el script podía leer cualquier archivo indicado como argumento.
+- **Antes** (`deploy/scripts/sonar_gate.py`):
+  ```
+  path = Path(sys.argv[1] if len(sys.argv) > 1 else ".scannerwork/report-task.txt")
+  ```
+- **Después:**
+  ```
+  path = Path(".scannerwork/report-task.txt")
+  ```
+- **Resultado:** la ruta es fija; el script ya no lee archivos arbitrarios.
+- **Commit:** `3bdace2`.
+
+> Correspondencia con el análisis de vulnerabilidades (`02-analisis-de-vulnerabilidades.md`): Hallazgo 1 = V-05, 2 = V-06, 3 = V-07, 4 = V-08.
+
+## 7. Conclusión
+
+- El Quality Gate de la version historica estaba en verde, sin vulnerabilidades ni errores, y con 0 hotspots pendientes.
+- Los hallazgos se corrigieron en el código, con commits que lo demuestran. Las exclusiones tienen justificación individual.
+- El análisis forma parte del pipeline: una vulnerabilidad o un punto de seguridad pendiente detiene la publicación.
+- Pendiente conocido: 1 aviso de accesibilidad abierto, que no afecta la seguridad.
+
+> Parte de este documento se redactó con ayuda de Claude (Anthropic). Está declarado en `USO_DE_IA.md`.
+
+
+## 8. Actualizacion del PR #5
+
+El analisis inicial del PR #5 reporto 22.2% de cobertura
+en codigo nuevo y Security Rating D, incluyendo tres alertas
+relacionadas con la verificacion TLS.
+
+Cambios realizados:
+
+- Verificacion explicita de certificados y hostname en los
+  scripts alert_email.py, monitor.py y render_deploy.py.
+- Siete pruebas adicionales de configuracion cloud y TLS.
+- 421 pruebas aprobadas, cobertura global de 97.35%.
+- Cobertura de render.py: 100%.
+- Cobertura de ramas criticas: 100%.
+
+[Pull Request #5](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/5)
+
+[Correccion TLS y cobertura](https://github.com/Cristobalpga/sistema-inventario-appsec/commit/a1e50c6)
+
+La validacion definitiva de SonarCloud sobre el nuevo merge
+permanece pendiente. Las capturas historicas no acreditan
+por si solas la seguridad de esta version.
+
+Las exclusiones existentes se limitan a reglas y archivos
+especificos; deben revisarse individualmente y no utilizarse
+para ocultar nuevos hallazgos. El smoke test con certificado
+autofirmado se limita al entorno local.

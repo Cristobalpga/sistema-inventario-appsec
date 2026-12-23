@@ -31,3 +31,67 @@ Objetivo: demostrar que un atacante simulado no obtiene acceso y que Axes bloque
 - [ ] Hora real, responsable e impacto efectivamente observado. Si una prueba falla, documentar y corregir, no modificar capturas.
 
 No se ha ejecutado el incidente ni se han obtenido resultados propios de Render. Completar este informe antes de entregarlo en la plataforma.
+
+## Eventos de seguridad
+
+Los principales eventos que se deben monitorear son:
+
+| Evento | Riesgo asociado |
+|---|---|
+| Intentos fallidos de autenticación | Fuerza bruta |
+| Accesos denegados | Acceso no autorizado |
+| Cambios de roles y permisos | Elevación de privilegios |
+| Modificaciones de inventario | Alteración de información |
+| Anulación de ventas | Fraude o manipulación |
+| Errores del servidor | Afectación de disponibilidad |
+
+Los registros deben incluir fecha, usuario, acción, resultado e identificador de correlación cuando esté disponible.
+
+No se deben registrar contraseñas, tokens de sesión ni datos sensibles.
+
+## Procedimiento de respuesta
+
+3. Procedimiento de respuesta
+
+```mermaid
+flowchart TD
+    A[Evento sospechoso] --> B[Deteccion]
+    B --> C[Analisis y clasificacion]
+    C --> D[Contencion]
+    D --> E[Erradicacion]
+    E --> F[Recuperacion]
+    F --> G[Lecciones aprendidas]
+```
+
+| Fase | Acción propuesta |
+|---|---|
+| Detección | Consultar los registros de auditoría e identificar actividades anómalas. |
+| Análisis | Determinar el origen, alcance y posible impacto del incidente. |
+| Contención | Restringir accesos o invalidar sesiones comprometidas. |
+| Erradicación | Corregir la causa del incidente y revisar las configuraciones de seguridad. |
+| Recuperación | Restablecer el servicio y verificar su funcionamiento seguro. |
+| Lecciones aprendidas | Documentar el incidente y fortalecer los controles preventivos. |
+
+## Responsabilidades
+
+5. Responsabilidades propuestas
+
+- Administrador: revisar los eventos y gestionar cuentas afectadas.
+- Equipo de desarrollo: investigar y corregir vulnerabilidades.
+- Responsable de seguridad: evaluar el impacto y documentar el incidente.
+
+## Referencias
+
+- [Controles de seguridad](03-controles.md)
+- [NIST SP 800-61 Rev. 3](https://doi.org/10.6028/NIST.SP.800-61r3)
+
+
+## Estado de validacion
+
+El endpoint /health y los ocho smoke tests fueron validados
+localmente. La ejecucion del incidente, las alertas SMTP y el
+monitoreo de la aplicacion desplegada en Render siguen pendientes.
+
+El escenario de autenticacion corresponde a STRIDE Spoofing.
+Los logs operativos no deben revelar el nombre introducido
+durante un intento fallido, credenciales ni tokens.
