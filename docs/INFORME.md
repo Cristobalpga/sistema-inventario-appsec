@@ -23,7 +23,7 @@ Se desarrolló una aplicación modular web con Django, PostgreSQL y Docker para 
 | 1 | [Modelo STRIDE](01-modelo-de-amenazas.md) | Documentado |
 | 2 | [Vulnerabilidades y CVSS](02-analisis-de-vulnerabilidades.md) | Documentado |
 | 3 | [Controles](03-controles.md) y [IA](../USO_DE_IA.md) | Implementados y con revisión cruzada |
-| 4 | [SAST](04-sast.md) | Pipeline exitoso; completar evidencia actual del panel |
+| 4 | [SAST](04-sast.md) | Pipeline exitoso; Quality Gate aprobado y 0 hotspots pendientes |
 | 5 | [Pipeline de producción](https://github.com/Cristobalpga/sistema-inventario-appsec/actions/runs/51274548797) | Publicación y despliegue exitosos |
 | 6 | [Nube](06-nube.md) | Render operativo |
 | 7 | [Incidente](07-incidente.md) | Simulación, bloqueo, recuperación y alerta comprobados |
@@ -58,7 +58,7 @@ La IA permitió acelerar el diseño, implementación, revisión y pruebas. El eq
 |---|---|---|
 | Cristobalpga | Desarrollo inicial, arquitectura, pipeline y revisión | [Historial](https://github.com/Cristobalpga/sistema-inventario-appsec/commits/main) |
 | Utp-AE (Alcides Espinosa) | STRIDE, CVSS, revisión, despliegue seguro, pruebas, incidentes y monitoreo | [PR #4](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/4), [PR #5](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/5), [PR #12](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/12) |
-| magmcn | Documentación y evidencias SAST | [PR #6](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/6) |
+| magmcn | Documentación y evidencias SAST; evidencias del pipeline, SBOM, ruleset, Trivy, monitoreo y Dependabot | [PR #6](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/6), [PR #14](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/14), [PR #15](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/15) |
 | sthefanyg21 | Documentación de monitoreo y respuesta a incidentes | [PR #7](https://github.com/Cristobalpga/sistema-inventario-appsec/pull/7) |
 
 Los aportes se describen a partir de la actividad registrada
